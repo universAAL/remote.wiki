@@ -1,0 +1,326 @@
+<span style="font-size: small">[[AAL_Space_Gateway|<< prev]] </span> 
+<span style="font-size: medium"> | 
+[[Remote_Interoperability_Expert_Group|1]] 
+[[Design_Decisions|2]] 
+[[AAL_Space_Gateway|3]] 
+['''4''']
+[[Tools|5]]
+[[Remote_API|6]]
+[[Keep_Alive|7]] | </span> 
+<span style="font-size: small"> [[Tools|next >>]] </span>
+<p align="right">[http://forge.universaal.org/mediawiki/index.php?title=Remote_Interoperability_Expert_Group&action=pdfbook Download RIEG wiki pages as a PDF book]</p> 
+
+
+<font size="6">Support for Remote Administration of AAL Spaces</font>
+
+
+
+==Black box description==
+As reported by the Middleware EG [http://forge.universaal.org/wiki/middleware:Discovery_and_Peering#The_AAL_Spaces] the AAL Space can be considered as a logical and autonomous ensamble of AAL aware nodes sharing some services in a seamless way. Along  the AAL node life-cycle some management activities can be necessary in order to:
+*install
+*update
+*remove
+*configure
+*start & stop
+the software deployed within the node it-self. Such activities can be performed explicitly by the AAL Space deployers as soon as specific tasks become necessary or automatically by the AAL Space it-self as soon as a specific event occurs. The management task can affect two different "logical" levels from the AAL Space:
+*Node-level: the set of activities that involve the "regular" nodes joining the AAL Space. With the term "regular node" we mean AAL aware nodes without any coordination role. Nodes that look for services or provide existing ones.
+*Space-level: the set of activities that involve the nodes with coordination roles inside the AAL Space such as coordinator, gateway and AAL registry.     
+In order to enable such administrative tasks, the middleware will be enriched with a '''provisioning system''' that will be part of the core middleware functionalities. The management activities can affect different layers of the AAL Space: node-level vs space-level and internal vs external tasks.
+
+==Requirements==
+* '''RC6_R1''' ''Easy Integration of new Applications'': The Reference Architecture shall define a way for new AAL applications to be easy integrated into the system.
+* '''RC6_R2''' ''Provision and Collection of User Profile Information and AAL Space Profile Information'': The Reference Architecture shall define what information about the user of an AAL System and the AAL Space is needed. Also it has to define how and where to save the profiles, how the privacy will be preserved without bothering users with questions. This information is used for the integration of the different applications and to adjust it to the special needs of the end-user.
+* '''RC6_R3''' ''Maintenance of the AAL System'': If the AAL System is running for a long time, maintenance is needed. A service provider or user of the system should be able to maintain the system easily.
+* '''RC6_TR1''' ''Installation of AAL Services into the AAL Space'': The system shall provide services and tools to support the installation of new software, hardware and service into the AAL Space and to install precompiled software-modules
+* '''RC6_TR2''' ''Configuration of the AAL Services'' The system shall provide services and tools to support the configuration of new soft-ware, hardware and service. The configuration mechanisms should be easy to manage also for relatives with little or no technical knowledge, this would enhance acceptance of the platform
+* '''RC6_TR3''' ''Personalization of the AAL Service'': The system shall provide services and tools to support the personalisation of new software, hardware and service
+* '''RC6_TR10''' ''Easy control of AAL Spaces'': It shall be possible to manage AAL Spaces remotely. The system shall provide a way to create and destroy an AAL Space as well as a way to merge existing AAL Spaces
+* '''RC7_R2''' ''Easy deployment into container'': The Reference Architecture shall define protocol and infrastructure for easy deployment of services into the container.
+* '''RC10_TR10''' ''Service Configuration'': Service deployers, service providers, administrators shall have the possibility to access, configure and administer relevant parts or properties of deployed services
+
+==Design decisions==
+=== Node-level and Space-level management tasks  ===
+''Administration services related to the configuration of individual nodes in an AAL space.''
+At this level it is required to automatically perform the provisioning of specific software or ad-hoc configurations to a set of AAL nodes. E.g. installation of new middleware releases, configuration of the middleware, installation of 3-th party applications. The provisioning of software or of configurations should take care also of the target node by customizing the provisioning it-self e.g. by selecting specific software artefacts or by applying specific configurations. This feature is very important for the dynamic nature of AAL Spaces, where heterogeneous nodes become part of the AAL Space. 
+
+''Administration services related to the configuration of an AAL space as a whole.''
+At this level it is required to manage the AAL Space by performing specific operations on the nodes with specific roles. AAL Space deployers could be interested in:
+*configure the AAL Space: space id, space name, space topic, space security token (see AAL Space definition from Middleware EG) 
+*install/update/remove software artefacts
+*perform scheduled tasks on the AAL Space
+*monitor some relevant AAL space parameters
+
+=== Internal and External management tasks ===
+The space owner can plan a kind of management activity inside the space, by updating a subset of AAL nodes with specific software artefacts. This kind of management can be seen as an internal task issued from inside the space. The possibility to manage the AAL space could be offered as a feature to the outside, by enabling a deployer to remotely manage the Space.  In this case some scenarios can be implemented:
+#The remote management activity is an out-of-band channel between AAL space deployer and the AAL space. In other word the communication channels between the deployers and the space does not rely on the universAAL bus channel but rely on standard protocol. In this case the middleware could not be extended with management API.
+
+===Administration Scenarios ===
+Below some fundamental features expected from the provisioning system of the universAAL middleware: 
+*provisioning of software artefacts 
+*provisioning of configurations through standard service (e.g. Config Admin)
+*scalable architecture
+*logging and monitoring functionalities
+*management of artefact dependencies
+*task scheduling
+
+Since the universAAL middleware is OSGi based, we can adopt one of the existing provisioning framework. The Apache ACE framework [http://incubator.apache.org/ace/] provides a valid solution for the AAL Space administrative tasks. 
+The ACL core relies on the following components:
+#dependency management: "which handles the complexity of managing the dependencies between component, aggregating them into groups and licenses and associating those to targets"
+#deployment management: "which ensures that the right components get installed onto the right targets in a robust and scalable way"
+#feedback management: "which collects life cycle feedback on the target and aggregates that on a central server"
+
+Moreover the typical ACL topology is based on the following nodes:
+#server: provides the components and the associated metadata to the target systems
+#relay: back-up server containing an exact copy of all the metadata hold by the server. It is used for low-connectivity scenarios where a direct connection between the target system and server is not feasible
+#target systems: node connected to the server in order to be provisioned
+#client: in order to alter the provisioning configurations, deployers can relay on the client side.
+
+The AAL Space design is further extended with the provisioning system roles. The next Figure draws an extended view for the AAL Space, the 3 different circles cluster the different roles inside the AAL space.
+
+[[https://raw.githubusercontent.com/wiki/universAAL/remote/AAL_Space_roles.png|700px]]
+
+In particular:
+*Provisioning system roles: the set of AAL nodes that provide the provisioning system capabilities to the AAL Space, to this category belongs  AAL nodes acting as Provisioning Server for the management of the metadata associated to the artefacts and acting as OBR (OSGi Bundle Repository) for the management of software artefacts.
+*Coordination roles: the set of AAL nodes that create and manage the AAL Space (see Middleware EG)
+*Client roles: the set of AAL nodes that access the available services within the AAL space or that provide services to other clients.
+One specific AAL node can play multiple roles at the same time. The next Figure reports one possible AAL node configuration.
+ 
+[[https://raw.githubusercontent.com/wiki/universAAL/remote/AAL_Node_roles.png|250px]]
+
+The AAL space deployers decide to start the update procedure for one of the software artefact. This task afflicts the provisioning server that will further propagate the update request to all of the AAL nodes inside the space (or at least to all the AAL node that require the specific update). During this activity the provisioning server can customize the software artefact with respect to the target node. Next Figure sketches an update example, the provisioning server adapt the content to the target nodes:
+*mobile device : core-mobile v2.0 (e.g. core version mobile-oriented with small memory footprint and mobile capabilities)
+*home entertainment device: core  v2.0 (e.g. core version with some limitations)
+*work station device: core-full v2.0 (e.g. the full core version)
+
+[[https://raw.githubusercontent.com/wiki/universAAL/remote/Update.png|800px]]
+
+Figure 3: Software artefact update
+
+
+===Administration with UI Framework===
+The UI Framework has developed a UI Handler that is accessible via a web interface (ui.handler.web.html). It converts between UI Requests/Responses and HTML and is provided by the [[AAL_Space_Gateway#Exporting_as_HTTP_Servlets|Service Gateway]] as HTTP Servlet to the outside world. This way, every service that uses the UI Framework, is potentially available for a remote administrator.
+
+===Exporting Features Remotely===
+
+In the following picture we have a grafical representation of the AALSpace (in green) with some components (white boxes, that may represent different nodes); an AALSpace resides inside a Local Area Network, where some additional services may be offered (in blue boxes), the most important service is the Gateway that allows communication with the exterior. In the exterior of the LAN and accessed through the gateway there may be an assortion of networks, that we will call Internet, and on the end of one of these networks there will be services (in green boxes).
+
+[[https://raw.githubusercontent.com/wiki/universAAL/remote/RI-problem.png|600px|thumb|center|The general problem]]
+
+Generally certain components want to communicate with remote features, but sometimes these remote features need to access the components. In the example above we have a Remote Access Feature (RAF) that will need to consume certain service from one of the components in the AALSpace, this procedure will most certainly occur through the client-server paradigm, being the RAF the client (requester) and the component the server.
+
+The diagram above hides some critical, and usual problems. If the node in which component C3 (the server) has a public IP address, then the RAF will only need that IP (plus the specific protocol it will be using to exchange information with C3). But generally LAN, and most specifically Home networks cannot afford public IP addresses for each node. 
+The solution for this is usually the organisation of private networks, this means that each node inside the LAN has it's own private IP address (not directly accessible from the internet), and the only public IP address will be assigned to the Gateway.
+
+[[https://raw.githubusercontent.com/wiki/universAAL/remote/RI-manual-static.png|600px|thumb|center|Manual configuration with a static IP]]
+
+In this case the RAF may access C3 by accessing first the GW through the assigned IP address.
+To do this the GW must be configured, it's NAT tables must be able to forward the right ports to the right node in the LAN. This requires some expertise and knowledge of those components that need to expose their services (and on which nodes they are running plus the ports they use).
+
+But this isn't even the usual case, since IPs are usually assigned by  Internet Service Providers (ISPs) randomly from a  pool, and this process is repeated several times a day.
+So the RAF doen't even know the IP to access the GW on the first place.
+
+[[https://raw.githubusercontent.com/wiki/universAAL/remote/RI-manual-dynamic.png|600px|thumb|center|Manual configuration with a dynamic IP]]
+
+This problem can be solved by the use of any Dynamic Domain Name Service (DDNS) provider; it consists on installing a DDNS client (provided by the DDNS provider) that contacts the DDNS provider on a regular basis, so it can keep the DNS tables up to date.
+
+This way the RAF does not need the actual IP but a DNS address that will eventually be resolved to the current IP.
+
+[[https://raw.githubusercontent.com/wiki/universAAL/remote/RI-Automatic-dynamic.png|600px|thumb|center|Automatic configuration with a Dynamic IP]]
+
+To help the configuration of the NAT table of the router there are some protocols that enable port mapping requests from the LAN nodes. 
+To enable this universAAL must provide a special component that can forward AALSpace request (ie: a specific service request) into a NAT table operation. 
+The proposed component will use UPnP IGD hence will be called UPnP IGP Router component, since it enables to route the internal service request into UPnP IGD requests.
+To be able to use this configuration the GW must be compatible with the NAT request protocol (proposed UPnP IGD, but there are others), and some times this is not possible, or just not allowed.
+
+[[https://raw.githubusercontent.com/wiki/universAAL/remote/RI-SSH-Tunnel.png|600px|thumb|center|Tunneling]]
+
+In networks that are not under the user's control, where there is a strict firewall, or it may just not be applicable to use dynamic NAT configuration there is the option of tunneling.
+Tunneling as it's name implies, creates a secure tunnel between 2 remote nodes, this tunnel goes right through gateways and firewalls, and enables a node in one of the ends to represent and relay information to the other.
+For example we can have a tunnel created by executing a SSH client in the LAN that will connect to a SSHd server and instruct this to forward certain tcp port on the server to a port (usually the same) on the network accessible by the client. Of course there are other technologies that enable this kind of tunneling configuration like SOCKS or VPN.
+This enables the client to be executed independently of the applications (in this case AALSpace components) and create as many tunnels as required.
+Yet this option as the manual configuration of the GW needs the user to have certain expertise and knowledge of the components and the nodes they are running in.
+
+In this case the RAF will not contact the component through the IP it may be contacting him, but through the address (either static IP or dns) of the SSHd server.
+
+[[https://raw.githubusercontent.com/wiki/universAAL/remote/RI-Tunnel-Routing.png|600px|thumb|center|AALSpace managed Tunneling]]
+Another proposal is to implement another Router component that will translate the requests of Components (via Service Calls) into a tunnel specific for the request, minimizing the effort for users.
+
+{| style="margin: 1ex auto 1ex auto" border=1
+|-
+  ! Configuration
+  ! Advantages
+  ! Disadvantages
+  ! Applies when
+  ! Application
+|-
+  | Public Address for the component node
+  | No extra config required
+  | Not the usual case
+  | 
+*The Component is running on a public accessible node
+*The Component and the RAF are on the same network
+  | 
+#inform the RAF about the access IP
+|-
+  | Static public Address w/ manual NAT config
+  | Security is controlled
+  | 
+*Not the usual case
+*Static IPs are usually charged as an extra by ISPs
+*Requires knowledge of the services exposed
+  | The home network is on a Static IP regime, and the owner has enough knowledge to configure it
+  | 
+#Configure the NAT table with the exported services
+#inform the RAF of the static IP
+|-
+  | Dynamic public Address w/ manual NAT
+  | Security is controlled
+  | 
+*Requires knowledge of the services exposed
+*Requires configuration of the DDNS client (and contract with the DDNS provider)
+  | The owner has enough knowledge to configure it.
+  | 
+#Configure the DDNS client.
+#Configure the NAT table with the exported services 
+#inform the RAF of the DNS access.
+|-
+  | Dynamic public Address w/ automatic NAT
+  | very little config required
+  | 
+*Requires configuration of the DDNS client (and contract with the DDNS provider)
+  | The owner has a DDNS contract already and has a DDNS client, or knows how to set it up
+  | 
+#Configure the DDNS client.
+#Install and configure the routing component.
+#Inform the RAF of the DNS access.
+|-
+  | Dynamic public Address w/ automatic NAT and AALSpace managed DDNS client
+  | very little config required
+  | 
+*contract with the DDNS provider
+  | The owner has a DDNS contract already, or is able to hire one.
+  | 
+#Configure the DDNS client.
+#Install and configure the routing component.
+#Inform the RAF of the DNS access.
+|-
+  | Tunneling
+  | Security is controlled
+  | 
+*requires a remote node to connect the tunnel to
+*Requires knowledge of the services exposed
+  | There is no control over the LAN, and/or the LAN is not compatible with other configurations.
+The user knows how to set up the tunnel-
+  | 
+#Set up the tunnel.
+#Inform the RAF to access the tunnel end.
+|-
+  | AALSpace managed tunneling
+  | 
+*Security is controlled
+*very little configuration required
+  | 
+*requires a remote node to connect the tunnel to
+  | There is no control over the LAN, and/or the LAN is not compatible with other configurations.
+  | 
+#install and configure the routing component.
+#Inform the RAF to access the tunnel end.
+|-
+|}
+
+====About DDNS====
+[http://en.wikipedia.org/wiki/Dynamic_DNS Dynamic DNS] is a result of the exponential growth of Internet, the shortage of IPv4 public address and the demand to access home networks on demand. 
+There is a whole market build on top of solving the problem of having a dynamic IP assigned by the ISP, but having to access your network remotely.
+
+You may find a somewhat complete list of DDNS providers [http://www.dmoz.org/Computers/Internet/Protocols/DNS/Service_Providers/Dynamic_DNS/ here].
+
+Regarding the operation :
+*Most of them offer a simple software package that executes in background, but it requires to always be running.
+*Some home routers already have built in subscribers, so there is no need to run the program, just configure the account in the router.
+*Others offer an API, that might be useful to implement a component that performs the same service as the stand alone package, with the advantage that with in universAAL the deployer only has to deploy universAAL and configure the package (i.e. not having different software artifacts to manage, just universAAL).
+
+Most of the listed services require a service fee, some are free and generally the free services restrict the domain to 3rd level DNS domains. [http://dnslookup.me/dynamic-dns/ Here] you may find a comparison of the fees and features the most famous ones offer.
+
+====About universAAL remote exporting service====
+In all of the cases of Routing AALSpace components (UPnP IGD and SSH Tunnel Router) further analysis has shown that they both respond to the same service definition.
+
+<!-- here goes the full explanation of the service, to de used for later ontology definition and implementation -->
+
+As a third example for the implementation of this service, we propose a Servlet Router. Which is just the aggregation of http servlets into one onde (instance of Jetty), this way the configurations in configuration cases where the NAT table has to be configured, are simplified since all http servlets exposed are found in the same node the servlet router is running.
+
+[[https://raw.githubusercontent.com/wiki/universAAL/remote/RI-servlet-routing.png|600px|thumb|center|Agregating Servlets into a single node]]
+
+In the example depicted, components C2 and C3 decide to export some http servlets, to do this they perform the service call, the Servlet Router that implements this service is matched, therefore it allocates the requiered virtual servlets. These virtual servlets connect the external requests to the internal servlets acting as an intermediary. This way the NAT table for the Gateway, in the case of http servlets (which will probably the most common exported case), is simplified to just one entry.
+
+==Profile sharing with uStore ==
+===Black box description===
+When the user decides to download a certain AAL application from uStore, then the uStore software needs access to certain administrative services in the AAL space. Therefore a system service is provided, that allows uStore to retrieve the public profile information (i.e. the profile information that was configured as being available for query by uStore), and it is exported as web service. Additionally, it provides simple methods for accessing related service information from uStore.
+
+===Bundles===
+{| class="uaal_artefact_id_card" border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
+! align="left" bgcolor="#DDDDDD" colspan="2" | Artifact: ''Profile Agent''
+|-
+| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Maven artefact
+| org.universAAL.remote / ri.profile.agent
+|-
+| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | OSGi Composite bundle
+| scan-composite:mvn:org.universAAL.remote/ri.profile.agent/x.y.0/composite
+|-
+| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | SVN Address
+| [http://forge.universaal.org/svn/rinterop/trunk/ri.profile.agent''<svn>''/rinterop/trunk/ri.profile.agent]
+|-
+| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Continuous Integration
+| [http://depot.universaal.org/hudson/job/RI/org.universAAL.remote$ri.profile.agent''<ci-ri>''/org.universAAL.remote$ri.profile.agent]
+|-
+| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Javadoc
+| [http://depot.universaal.org/hudson/job/RI/site/ri.profile.agent/apidocs/index.html ''<ci-ri>''/site/ri.profile.agent/apidocs/index.html]
+|-
+| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Maven Release Repository
+| [http://depot.universaal.org/maven-repo/releases/org/universAAL/remote/ri.profile.agent''<maven-release-ri>''/ri.profile.agent]
+|-
+| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Maven Snapshot Repository
+| | [http://depot.universaal.org/nexus/content/repositories/snapshots/org/universAAL/remote/ri.profile.agent''<maven-snapshots-ri>''/ri.profile.agent]
+|-
+|}
+
+===Requirements===
+* '''RC6_R2''' ''Provision and Collection of User Profile Information and AAL Space Profile Information''
+
+=== Features ===
+* Provide uStore with access to the public profile information.
+* Provide the middleware with interface for obtaining the purchased and the free services, offered in uStore.
+
+===Design decisions & Specification===
+The profile information is specified elsewhere, this component retrieves it from the Context History Entrepot (CHE) and makes it accessible as web service.
+The module also provides a client interface for the web service provided by uStore.
+
+===Implementation===
+There was no initial implementation available, this module was created from scratch.
+
+====Work Division====
+Lead: ProSyst
+
+====Development plan====
+{| class="uaal_development_plan" border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
+! align="left" bgcolor="#DDDDDD" | Plan
+! align="left" bgcolor="#DDDDDD" | Description
+! align="left" bgcolor="#DDDDDD" | Status
+|-
+| class="uaal_development_plan_highlight" bgcolor="#EEEEEE" | M30
+| Implement system service and provide it as web service
+| class="uaal_development_plan_highlight" bgcolor="#EEEEEE" | done
+|-
+|}
+
+===Test cases===
+This module can be used by uCC to connect to uStore.
+
+== Chapters ==
+
+*[[Remote_Interoperability_Expert_Group|Introduction to the Remote Interoperability Expert Group]]
+*[[Design_Decisions|General Design Decisions from Consolidation Process]]
+*[[AAL_Space_Gateway|The AAL Space Gateway in universAAL]] 
+*[[Remote_Administration|Support for Remote Administration of AAL Spaces]] 
+*[[Tools|Tools]]
+*[[Remote_API|Remote API]]
+*[[Keep_Alive|Remote Keep Alive]]

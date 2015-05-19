@@ -1,0 +1,148 @@
+<span style="font-size: small"><< prev </span> <span style="font-size: medium"> | 
+['''1'''] 
+[[Design_Decisions|2]] 
+[[AAL_Space_Gateway|3]] 
+[[Remote_Administration|4]] 
+[[Tools|5]]
+[[Remote_API|6]] 
+[[Keep_Alive|7]] | </span>
+<span style="font-size: small"> [[Design_Decisions|next >>]] </span>
+<p align="right">[http://forge.universaal.org/mediawiki/index.php?title=Remote_Interoperability_Expert_Group&action=pdfbook Download RIEG wiki pages as a PDF book]</p> 
+
+<font size="6">Introduction to the Remote Interoperability Expert Group</font>
+
+
+__TOC__
+
+== ID Card ==
+
+{| class="uaal_project_id_card" border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
+! align="left" bgcolor="#DDDDDD" colspan="2" | Expert Group: ''Remote Interoperability''
+|-
+| class="uaal_project_id_card_highlight" bgcolor="#EEEEEE" | Forge Project Home
+| http://forge.universaal.org/gf/project/rinterop
+|-
+| class="uaal_project_id_card_highlight" bgcolor="#EEEEEE" | SVN Root Repository
+| http://forge.universaal.org/svn/rinterop
+|-
+| class="uaal_project_id_card_highlight" bgcolor="#EEEEEE" | Wiki Home
+| http://forge.universaal.org/wiki/Home
+|-
+| class="uaal_project_id_card_highlight" bgcolor="#EEEEEE" | Tracker Home
+| http://forge.universaal.org/gf/project/rinterop/tracker/
+|-
+| class="uaal_project_id_card_highlight" bgcolor="#EEEEEE" | Forums
+| http://forge.universaal.org/gf/project/rinterop/forum/
+|-
+| class="uaal_project_id_card_highlight" bgcolor="#EEEEEE" | Continuous Integration
+| http://depot.universaal.org/hudson/job/RI/
+|-
+| class="uaal_project_id_card_highlight" bgcolor="#EEEEEE" | Javadoc
+| http://depot.universaal.org/hudson/job/RI/site/ri.pom/apidocs/index.html
+|-
+| class="uaal_project_id_card_highlight" bgcolor="#EEEEEE" | Maven Release Repository
+| http://depot.universaal.org/maven-repo/releases/org/universAAL/remote/
+|-
+| class="uaal_project_id_card_highlight" bgcolor="#EEEEEE" | Maven Snapshot Repository
+| http://depot.universaal.org/maven-repo/snapshots/org/universAAL/remote/
+|}
+
+== Definition ==
+
+This is the main wiki page of the universAAL '''Remote Interoperability Expert Group (RIEG)'''. This group is going to analyze those platform tasks that are relevant for the interactions between an AAL space and the world outside the space. This includes the interoperability between humans and software residing in the AAL space, on one side, and humans and software outside the space, on the other side. 
+
+== Scope ==
+
+The tasks that this group handles can be classified in the following categories:
+
+1. general consideration of communication ways and protocols
+* although the name of the group  is suggesting a gateway-based solution, in which a whole AAL Space is  represented by a software component through which all communications  with the external world will take place, the question here is about  possible alternatives; a second question is how to deal with legacy communication channels like the terrestrial, phone lines, ..., is such a centralized approach like a gateway-based solution appropriate for future integration of all of these communication channels?
+* technological thoughts that could help to start with the discussion on alternatives: 
+** seamless user connectivity  (the user stays online, even if s/he interchanges networks)
+
+2. solutions for data exchange with service providers (SP)
+* no matter which alternative is chosen, the representation of data (e.g., shared representation versus not-shared but mappable), and possible tool support for conversions / mappings between the representations are important topics to cover.
+* technological thoughts that could help to start with the discussion on alternatives: 
+** semantic service descriptions using (domain) ontologies
+** data representation in all communications based on domain ontologies
+** (dynamic) wrappers for data exchange, transformers between primitive data-types 
+** tools for seamless semantic integration of services (alignment of service-specific content to concepts defined in ontologies)
+** transformation of remote  service output in a common understandable format (ontology) through  appropriate mappings
+
+3. remote usage of online services of SP
+* how can the assisted person find, subscribe to, and / or use external services provided on the Web, when s/he needs such services from home or when outside? what are the application independent tasks that can be solved once by the platform and reused several times?
+* technological thoughts that  could help to start with the discussion on alternatives:
+** seamless service invocation
+** service search and discovery
+** service composition (cascading)
+
+4. access provision to SP
+* when deciding to use a remote service, it could necessitate that data and / or services from the AAL space are made accessible to the corresponding remote service component and / or personnel; apart from the security-related aspects to be handled by the security expert group, are there any other tasks for provision of a shared base with shared mechanisms to be handled by the universAAL platform?
+* technological thoughts that could help to start with the discussion on alternatives:
+** tools or mechanisms to allow the definition of business rules for services
+** SP may restrict access to their services according to the defined business rules
+** tools or mechanisms for editing service metadata by the SP
+** handling requests to SP (wish lists, request to allow access to specific services)
+
+5. access provision to deployers
+* what are the specific concerns when installing, configuring, and generally remote-managing the AAL Spaces (embedded devices & software) by the deployers as a subclass of SP?
+
+6. handling service advertisements from outside
+* as soon as the possibility for the above two points is given, a market is created where the "sellers" would like to be able to advertise for their own services and solutions, e.g., introduce a service to the gateway of AAL spaces and invite the inhabitants of those spaces to use them. What can the universAAL platform do for enabling such advertisement and a good handling of them? How can user preferences be used to regulate the automatic / semi-automatic / manual handling of such advertisements? 
+* technological thoughts that   could help to start with the discussion on alternatives:
+** tools to allow service advertisements from outside SP
+** semantic categorisation of services according to their advertisement, mapping of services to ontologies
+
+7. access by the user from  outside and reaching the user when outside
+* how can an inhabitant of an AAL space access it when outside, and vice versa, if the AAL space has an important message for one of the inhabitants and s/he is outside the space, how can s/he be reached and notified? 
+* technological thoughts that   could help to start with the discussion on alternatives:
+** roaming user profile  (the profile accompanies the user when s/he changes environment)
+** profile synchronisation
+** location detection modules
+
+8. interoperability with other spaces
+* what must be considered by the universAAL platform in terms of interoperability between AAL spaces (e.g., the home and the car), both for using services and exchanging data?
+* technological thoughts that could help to start with the discussion on alternatives:
+** development of the appropriate APIs
+** roaming profiles (e.g. when the user enters the car the profile is transferred from the home PC to the PDA that is docked in the car)
+
+== Relationship to the Concrete Architecture ==
+
+As a matter of fact, the universAAL expert groups have been formed during the consolidation and generalization of the system architectures of the so-called input projects towards the universAAL reference architecture. Therefore, there is often a direct relationship between the expert groups and certain architectural artefacts of universAAL in a way that they influence each other bilaterally, especially when it comes to definitions. 
+Next figure shows universAAL concrete architecture with highlighted Remote Interoperability building blocks: 
+
+[[https://raw.githubusercontent.com/wiki/universAAL/remote/ArchRIEGHighlight.png|800px]]
+
+In case of the RI expert group, the following abstract building blocks from the System Decomposition Model in the universAAL deliverable D1.3 Part IV fall into the scope of the RI expert group: 
+
+[[https://raw.githubusercontent.com/wiki/universAAL/remote/ArchRIEGBB.png|600px]]
+
+== Requirements ==
+
+In an open platform different applications and services need to interoperate. What kind of interoperability is needed and how it must be supported is a very important aspect for an extendible and open system where different stakeholders must contribute. As the concern “Compliance with standards and interoperability with legacy systems” already points out, for universAAL especially the interoperability with existing solutions is important, mainly, because a wide variety of single and special-purpose solutions from different domains do already exist. 
+
+'''RC5_R1''' ''Remote Interoperability:'' The reference architecture shall define a method for integration of external and legacy services and modules (Please note that the term remote interoperability is heavily used in the universAAL and has therefore been used in this deliverable to describe a concept that is more generally known as external interoperability).
+
+'''RC5_R2''' ''Interoperability with AAL-hardware:'' Interaction devices, displays and sensors are integral parts of an AAL-environment. The reference architecture shall specify how different hardware protocols can be integrated.
+
+'''RC5_R3''' ''Enabling semantic interoperability:'' The reference architecture shall define a framework that enables semantic interoperability. This requirement is included here again since it is of central importance to this category is well.
+
+'''Technical Interoperability Requirements''':
+
+'''RC5_TR1''' ''Integration and invocation of remote web services:'' The system shall support the integration and invocation of remote web services, i.e. remote web service shall be able to interact with universAAL services and universAAL services shall be able to interact with remote web services [Covers RC5_R1]. Rationale: There is a need for semantic integration of external services to the universAAL middleware that should be supported by an ontology mechanism and the use of Internet.
+
+'''RC5_TR2''' ''A mechanism for integration of different hardware communication protocols:'' A mechanism for integration of different hardware communication protocols shall be defined [Covers RC5_R2]. Rationale: Hardware, like TVs, mobile devices and sensors are an important aspect of AAL-technology. Reuse of these devices in AAL services is important for reducing costs and simplifying adoption of this new technology. In order to be able to reuse, different devices, communication and service composition protocols must be integrated with universAAL.
+
+'''RC5_TR3''' ''Interoperability with other AAL spaces:'' Interoperability with other AAL spaces [Covers RC5_R1]. Rationale: A universAAL installation will define an AAL space, which is a special case of an ambient intelligence space (see D1.3 for more information of AAL spaces). Providing the user with a seamless experience, when moving from one AAL space to another one, is an important vision in the project. To achieve this, a standardised interoperability concept has to be provided that allow for access to data and services across different AAL spaces.
+
+'''RC5_TR4''' ''Semantic interoperability between applications and services:'' The system shall support semantic interoperability between applications and services [Covers RC5_R3]. Rationale: Semantic interoperability defines a type of interoperability that enables the highest degree of decoupling. This, in turn, enables an open system and facilitates reuse of existing services and applications. Although, in universAAL, semantic interoperability will be mostly covered as part of service orientation, semantic interoperability has also a huge impact on how processes and APIs for re-mote and hardware interoperability will be defined.
+
+== Chapters ==
+
+*[[Remote_Interoperability_Expert_Group|Introduction to the Remote Interoperability Expert Group]]
+*[[Design_Decisions|General Design Decisions from Consolidation Process]]
+*[[AAL_Space_Gateway|The AAL Space Gateway in universAAL]] 
+*[[Remote_Administration|Support for Remote Administration of AAL Spaces]] 
+*[[Tools|Tools]]
+*[[Remote_API|Remote API]]
+*[[Keep_Alive|Remote Keep Alive]]

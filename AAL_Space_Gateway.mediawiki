@@ -1,0 +1,540 @@
+<span style="font-size: small">[[Design_Decisions|<< prev]] </span> 
+<span style="font-size: medium"> | 
+[[Remote_Interoperability_Expert_Group|1]] 
+[[Design_Decisions|2]] 
+['''3''']
+[[Remote_Administration|4]] 
+[[Tools|5]]
+[[Remote_API|6]]
+[[Keep_Alive|7]] | </span> 
+<span style="font-size: small"> [[Remote_Administration|next >>]] </span>
+<p align="right">[http://forge.universaal.org/mediawiki/index.php?title=Remote_Interoperability_Expert_Group&action=pdfbook Download RIEG wiki pages as a PDF book]</p> 
+
+
+<font size="6">The AAL Space Gateway in universAAL</font>
+
+
+
+== Importing Web Services ==
+===Black box description===
+When the inhabitants of an AAL space decide to use functionality provided by an external entity (web service) from within their AAL space in a seamless way (or the provider is interested that the functionality is provided to the AAL space in a seamless way) then the provider agent must be "proxied" locally. This subcomponent defines the related protocols, provides the necessary interfaces, and plays the proxy role for all such external service agents.
+
+===Bundles===
+{| class="uaal_artefact_id_card" border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
+! align="left" bgcolor="#DDDDDD" colspan="2" | Artifact: ''Internet Gateway''
+|-
+| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Maven artefact
+| org.universAAL.remote / ri.internetgateway
+|-
+| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | OSGi Composite bundle
+| scan-composite:mvn:org.universAAL.remote/ri.internetgateway/x.y.0/composite
+|-
+| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | SVN Address
+| [http://forge.universaal.org/svn/rinterop/trunk/ri.internetgateway ''<svn>''/rinterop/trunk/ri.internetgateway]
+|-
+| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Continuous Integration
+| [http://depot.universaal.org/hudson/job/RI/org.universAAL.remote$ri.internetgateway ''<ci-ri>''/org.universAAL.remote$ri.internetgateway]
+|-
+| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Javadoc
+| [http://depot.universaal.org/hudson/job/RI/site/ri.internetgateway/apidocs/index.html ''<ci-ri>''/site/ri.internetgateway/apidocs/index.html]
+|-
+| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Maven Release Repository
+| [http://depot.universaal.org/maven-repo/releases/org/universAAL/remote/ri.internetgateway ''<maven-release-ri>''/ri.internetgateway]
+|-
+| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Maven Snapshot Repository
+| | [http://depot.universaal.org/nexus/content/repositories/snapshots/org/universAAL/remote/ri.internetgateway ''<maven-snapshots-ri>''/ri.internetgateway]
+|-
+| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | References
+| Instructions on how Internet Gateway can be used in an universAAL application are available at: [[InternetGateway|Internet Gateway Instructions]]
+|-
+|}
+
+===Requirements===
+* '''RC5_TR1''' ''Integration and invocation of remote web services:'' The system shall support the integration and invocation of remote web services, i.e. remote web service shall be able to interact with universAAL services and universAAL services shall be able to interact with remote web services [Covers RC5_R1]. Rationale: There is a need for semantic integration of external services to the universAAL middleware that should be supported by an ontology mechanism and the use of Internet.
+
+===Features===
+This component provides an API for
+* Parsing SOAP Web Services and cast them into Java objects
+* Invocation mechanism for SOAP Web Services
+* GET and POST support for REST Web Services
+
+===Design decisions & Specification===
+Internet gateway is a proxy for interacting with remote web services. It handles all requests from and to SOAP and REST Web services with a generic API.
+
+[[https://raw.githubusercontent.com/wiki/universAAL/remote/internetGateway.jpg]]
+
+It uses the [http://axis.apache.org/axis2/java/core/index.html Axis2] framework for the communication between the AAL Space and the remote web service.
+
+===Implementation===
+
+====Initial implementation from selected input projects====
+A part of the SOAP web service parsing mechanism has been implemented in the [http://www.oasis-project.eu/ OASIS] input project, and extended for the internet gateway needs.
+
+====Work Division====
+* Lead: CERTH
+
+====Development plan====
+
+{| class="uaal_development_plan" border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
+! align="left" bgcolor="#DDDDDD" | Plan
+! align="left" bgcolor="#DDDDDD" | Description
+! align="left" bgcolor="#DDDDDD" | Status
+|-
+| class="uaal_development_plan_highlight" bgcolor="#EEEEEE" | M32
+| Implement SOAP Web Service invocation mechanism
+| class="uaal_development_plan_highlight" bgcolor="#EEEEEE" | done
+|-
+| class="uaal_development_plan_highlight" bgcolor="#EEEEEE" | M33
+| Embed axis2 framework in one OSGi bundle
+| class="uaal_development_plan_highlight" bgcolor="#EEEEEE" | done
+
+|-
+| class="uaal_development_plan_highlight" bgcolor="#EEEEEE" | M35
+| Support for REST Services
+| class="uaal_development_plan_highlight" bgcolor="#EEEEEE" | done
+
+|-
+|}
+
+===Test cases===
+<!--Implement various universAAL applications with the use of Internet Gateway-->
+The home safety service has been implemented also with the use of Internet Gateway. Its source code can be found at:
+http://forge.universaal.org/svn/new_services/trunk/safety_home.
+
+== Exporting as Web Services ==
+===Black box description===
+When software, running on remote assistance sites, needs to access functionality from an AAL space (e.g., call services or receive context events) it must register to the service and context buses of the AAL space. A seamless communication, between services inside AAL Spaces and "clients" outside the AAL Space, is provided. A fully featured Web services framework, called Apache CXF, is used for this purpose.
+
+===Bundles===
+{| class="uaal_artefact_id_card" border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
+! align="left" bgcolor="#DDDDDD" colspan="2" | Artifact: ''Web Service Exporter''
+|-
+| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Maven artefact
+| org.universAAL.remote / ri.soap.server<br>org.universAAL.remote / ri.soap.service
+|-
+| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | OSGi Composite bundle
+| scan-composite:mvn:org.universAAL.remote/ri.soap.server/x.y.0/composite<br>scan-composite:mvn:org.universAAL.remote/ri.soap.service/x.y.0/composite
+|-
+| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | SVN Address
+| [http://forge.universaal.org/svn/rinterop/trunk/ri.exportComponent ''<svn>''/rinterop/trunk/ri.exportComponent]
+|-
+| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Continuous Integration
+| [http://depot.universaal.org/hudson/job/RI/org.universAAL.remote$ri.cxf.server/ ''<ci-ri>''/org.universAAL.remote$ri.cfx.server]<br>[http://depot.universaal.org/hudson/job/RI/org.universAAL.remote$ri.cxf.service/ ''<ci-ri>''/org.universAAL.remote$ri.cfx.service]
+|-
+| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Javadoc
+| [http://depot.universaal.org/hudson/job/RI/site/ri.exportComponent/ri.soap.cxf.server/apidocs/index.html ''<ci-ri>''/site/ri.exportComponent/ri.soap.cxf.server/apidocs/index.html]<br>[http://depot.universaal.org/hudson/job/RI/site/ri.exportComponent/ri.soap.cxf.service/apidocs/index.html ''<ci-ri>''/site/ri.exportComponent/ri.soap.cxf.service/apidocs/index.html]
+|-
+| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Maven Release Repository
+| [http://depot.universaal.org/maven-repo/releases/org/universAAL/remote/ri.soap.cxf.server ''<maven-release-remote>''/ri.soap.cxf.server]<br>[http://depot.universaal.org/maven-repo/releases/org/universAAL/remote/ri.soap.cxf.service''<maven-release-remote>''/ri.soap.cxf.service]
+|-
+| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Maven Snapshot Repository
+| [http://depot.universaal.org/maven-repo/snapshots/org/universAAL/remote/ri.soap.cxf.server ''<maven-release-remote>''/ri.soap.cxf.server]<br>[http://depot.universaal.org/maven-repo/snapshots/org/universAAL/remote/ri.soap.cxf.service''<maven-release-remote>''/ri.soap.cxf.service]
+|-
+|}
+
+The bundles provided serve as an example only and need to be adapted to the concrete service because the Web Service Exporter provides accessability through the web service by a Java interface, so there must be some source code created for each web service.
+
+===Requirements===
+* '''RC5_TR1''' ''Integration and invocation of remote web services:'' The system shall support the integration and invocation of remote web services, i.e. remote web service shall be able to interact with universAAL services and universAAL services shall be able to interact with remote web services [Covers RC5_R1]. Rationale: There is a need for semantic integration of external services to the universAAL middleware that should be supported by an ontology mechanism and the use of Internet.
+
+===Features===
+
+This component provides the following features:
+* WebService Clients make calls to the Service Bus (Service Requests) of AAL Spaces through Turtle Strings (RDF) 
+* ServiceResponses arrive as responses to the remote WebService Clients  
+
+===Design decisions & Specification===
+
+Clients outside of an AAL Space can invoke services inside the AAL space using web services and the SOAP protocol. The web service clients can create and send different types of service requests formatted as Turtle Strings (RDF) to a SOAP server inside an AAL Space. The server accepts these requests (SOAP Envelopes) and translates them to universAAL Service Requests. After the execution of the calls in the Service Bus, service responses are provided by the middleware. These service responses return to the outside clients, as web service responses, in order to keep them up to date about the status and all the necessary information for their requests: 
+
+[[image:RemoteComponent.png]]
+
+Additionally, except from creating generic service profiles accepting full Turtle Strings (RDF) as input, specific service profiles can be defined in order to accept explicit arguments as input parameters.
+
+===Implementation===
+* Implementation of SOAP Server communicating with the Service Bus of an AAL Space, using CXF Web services framework 
+
+====Initial implementation from selected input projects====
+====Work Division====
+* Lead: CERTH
+
+====Development plan====
+{| class="uaal_development_plan" border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
+! align="left" bgcolor="#DDDDDD" | Plan
+! align="left" bgcolor="#DDDDDD" | Description
+! align="left" bgcolor="#DDDDDD" | Status
+|-
+| class="uaal_development_plan_highlight" bgcolor="#EEEEEE" | M33
+| Implement WebService invocation mechanism by using Turtle Strings (RDF) as Service Requests
+| class="uaal_development_plan_highlight" bgcolor="#EEEEEE" | done
+|-
+| class="uaal_development_plan_highlight" bgcolor="#EEEEEE" | M36
+| Implement example with remote management of lamps (Lighting Example) using WebServices
+| class="uaal_development_plan_highlight" bgcolor="#EEEEEE" | done
+
+|-
+|}
+
+===Test cases===
+A sample is available at http://forge.universaal.org/svn/support/trunk/samples/smp.ri.exportComponent
+
+== Exporting as HTTP Servlets ==
+===Black box description===
+This artefact provides a web interface mainly intended to offer AAL space configuration possibility from outside world. 
+It acts as an HTTP Gateway for handling HTTP request
+
+===Bundles===
+{| class="uaal_artefact_id_card" border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
+! align="left" bgcolor="#DDDDDD" colspan="2" | Artefact: ''Service Gateway''
+|-
+| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Maven artefact
+| org.universAAL.remote/ ri.servicegateway
+|-
+| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | OSGi Composite bundle
+| scan-composite:mvn:org.universAAL.remote/ui.handler.web/x.y.0/composite
+|-
+| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | SVN Address
+| [http://forge.universaal.org/svn/rinterop/trunk/ri.servicegateway ''<svn>''/rinterop/trunk/ri.servicegateway]
+|-
+| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Continuous Integration
+| [http://depot.universaal.org/hudson/job/RI/org.universAAL.remote$ri.servicegateway ''<ci-ri>''/org.universAAL.remote$ri.servicegateway/]
+|-
+| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Javadoc
+| [http://depot.universaal.org/hudson/job/RI/org.universAAL.remote$ri.servicegateway/javadoc/ ''<ci-ri>''/org.universAAL.remote$ri.servicegateway/javadoc]
+|-
+| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Maven Release Repository
+| [http://depot.universaal.org/maven-repo/releases/org/universAAL/remote/ri.servicegateway/ ''<maven-release-ri>''/ri.servicegateway]
+|-
+| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Maven Snapshot Repository
+| [http://depot.universaal.org/maven-repo/snapshots/org/universAAL/remote/ri.servicegateway/ ''<maven-snapshots-ri>''/ri.servicegateway]
+|-
+| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Reports
+| [http://universaal.org/images/stories/deliverables/D2.3-D.pdf D2.3D(III)]
+|-
+| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Design
+| Enterprise Architect: 10- Context View/WP2 subsection/ri.servicegateway
+|-
+|}
+
+===Requirements===
+* '''RC5_R1''' ''Remote Interoperability'': The reference architecture shall define a method for integration of external and legacy services and modules
+
+===Features===
+* it asks for HTTP Basic Authentication
+* extracts BASE64 encoded user:pass values and asks for security.authorizer if the given data are correct. Upon receiving the response from authorizator it gives green or red light to proceed with the session.
+* it offers a mean for defining URL where the servlet is registered and accessed by the web client
+* it offers a mean for defining data directory where all the resources (to be served) reside
+* it tracks all the offered services 
+
+===Design decisions & Specification===
+''no specific design decisions were made for this component''
+
+===Implementation===
+* 1st version is inherited from Persona project and additional improvements were made in universAAL
+* implementation is finished and the artefact is stable
+
+====Initial implementation from selected input projects====
+====Work Division====
+* Lead: ENT Ericsson
+
+====Development plan====
+{| class="uaal_development_plan" border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
+! align="left" bgcolor="#DDDDDD" | Plan
+! align="left" bgcolor="#DDDDDD" | Description
+! align="left" bgcolor="#DDDDDD" | Status
+|-
+| class="uaal_development_plan_highlight" bgcolor="#EEEEEE" | M15
+| Install and configure the artifact with the available platform for universAAL.
+Perform tests and measure performance. Identify and propose missing functionalities and improvements.
+| class="uaal_development_plan_highlight" bgcolor="#EEEEEE" | done
+|-
+
+|}
+
+===Test cases===
+The Service Gateway is used as a basic component of the following components:
+* ''UI Web Handler'', source code can be found at http://forge.universaal.org/svn/uaal_ui/trunk/ui.handler.web.html
+* ''Help When Outdoor'', source code can be found at  http://forge.universaal.org/svn/new_services/trunk/help_when_out
+* ''Agenda'', source code can be found at http://forge.universaal.org/svn/new_services/trunk/agenda
+
+== ASG-ASG communication ==
+
+===Black box description===
+This software artifact will provide the needed level of connectivity and exchange of functionality and data between two AAL spaces. The '''A'''AL '''S'''pace '''G'''ateway ('''ASG''') will allow the remote invocation of a bundle that belongs to a different AAL Space.
+
+With the remote invocation, an AAL Space can have access to functionality and data that run and belong to another AAL Space. This component will implement all protocols and communication links in order to allow this functionality. Communication is encrypted.
+
+===Bundles===
+{| class="uaal_artefact_id_card" border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
+! align="left" bgcolor="#DDDDDD" colspan="2" | Artifact: ''AAL Space Gateway''
+|-
+| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Maven artefact
+| org.universAAL.remote / ri.gateway.communicator
+|-
+| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | OSGi Composite bundle
+| scan-composite:mvn:org.universAAL.remote/ri.gateway.communicator/x.y.0/composite
+|-
+| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | SVN Address
+| [http://forge.universaal.org/svn/rinterop/trunk/ri.gateway.communicator ''<svn>''/rinterop/trunk/ri.gateway.communicator]
+|-
+| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Continuous Integration
+| [http://depot.universaal.org/hudson/job/RI/org.universAAL.remote$ri.gateway.communicator ''<ci-ri>''/org.universAAL.remote$ri.gateway.communicator]
+|-
+| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Javadoc
+| [http://depot.universaal.org/hudson/job/RI/site/ri.gateway.communicator/apidocs/index.html ''<ci-ri>''/site/ri.gateway.communicator/apidocs/index.html]
+|-
+| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Maven Release Repository
+| [http://depot.universaal.org/maven-repo/releases/org/universAAL/remote/ri.gateway.communicator ''<maven-release-ri>''/ri.gateway.communicator]
+|-
+| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Maven Snapshot Repository
+| | [http://depot.universaal.org/nexus/content/repositories/snapshots/org/universAAL/remote/ri.gateway.communicator ''<maven-snapshots-ri>''/ri.gateway.communicator]
+|-
+|}
+
+===Requirements===
+* '''RC5_TR3''': ''Interoperability with other AAL spaces''
+* '''RC8_TR2''' ''Support for remote procedure call for inter-component communications''
+
+===Features===
+The ASG provide following features:
+* ServiceCallers from one AAL Space are able to invoke ServiceCallees from another AAL Space;
+* ContextSubscribers from one AAL Space are able to receive ContextEvents from another AAL Space;
+* Solution the least intrusive as possible, it means that almost no changes are made to existing code of application which want to use members of another AAL Space;
+* It is possible to specify security constraints regarding which ServiceCallees/ContextPublisher are accessible from remote AAL Spaces;
+* Process of exporting and importing BusMembers from AAL Spaces is done automatically by the ASG wihtout any other developer activity.
+
+===Design decisions & Specification===
+The communication between two AAL Spaces should be performed transparently to the AAL users. For this reason, there is need for introducing an AAL Space Gateway on top of the middleware that should handle requests from and to AAL Spaces.
+
+The AAL Space Gateway (henceforth ASG) will play the role of a proxy that will be installed on top of the middleware and provide connectivity between AAL Spaces. For example let the following figure:
+
+[[image:ASG-ASG.png|700px]]
+
+where two AAL Spaces (Space A and Space B) are connected through the ASG. Each Space contains its ASG, n nodes that belong to the local space (noted as Node 1 to Node n) and an ASG node that represents the access to the other AAL Space. This ASG node is a bundle that belongs to a different AAL Space, and a call to it will cause the ASG to search and invoke the AAL Space that contains it.
+
+When a service request is performed within a space, a message is broadcasted to the service bus for obtaining the node that represents the service. If the obtained node belongs to another AAL Space (nodes with the four vertical lines), then the middleware forwards the request to the ASG. ASG in conjunction with the UPnP Gateway is responsible for searching the AAL Space where the remote service belongs to (amongst the registered spaces). When the request reaches the AAL Space and its ASG that the bundle belongs, then it is forwarded to the appropriate bus of the middleware as in the figure:
+
+[[image:ASG.png|700px]]
+
+The ASG is also responsible for forwarding the incoming from the external world requests to the appropriate buses of the middleware, and then the bundle execution is performed locally.
+
+The ASG should be integrated into the [http://forge.universaal.org/wiki/middleware:Design_Decisions_from_Consolidation#AAL_Spaces AAL Space Management], as in the following figure:
+
+
+[[image:AAL_Space_Management.png |800px]]
+
+===Implementation===
+
+Figure below illustrates the decomposition model of ASG component. 
+
+[[https://raw.githubusercontent.com/wiki/universAAL/remote/AAL_Space_Gateway.png | 700px]]
+
+The initial point of importing remote BusMembers from another AAL Space is to fetch from the bus one of the following components:RemoteServiceImporter, RemoteContextImporter or RemoteUIImporter. It may be achieved by executing following code:
+
+<pre>
+RemoteServiceImporter serviceImporter = (RemoteServiceImporter) mc.getContainer().fetchSharedObject(mc, new Object[] { RemoteServiceImporter.class.getName() });
+</pre>
+
+Each of the specified interfaces provides methods for performing importing and unimporting operations such as:
+<pre>
+importRemoteService(String serviceClassURI, String serviceNamespace);
+i.e.
+ImportEntry entry = serviceImporter.importRemoteService(Lighting.MY_URI, LightingService.LIGHTING_SERVER_NAMESPACE);
+</pre>
+
+As a result an ImportEntry object is returned containing information about this particular import operation. The most interesting properties of this class are:
+<pre>
+    private boolean success;
+    private String errorMessage;
+</pre>
+which specify if import operation was successful and if not what went wrong.
+
+Invocation of one aforementioned method, like ''importRemoteService'' influences all AAL Spaces related with the process of importing. From this point of time the ASG will constantly monitor if any remote BusMember registered a ServiceProfile with serviceClassURI (the class URI of the desired service). If so the ASG register a proxy ServiceCaller in the remote AAL Space (ProxyBusMember) and proxy ServiceCallee (ProxyBusMember) in local AAL Space. 
+
+If there is no further need for using imported services it is possible to rollback the import process passing the ImportEntry object as a parameter:
+<pre>
+unimportRemoteService(ImportEntry importEntry);
+i.e.
+serviceImporter.unimportRemoteService(entry);
+</pre>
+
+==== Configuration ====
+In ASG component used several configuration properties (usually located in rundir/ri.gateway.communicator/ri.gateway.communicator.properties) 
+
+<pre>
+local-socket-port=8181
+remote-gateways=192.168.1.142:8181
+import-security-constraint-allow=.*
+export-security-constraint-allow=.*
+import-security-constraint-deny=none
+export-security-constraint-deny=none
+</pre>
+
+* local-socket-port - specify the port which is opened and used receive messages from ASG located in different spaces
+* remote-gateways - a list of coma separated addresses (with port) of remote AAL Spaces
+* import-security-constraint-allow - regex expressions of serviceClassURIs which can be imported into space
+* export-security-constraint-allow - regex expressions of serviceClassURIs which can be exported from space
+* import-security-constraint-deny - regex expressions of serviceClassURIs which cannot be imported into space
+* export-security-constraint-deny - regex expressions of serviceClassURIs which cannot be exported from space
+
+===Test cases===
+The ASG was tested with two running instances: a sample is available at support SVN: support\trunk\samples\smp.ri.gateway.communicator with one instance on a PC and another instance on OSGi-over-Android.
+
+== Mobile ASG ==
+===Black box description===
+User's near-body mobile AAL space needs also such an ASG functionality that must be activated on a mobile device worn or carried, as soon as the user leaves the home environment.
+Thus, a Mobile ASG would be based on a smartphone or a Tablet PC.
+The Mobile ASG component will provide the necessary functionality for mobile devices to exchange data with other AAL spaces such as home, office or car environments, providing this way an unobtrusive and transparent way of AAL service delivery across different AAL spaces for the end-users.
+Inhabitants of an AAL space, leaving their (local, stable) space will have the opportunity to carry useful data (e.g., personal measurements) and have access to services by using their mobile devices. 
+
+===Bundles===
+''The mobile ASG is supposed to run on native Android, therefore no OSGi bundles will be provided. The Mobile ASG is used in Android as a library that is identical to the Gateway Communicator (except for the bundle Activator and the initialization method)''
+ 
+===Requirements===
+* '''RC5_TR2''': ''A mechanism for integration of different hardware communication protocols''
+
+===Features===
+''see features of [[AAL_Space_Gateway#Feautures_3|ASG-ASG communication]].''
+
+===Design decisions & Specification===
+Following the ASG-ASG communication previously described, the Mobile ASG will invoke the AAL Space Management with some diversifications that imply specific design considerations due to the constraints introduced by mobile terminals and networks. In particular, the major constraints considered that have to be confronted are:
+* Non-persistent Internet connectivity,
+*limited computational power, and
+*limited power resource vs. energy consumption.
+In particular, non-persistent Internet connection, due to inconsistencies while moving (e.g. on the road, from place to place), depends on the network provider coverage as well as on the connection speed. This shortcoming may confine significantly the frequency of communication along with the amount of transferred data through/from the Mobile AAL Space. In this regard, when Internet connection is not available or sporadically lost, some important AAL Space services could be initiated/triggered via SMS messages (push SMS model).
+
+Additionally, the limited computational power that a Mobile AAL Space typically shall offer (in comparison with more advanced AAL space infrastructures, e.g. at home or at the office) is another issue that mobile device users may face. This shortcoming implies that the design of the Mobile ASG shall be based on lightweight computational models, offering also the means to access a variety of external AAL services that will enrich the functionalities (in terms of computational capabilites) provided through the Mobile AAL Space.
+
+Energy consumption of the Mobile ASG has to be also eliminated due to power constraints that typically mobile devices have. To tackle this constraint, the Mobile ASG shall employ lightweight protocols for data communication, as well as the means for optimizing connectivity issues, in order to reduce the communication cost that is responsible for major energy consumption.
+
+===Implementation===
+====Development plan====
+{| class="uaal_development_plan" border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
+! align="left" bgcolor="#DDDDDD" | Plan
+! align="left" bgcolor="#DDDDDD" | Description
+! align="left" bgcolor="#DDDDDD" | Status
+|-
+| class="uaal_development_plan_highlight" bgcolor="#EEEEEE" | after native Android is available
+| Porting ASG-ASG communicator to native Android
+| class="uaal_development_plan_highlight" bgcolor="#EEEEEE" | done
+|-
+|}
+
+===Test cases===
+==== Mobile ASG – Home ASG Case: BAN - Home ====
+A heart failure patient is constantly being monitored through a wearable system comprising of several biosensors measuring for example his blood pressure, heart rate, ECG, etc. The wearable system formulates a Body Area Nertwork (BAN). The BAN constitutes a Mobile AAL Space that offers unobtrusive monitoring services to the patient during his outdoor and indoor activities. In his home environment, the patient has access to additional AAL services (beyond those offered by the BAN AAL Space) through his Home AAL Space. Some services offered by the Home AAL Space, e.g. related to disease management and patient motivation, require having access to the data recorded through the BAN AAL Space. Thus, when the user returns to his home environment after his outdoor activities, the data collected through the Mobile AAL Space shall become available to the relevant services of the Home AAL Space for the required processing.
+
+==== Mobile ASG – Mobile ASG Case: Car - BAN ====
+The heart failure patient mentioned above leaves his home environment wearing his BAN. In his current outdoor activity, he uses his car. The car constitutes another Mobile AAL Space that encapsulates several sensors and services targeting safety aspects, e.g. nearest car or obstacle aproximation sensors, GPS, cameras for stress or hypovigilance detection, etc. At the current time being and for this particular user, reliable stress detection is very important, due to his disease. In this regard, the Car AAL Space has to communicate with the BAN AAL Space to request data, such as the heart rate of the patient, which (combined with the analysis performed on the images captured by the cameras of the Car AAL Space) may reinforce the accuracy in stress detection through information fusion.
+
+== ASG-ASG with Multi-tenant feature ==
+
+===Black box description===
+
+This software artifact provides the needed level of connectivity and exchange of functionality and data between multiple AAL spaces. The ASG gateway with the multi-tenant feature extends the features provided by the ASG, in particular the ASG with the multi-tenant feature comes in two flavors:
+* the client side is a node deployed in a location (e.g. house, apartment), it is a node joining an AALSpace and its role is to receive messages (context, service) from the ASG server side and to forward them to the local context and service bus. Moreover, the ASG client side forwards messages (context, service) from nodes in the same space to the ASG server side. 
+* the server side manages multiple ASG client side, the server side receives messages from the ASG client side or it can send messages to a specific ASG client side.
+
+===Bundles===
+{| class="uaal_artefact_id_card" border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
+! align="left" bgcolor="#DDDDDD" colspan="2" | Artifact: ''Multi tenant gateway''
+|-
+| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Maven artefact
+| org.universAAL.remote.multitenant / ri.gateway.multitenant
+|-
+| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | SVN Address
+| [http://forge.universaal.org/svn/rinterop/branches/multi-tenant-gw/ri.gateway.communicator ''<svn>''/rinterop/branch/multi-tenant-gw/ri.gateway.communicator]
+|-
+|}
+
+===Requirements===
+universAAL requirements:
+* '''RC5_TR3''': ''Interoperability with other AAL spaces''
+* '''RC8_TR2''' ''Support for remote procedure call for inter-component communications''
+ReAAL requirements:
+* '''N-ARCH 1''' and '''N-ARCH2.1'''
+
+===Features===
+The ASG with multi-tenant feature provides the following features:
+* the previously described ASG features
+* the ASG server side manages the connections with multiple ASG clients deployed in different locations (also names tenants)
+* the ASG server assigns a session ID to every connected ASG client, the clients can resume an existing session or create a new session
+* the ASG server routes messages towards the specific ASG client 
+* the ASG clients forwards the messages coming from all the nodes in the same AAL Space towards the ASG server. Currently only the context and service bus messages and sent/received to/from the ASG server/ASG client
+* Tenant Manager for inspecting programmatically multiple ASG client sides
+
+===Design decisions & Specification===
+A node can be provisioned with the ASG with the multi-tenant feature. The node can be configured in order to act as:
+* server (ASG server side)
+* client (ASG client side)
+Figure below reports an example of a possible configuration of the ASG with the multi-tenant feature
+
+[[https://raw.githubusercontent.com/wiki/universAAL/remote/MultiTenant.jpg|600px|Multi Tenant]]
+
+In the figure we have:
+* 3 AAL spaces composed by 2 nodes each
+* 2 ASG client side, the clients know in advance the ip address and the port of the ASG server side.
+* a ASG server side
+
+Moreover, the universAAL Middleware has been extended with a new manager named Tenant Manager (registered as SharedObject). The role of the Tenant Manager is to provide simple API in order to:
+* register new tenants (or ASG Client side)
+* remove an existing tenant
+* list all the existing tenants
+* notify the TenantListeners about relevant events about the tenants
+
+
+==== Configuration ====
+In ASG-MT component load several ASG-MT, on for each of the properties files that it is found inside the folder
+ <config>\ri.gateway.multitenant                 (usually <config> is etc)
+
+The properties are listed below:
+ remote-gateway-socket=<IP or HOSTNAME> 
+ socket-port=<TCP port number>
+ import-security-constraint-allow=.*
+ export-security-constraint-allow=.*
+ import-security-constraint-deny=none
+ export-security-constraint-deny=none
+ connection-mode=<SERVER|CLIENT>
+ hash-key=temporary-key
+ routing-mode=<ROUTER|FORWARD>
+
+Where:
+* remote-gateway-socket - specifies the IP or the hostname to use for binding the TCP server Socket in case that it is running in server mode, otherwise the IP or hostname where the Server is waiting for connection
+* socket-port - specifies the TCP port that used for accepting connection (when running in server mode) or connecting to (when running in client mode)
+* connection-mode - specifies is the ASG, it can be either a '''client''' or '''server''' 
+* routing-mode - specifies is the ASG is acting as '''router''' or '''forward'''
+
+===== NOTE and CAVEAT ===== 
+
+# At the moment only the following configuration are supported < connection-mode = SERVER , routing-mode = ROUTER > and < connection-mode = CLIENT, routing-mode = FORWARD >
+# GW simulating the house environment must be configured as < connection-mode = CLIENT, routing-mode = FORWARD >, while the GW simulating the cloud environment must be configured as  < connection-mode = SERVER , routing-mode = ROUTER >
+
+===Test cases===
+We tested the ASG-MT with the following nodes running on the same machine:
+* 1 Coordinator of AALSpace 1 running ASG server side
+* 2 Coordinator of AALSpace 2 (id 9999) and AALSpace 3 (id 1010) running ASG client side
+We verified that the ASG server sided is managing multiple connections by using the following karaf shell command:
+ universaal:tenant
+with the output:
+ --------Tenants connected to this instance----------
+ Tenant ID: 9999 - Tenant Description:myHome2
+ Tenant ID: 1010 - Tenant Description:myHome3
+
+
+=== Roadmap ===
+
+The follwing point are the missing features that will improve the quality of the Multi-tenant Gateway, they are listed without any ordering:
+* GW-GW is based on TCP at the moment, we should investigate the migration of a better protocol
+* GW must be execute on the node of AAL Space with the Coordinator role, the middleware should support the execution of the GW on a different node
+* Tenant Manager must be running on the same node where the GW is running and it cannot be accessed by other node: we should implement the Tenant Manager by means of the "control bus"
+* "Control bus" should be exported by the GW, but it requires that the creation of the "control bus"
+
+== Chapters ==
+
+*[[Remote_Interoperability_Expert_Group|Introduction to the Remote Interoperability Expert Group]]
+*[[Design_Decisions|General Design Decisions from Consolidation Process]]
+*[[AAL_Space_Gateway|The AAL Space Gateway in universAAL]] 
+*[[Remote_Administration|Support for Remote Administration of AAL Spaces]] 
+*[[Tools|Tools]]
+*[[Remote_API|Remote API]]
+*[[Keep_Alive|Remote Keep Alive]]

@@ -1,0 +1,135 @@
+<span style="font-size: small">[[Remote_Administration|<< prev]] </span> 
+<span style="font-size: medium"> | 
+[[Remote_Interoperability_Expert_Group|1]] 
+[[Design_Decisions|2]] 
+[[AAL_Space_Gateway|3]] 
+[[Remote_Administration|4]] 
+['''5''']
+[[Remote_API|6]]
+[[Keep_Alive|7]] | </span> 
+<span style="font-size: small"> [[Remote_API|next >>]] </span>
+<p align="right">[http://forge.universaal.org/mediawiki/index.php?title=Remote_Interoperability_Expert_Group&action=pdfbook Download RIEG wiki pages as a PDF book]</p> 
+
+
+<font size="6">Tools</font>
+
+
+
+== Semi-automatic generation of service profiles ==
+===Black box description===
+In order for the importing subcomponent of the ASG to proxy remote service agents, it needs their set of service profiles. This tool should automate the generation of the service profiles from agent’s original API (e.g., from WSDL).
+
+===Bundles===
+''No OSGi bundles are provided by WP2; this component will be realized as an external tool.''
+
+===Requirements===
+* '''RC5_TR1''' ''Integration and invocation of remote web services''
+
+===Features===
+
+=== Design decisions & specification ===
+
+This tool automates the integration of an external web based service into the universAAL service model. As an external web based service we consider online web services that rely on SOAP and REST protocols.
+The purpose of this tool is to create the communication links and interfaces for invoking external web services, as well as the construction of all prerequisites Java classes and artifacts for a valid universAAL service profile. The service profiles that rely on web service operations will be created automatically by the tool, and the invocation of the web service operations will be performed in a transparent way.
+
+This tool is using [http://forge.universaal.org/wiki/AAL_Space_Gateway#Importing_Web_Services Internet Gateway] for the communication with remote web services. The application developer will be able through the AAL Studio menu to select to integrate an external service to universAAL platform. In the background, the tool will parse the online web service definition and extract all the operations, Inputs/Outputs, Documentation and grounding information of the service. The tool will also create all the required ontology concept for each web service operation and all I/O according to their declared names in the web service definition. It will first try to match the ontological concepts with these that already exists in the ontology repository, according to semantic matchmaking algorithms. Then, the tool will create automatically all the needed service profile Java code for registering and invoking the service to/from the service bus.
+
+===Implementation===
+
+The design and implementation of this tool is under the scope of WP3 and the [http://forge.universaal.org/wiki/uaaltools:External_Service_Integrator External Service Integrator tool].
+
+====Work Division====
+
+* Lead: CERTH
+
+===Test cases===
+
+* Check remote invocation with as much as possible web services
+
+== Ontology repository facilitating interoperability ==
+===Black box description===
+The Ontology repository is constructed to support the universAAL requirements identified by defining a three-fold knowledge representation paradigm that provides: (i) methodological principles for developing interoperable ontologies well suited to their application requirements, (ii) formalized connectivity tissue in the form of a central ontology framework that facilitates formal semantic interoperability across ontologies, and (iii) an appropriate software infrastructure for supporting heterogeneous ontologies conforming to these principles.
+
+The central ontology framework is intended to facilitate interoperability by standardizing a series of logically well defined relationships that act as a connectivity tissue for bringing together heterogeneous ontologies. In this way, domain ontologies remain independent from the network as a whole and so can each undergo development processes without impacting on one another in complex and difficult to control ways. This approach can be seen as a continuation and extension of several research and development threads begun in a range of large-scale engineering areas, including software engineering and the efforts within ontological engineering of other European projects.
+
+===Bundles===
+Ontology repository is available as a web site. It is temporarily available at the url:
+[http://155.207.85.53/]
+
+===Requirements===
+* '''RC5_TR4''' ''Semantic interoperability between applications and services''
+
+===Features===
+The ontology repository is the technical infrastructure that supports among others the operations of:
+* ontology navigation
+* search for ontologies
+* ontology visualisation
+* ontology storage
+* addition of ontologies
+* removal of ontologies
+* ontology maintenance tasks
+
+=== Design decisions & specification ===
+
+The ontology repository framework is based on [http://bioportal.bioontology.org/help NCBO Bioportal], and has been adjusted to fit universAAL needs. It uses a classic architecture layered approach, which decouples the logic and domain object models between each layer, cf. [http://www.bioontology.org/wiki/index.php/NCBO-OOR_Architecture]. The following diagram presents a simple overview of the layers in the ontology repository architecture followed by a description of each, cf. [http://www.bioontology.org/wiki/index.php/NCBO-OOR_Architecture].
+
+
+[[https://raw.githubusercontent.com/wiki/universAAL/remote/repositoryArchitecture.jpg]]
+
+
+
+The Presentation Tier delivers the repository user-interface which currently uses the Ruby on Rails technology. Ruby on Rails is a leading mature UI framework supported by large software development communities. It enables rapid prototyping as well as solid integration with web services.
+
+The Interface Tier consists of both REST and SOAP web services that present all ontology repository capabilities to the upper tiers (e.g., upload ontology, download ontology, display concept, administrative functions, etc). The Presentation Tier is primarily driven by the REST services (currently implemented with RESTlet libraries). Thus, the Presentation Tier is just one vanilla consumer of the REST services. In the principle of Service-Oriented Architecture, any number of partner developers could consume the set of existing REST services for any number of purposes. For example, one could implement a completely different UI than that currently exposed by the repository. Or, one could simply want to consume a single REST services for integrating into a back-end workflow with no UI at all. 
+
+The Business Logic Tier uses the Spring technology which enables a partner to insert any software implementation that abides to the NCBO-defined interfaces. This is achieved through the “Dependency Injection” enterprise pattern which is core to the Spring framework. For example, if NCI requires use of a different flavor of LexGrid, a module could be easily implemented by NCI using the NCBO interfaces and deployed without having to modify the core software. This architectural approach enables incorporation of new capability into the repository through packaging and configuration. 
+
+The Persistence Tier uses the Hibernate technology as a basic object-relational mapping to the back-end relational database. Hibernate is used for storing administrative (e.g., user information) and external ontology data (e.g., ontology attributes specified at upload time). All ontology content is stored in Protege and LexGrid as shown in the Business Logic layer.
+
+=== Implementation ===
+
+==== Initial implementation from selected input projects ====
+
+A centralized approach for ontology repository has been implemented in OASIS input project [http://www.oasis-project.eu/]. The Ontology Repository for Assistive Technologies (ORATE), is an open ontology repository coupled with a web portal based on BioPortal framework. ORATE was the first application of Bioportal technology in a non-biomedical domain.
+
+More details can be found in the [http://www.oasis-project.eu/docs/OFFICIAL_DELIVERABLES/SP1/D1.2.1/OASIS-D121.pdf OASIS D1.2.1].
+
+==== Work division ====
+* Lead: CERTH
+
+==== Development plan ====
+
+{| class="uaal_development_plan" border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
+! align="left" bgcolor="#DDDDDD" | Plan
+! align="left" bgcolor="#DDDDDD" | Description
+! align="left" bgcolor="#DDDDDD" | Status
+|-
+| class="uaal_development_plan_highlight" bgcolor="#EEEEEE" | M32
+| First prototype of ontology repository
+| class="uaal_development_plan_highlight" bgcolor="#EEEEEE" | done
+|-
+| class="uaal_development_plan_highlight" bgcolor="#EEEEEE" | M36
+| Final release of ontology repository
+| class="uaal_development_plan_highlight" bgcolor="#EEEEEE" | done
+
+|-
+| class="uaal_development_plan_highlight" bgcolor="#EEEEEE" | M38
+| Upload of universAAL ontologies into repository
+| class="uaal_development_plan_highlight" bgcolor="#EEEEEE" | ongoing
+
+|-
+|}
+
+=== Test cases ===
+
+* Interaction of ontology repository with AAL Studio through code assistant tool
+
+== Chapters ==
+
+*[[Remote_Interoperability_Expert_Group|Introduction to the Remote Interoperability Expert Group]]
+*[[Design_Decisions|General Design Decisions from Consolidation Process]]
+*[[AAL_Space_Gateway|The AAL Space Gateway in universAAL]] 
+*[[Remote_Administration|Support for Remote Administration of AAL Spaces]] 
+*[[Tools|Tools]]
+*[[Remote_API|Remote API]]
+*[[Keep_Alive|Remote Keep Alive]]

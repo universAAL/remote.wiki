@@ -1,0 +1,86 @@
+<span style="font-size: small">[[Remote_Interoperability_Expert_Group|<< prev]] </span> 
+<span style="font-size: medium"> | 
+[[Remote_Interoperability_Expert_Group|1]] 
+['''2''']
+[[AAL_Space_Gateway|3]] 
+[[Remote_Administration|4]] 
+[[Tools|5]]
+[[Remote_API|6]]
+[[Keep_Alive|7]] | </span> 
+<span style="font-size: small"> [[AAL_Space_Gateway|next >>]] </span>
+<p align="right">[http://forge.universaal.org/mediawiki/index.php?title=Remote_Interoperability_Expert_Group&action=pdfbook Download RIEG wiki pages as a PDF book]</p> 
+
+
+
+
+<font size="6">General Design Decisions from Consolidation Process</font>
+
+
+== Review of available solutions ==
+
+After reviewing the solutions provided by Amigo, OASIS, MPower and PERSONA, we may conclude for each specific topic the following.
+
+1. General consideration of communication ways and protocols.
+None of the input projects has proposed an out-of-the-self solution. Amigo adopts a SOAP- and RMI-based (i.e., centralised) solution that supports interaction over the same network. PERSONA provides a gateway implementation (platform.gateway component), also a centralised solution, which needs to be extended with specific ad hoc components in order to provide more complete gateway services.
+
+2. Solutions for data exchange with SP.
+Here we may distinguish between ontology-based solutions (Amigo, OASIS) and no support for ontologies (remaining projects) for the representation of services and data. Tools that have been developed/used in this context are: CAAT (Concept Anchoring and Alignment Tool - OASIS) and VantagePoint (Amigo). OASIS supports OWL ontologies.
+
+3. Remote usage of online services of SP.
+Here, seamless service invocation is supported by the CAAT tool in OASIS and it is natively supported in Amigo. For service search and discovery Amigo provides a specific component, while service composition is supported manually in MPower and through CAAT in OASIS (supports BPEL).
+
+4. Access provision to SP.
+Relevant Tools: VantagePoint by Amigo and CAAT by OASIS. Amigo adopts .NET security service for handling requests to SP.
+
+5. Access provision to deployers.
+Not supported by any project
+
+6. Handling service advertisements from outside.
+OASIS provides a modular service ontology to describe the semantics of the supported services, but not a complete mechanism for public service advertisement (one has to be a registered SP in order to see the supported services). MPower rejected the idea of using UDDI for this purpose.
+
+7. Access by the user from outside and reaching the user when outside.
+Amigo: User Profile is centrally stored in a repository.
+OASIS: User Profile is implemented as a web service.
+
+8. Interoperability with other spaces.
+Support for roaming profiles based on the solutions mentioned in 7. Moreover, PERSONA provides a specific implementation (web.handler component) to allow remote use of the PERSONA services, through a mobile web browser. In the case of PERSONA a web.handler must be developed for each PERSONA service that should accessible outside the PERSONA space. Moreover, the web.handler components to not provide nor defines any facilities for the developer which want to achieve the access of a PERSONA Service from outside the PERSONA space.
+
+== Preliminary Adoption of Technologies ==
+=== General Decisions ===
+
+In this section we describe a first attempt for reaching a consensus about how each different topic that is described in the scope of this Expert Group should be addressed.
+Regarding the general topic 1. "general consideration of communication ways and protocols", the decision should be more general, covering subjects that are addressed specifically in the context of all of the encompassed topics 2-8, therefore it will be clarified at a later stage.
+
+Regarding topic no. 2 "Solutions for data exchange with SP" , here we should think of a solution that addresses standards adopted by the industry, while taking care of preserving interoperability between different data formats and content that becomes available in the AAL space from external web services. Questions that rise in this respect concern which ones of the different protocols should we address, both in terms of web service access protocols (SOAP, Rest), and data representation standards (such as HL7, ...). On the other hand, we should encounter appropriate semantics-enabled technologies to enable true interoperability between the available AAL services and the set of supporting technologies for external, real-world applications and services. For this purpose we are willing to promote the use of semantic web technologies in the AAL space. 
+
+=== Semantic Web technologies ===
+
+In particular, we are going to need mechanisms to allow semantic description and cataloging of external web services. For defining the various application domains, as well as concepts in those domains about the different services to be supported, there is an obvious need for AAL knowledge and information resources representation schema. In order to tackle this, the use of ontologies is suggested. The ontologies should be flexible enough in order to cover all possible cases. They should be also open and interoperable, i.e. to be described in a common language and to allow mappings and importing operations in between them. As far as the ontology language is concerned, the choice of OWL seems to be a more straightforward solution, as OWL enjoys at the moment wide support by third party tools (ontology editors like Protege, reasoners such as Pellet) and libraries (e.g. OWL-API), as well as substantial recognition by existing ontology consuming applications. This is a step forward to enabling ontology interoperability. 
+
+On top of this it should be assumed that in case more than one ontology exist that describe the same domain (e.g. tourism and leisure), suitable mechanisms should occur to enable the appropriate mappings between ontologies, as well as their supporting processes (e.g. ontology merging). More specific ontology description languages could be also utilised in order to fulfil the specific characteristics of the assets to be described, if necessary. In this regard, OWL-S is a suggested solution for describing web services. By using the aforementioned technologies, we implement semantics-aware capabilities to the data and information transferring mechanism between the AAL space and the external world. 
+
+Therefore, a set of new desired possibilities about universAAL remote interoperability are enabled, such as semantic search of web services, reasoning and semantics-enabled interoperability mechanism, etc. All of them serve the purpose of allowing the integration of external heterogeneous services in a vendor-agnostic way, this allowing a large set of diverse SP to register and integrate their services in a common and semantics-aware fashion. The benefits for the user is that more information becomes available, the user may select the best SP, and systems in the same or different domains can exchange information in an interoperable way. The aforementioned approach comprises a proxy-based solution.
+
+=== Security issues ===
+
+Another area that should be addressed in this Expert Group and also lead to a list of relevant decisions to make, concerns Security with respect to Remote Interoperability. 
+
+==== The role of the manifest ====
+
+A manifest is necessary on behalf of the SP's side through which the service provider declares a set of information elements that are requested by the AAL space in order for access rights to be granted to the SP. A permission matchmaking mechanism in terms of subscription should prompt the user for input, based on the SP manifest. If the user agrees the subscription is done and all matches are set to the external SP. Regarding the location of the manifest and the manifest provision process, we should note here that as opposed to the case of LDDI, we assume one proxy for all SP. However, each SP should have their own manifest. The reason for this is the idea of having only one Context Subscriber with a security mechanism that after the user has accepted to grant access to the SP, then the subscription is done with the right manifest and identity that represents the requesting SP. One possible implementation of the permission matchmaking mechanism is the one developed in Android (i.e. the user decides to allow the external provider get access to a set of requested data).
+
+Another suggested approach is to treat the whole process in a way similar to the deployment of remote components (i.e., web services). There is a lot of work on remote deployment of bundles etc. Many protocols are used to address the security aspects of this deployment. This has to do with the security aspects that arise when an application runs remotely. Java-based security mechanisms might be used in this respect (e.g. to control communication sockets, etc.). Further control of the data that are exchanged between different AAL spaces, or between an AAL space and external SP may be provided to the Middleware (MW), e.g. Java Remote class loader that controls which kind of operations are allowed. The MW also may control security of the messages that are delivered on the buses and should go out of the AAL space. So, basically AAL space connects to remote services by means of a proxy that is installed in the AAL space. Thus, the use of proxies, henceforth called gateways, in all aspects of communications between an AAL space and external world will be utilized.
+
+==== The role of the Context Subscriber ====
+
+Let us assume that the SP wants to subscribe for some data in order to get access to information from the AAL space. In order for the external SP to provide his designated service specific data may be required (e.g. a notification service needs the value of blood pressure in order to send an alarm if this value is higher than 16.0). In this case the user should grant access to the SP about getting access to data. In this case the role of the general proxy is played by the context subscriber (CS). Upon user confirmation the CS manages to forward the requested data to the specific IP address that belongs to the requesting SP (i.e. web service). The CS subscribes the SP to the context bus and on an event-driven way (e.g. blood pressure gets a high value) the security check is activated in a similar way that does so for any other internal component. Finally the right information is sent to the SP and the web service is invoked. In order to safeguard the SP identity, when the user chooses to use a set of services by a specific SP, then some keys should be exchanged. All requests that are coming from the SP are accepted only when they can be correctly decrypted, so the security of the channel and the identity of the messages are in this way assured.
+
+== Chapters ==
+
+*[[Remote_Interoperability_Expert_Group|Introduction to the Remote Interoperability Expert Group]]
+*[[Design_Decisions|General Design Decisions from Consolidation Process]]
+*[[AAL_Space_Gateway|The AAL Space Gateway in universAAL]] 
+*[[Remote_Administration|Support for Remote Administration of AAL Spaces]] 
+*[[Tools|Tools]]
+*[[Remote_API|Remote API]]
+*[[Keep_Alive|Remote Keep Alive]]

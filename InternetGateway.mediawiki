@@ -1,0 +1,296 @@
+= Internet Gateway developer's handbook =
+
+Internet Gateway provides an API for the communication of AAL Services with external Web Services. It supports SOAP Web services that rely on the [http://www.w3.org/TR/wsdl WSDL 1.1] and [http://www.w3.org/TR/wsdl20/ WSDL 2.0] specifications.
+
+For using the Internet Gateway, the following dependency should be added into a project's pom.xml file (replace the version number with the latest version number):
+
+<pre>
+<dependency>
+    <groupId>org.universAAL.remote</groupId>
+    <artifactId>ri.internetgateway</artifactId>
+    <version>1.2.1-SNAPSHOT</version>
+</dependency>
+</pre>
+
+== Parsing the web service ==
+
+SOAP Web Services are described by online WSDL files that are hosted to remote servers. A typical view of a
+WSDL file is illustrated in the following figure:
+
+[[https://raw.githubusercontent.com/wiki/universAAL/remote/WSDLExample.png|400px]]
+
+In this example the GetForecastByZip operation is declared that
+includes the GetForecastByZipSoapIn input and GetForecastByZipSoapOut output parameter. The
+details of these parameters (e.g. their data types) are defined under the message element.
+Generally, appropriate XML structures are used to
+annotate the various WSDL structural elements. Amongst these, a WSDL file uses the
+operation XML element in order to annotate WS operations, while the input and output
+elements are used for the definition of the corresponding I/O operations. A WSDL file
+also includes other elements in order to specify the invocation details of its operations.
+Thus, any WSDL description represents a Web Service with the following hierarchy:
+
+* The top level of the hierarchy is represented by the WS that is structured as a collection of operations and potential data type definitions.
+* The WS operations that represent methods or functions that are invoked by the WS clients belong to the next hierarchical level.
+* The bottom-most level includes the input and output parameters of the WS operations.
+
+Such Web Service information can be retrieved easily by the Internet Gateway API, and more specifically by the parseWSDLwithAxis method of org.universAAL.ri.wsdlToolkit.parser.WSDLParser.java class. This method takes the following parameters:
+
+{| border="1"
+|+ The input parameters of the parseWSDLwithAxis method
+! scope="row" | String wsdlURL
+| The full url of the online WSDL file (e.g. http://www.webservicex.com/uklocation.asmx?WSDL)
+|-
+! scope="row" | boolean Axis2Enabled
+| Set true for enabling Axis2 for parsing web services relying to WSDL2.0 protocol
+|-
+! scope="row" | boolean Axis1Enabled
+| Set true for enabling Axis2 for parsing web services relying to WSDL1.1 protocol
+|}
+
+
+This method returns all the required web service information into a org.universAAL.ri.wsdlToolkit.ioApi.ParsedWSDLDefinition object (if parsing fails, then it returns null). The most important members of the ParsedWSDLDefinition class are:
+
+{| border="1"
+|+ The members of the class org.universAAL.ri.wsdlToolkit.ioApi.ParsedWSDLDefinition
+! scope="row" | Variable
+! scope="row" | Data type
+! scope="row" | Description
+|-
+| wsdlURL
+| java.net.URL
+| The URL of the parsed WSDL file
+|-
+| serviceURL
+| String
+| The URL of the parsed WSDL file in String format
+|-
+| WebServiceName
+| javax.xml.namespace.QName
+| The Web Service Name
+|-
+| targetNamespaceURI
+| String
+| The Namespace URI of the Web Service
+|-
+| wsdlOperations
+| Vector<WSOperation>
+| A Vector containing all Web Service operations (object WSOperation)
+|-
+| containingErrors
+| Vector
+| A Vector containing possible errors occurred during the parsing of the Web Service
+|-
+| documentation
+| String
+| The documentation of the Web Service
+|}
+
+The member wsdlOperations contains all the operations that constitute the Web Service. Each operation is described by the class org.universAAL.ri.wsdlToolkit.ioApi.WSOperation, with the following members:
+
+{| border="1"
+|+ The members of the class org.universAAL.ri.wsdlToolkit.ioApi.WSOperation
+! scope="row" | Variable
+! scope="row" | Data type
+! scope="row" | Description
+|-
+| operationName
+| String
+| The operation name
+|-
+| hasDocumentation
+| String
+| The documentation of the operation
+|-
+| hasInput
+| org.universAAL.ri.wsdlToolkit.ioApi.WSOperationInput
+| The input of the operation
+|-
+| hasOutput
+| org.universAAL.ri.wsdlToolkit.ioApi.WSOperationOutput
+| The input of the operation
+|}
+
+The input and output of each operation are described by the classes WSOperationInput and WSOperationOutput respectively.  The most important member of these two classes is the Vector hasNativeOrComplexObjects, which contains all inputs or outputs of the operation. This Vector can contain either objects of type org.universAAL.ri.wsdlToolkit.ioApi.NativeObject or org.universAAL.ri.wsdlToolkit.ioApi.ComplexObject. If we consider the Web Service operation inputs or outputs as a tree, then the NativeObject objects represent the leafs of the tree (no children) and ComplexObject objects all the remaining nodes.
+
+{| border="1"
+|+ The members of the class org.universAAL.ri.wsdlToolkit.ioApi.NativeObject
+! scope="row" | Variable
+! scope="row" | Data type
+! scope="row" | Description
+|-
+| objectName
+| javax.xml.namespace.QName
+| The name of the NativeObject
+|-
+| objectType
+| javax.xml.namespace.QName
+| The data type of the NativeObject
+|-
+| hasAllowedValues
+| Vector
+| If this NativeObject has restrictions about the values that can be assigned to (e.g. an enumeration), these are depicted here.
+|-
+| hasValue
+| String
+| The value of this NativeObject
+|-
+| isOptional
+| boolean
+| True if this NativeObject is mandatory for web service invocation, false otherwise.
+|-
+| hasParent
+| Object (possible objects: ComplexObject, WSOperationInput or WSOperationOutput)
+| The parent of this NativeObject in the hierarchical tree.
+|-
+| isInput
+| boolean
+| True if this NativeObject is an input, false if it is an output.
+|}
+
+Additional the class members of the ComplexObject class are the following:
+
+{| border="1"
+|+ The members of the class org.universAAL.ri.wsdlToolkit.ioApi.ComplexObject
+! scope="row" | Variable
+! scope="row" | Data type
+! scope="row" | Description
+|-
+| objectName
+| javax.xml.namespace.QName
+| The name of the ComplexObject
+|-
+| objectType
+| javax.xml.namespace.QName
+| The data type of the ComplexObject
+|-
+| hasNativeObjects
+| Vector
+| This Vector contains all the NativeObjects that are children of this ComplexObject.
+|-
+| hasComplexObjects
+| Vector
+| This Vector contains all the ComplexObjects that are children of this ComplexObject.
+|-
+| hasExtendedObjects
+| Vector
+| A Vector containing NativeObjects and/or ComplexObjects.
+|-
+| isOptional
+| boolean
+| True if this ComplexObject is mandatory for web service invocation, false otherwise.
+|-
+| isArrayType
+| boolean
+| True if this ComplexObject is an array, false otherwise.
+|-
+| hasParent
+| Object (possible objects: ComplexObject, WSOperationInput or WSOperationOutput)
+| The parent of this NativeObject in the hierarchical tree.
+|-
+| isInput
+| boolean
+| True if this NativeObject is an input, false if it is an output.
+|}
+
+In the following figure, the above mentioned classes are depicted in a tree-like view:
+
+[[https://raw.githubusercontent.com/wiki/universAAL/remote/wsdl_tree.png|400px]]
+
+
+== Invoking a web service operation ==
+
+The invocation of a web service can be performed after a successful parsing of its definition. The required input parameters (all WSOperationInput's NativeObjects with their parameter isOptional set to false) must be set up in order for the invocation to occur.
+
+The responsible method for invoking a web service operation is the static method invokeWebService of class org.universAAL.ri.wsdlToolkit.invocation.Axis2WebServiceInvoker. It takes two parameters: the WSOperation object (with the hasValue parameters of the required NativeObjects filled-in) and the ParsedWSDLDefinition object that the operation belongs.
+It returns the object org.universAAL.ri.wsdlToolkit.invocation.InvocationResult which has the following members:
+
+{| border="1"
+|+ The members of the class org.universAAL.ri.wsdlToolkit.invocation.InvocationResult
+! scope="row" | Variable
+! scope="row" | Data type
+! scope="row" | Description
+|-
+| hasRequestInString
+| String
+| The request SOAP envelope
+|-
+| hasResponseInString
+| String
+| The response SOAP envelope
+|-
+| responseHasNativeOrComplexObjects
+| Vector
+| A Vector containing the NativeObjects and ComplexObjects of the WSOperationOutput filled in with the response of the web service invocation result parameters.
+|}
+
+
+
+== Examples ==
+
+== A simple example ==
+
+Let us consider the web service that is described by the URL:
+
+http://160.40.63.90:8084/axis2/services/TaxiRequest?wsdl 
+
+This Web Service rely on the WSDL2.0 protocol and provides two operations named getTaxiWithStreet and getTaxiWithCoordinates. For parsing the web service, the following command should be applied:
+
+<pre>
+ParsedWSDLDefinition definition  = WSDLParser.parseWSDLwithAxis("http://160.40.63.90:8084/axis2/services/TaxiRequest?wsdl", true, true);
+</pre>
+
+After a successful parsing, the definition object will contain all the entries described above. Let us consider that we want to use the getTaxiWithCoordinates operation of the web service. For this reason we should check first if the web service was parsed (check if it is null) and then get the WSOperation object that corresponds to the getTaxiWithCoordinates operation.
+<pre>
+WSOperation operationObj=null;
+if (definition != null) {
+// find which operation corresponds to the one with name "getTaxiWithCoordinates"
+    for (int i = 0; i < definition.getWsdlOperations().size(); i++) {
+        if (((WSOperation)definition.getWsdlOperations().get(i)).getOperationName().equals("getTaxiWithCoordinates")) {               
+            operationObj= ((WSOperation) definition.getWsdlOperations().get(i));
+            break;          
+        }
+    }
+...
+</pre>
+
+Now the object operationObj contains all the information required. For invoking the operation, we should fill in its input variables. This can be done manually, i.e. with Java code, or with help of the [http://forge.universaal.org/wiki/uaaltools:External_Service_Integrator External Service Integrator tool] that will provide a graphical interface for interacting with operation inputs. The hierarchy of inputs and outputs of this operation are presented in the following figure:
+
+[[https://raw.githubusercontent.com/wiki/universAAL/remote/getTaxiWithCoordinates.png|200px]]
+
+The following code is responsible for entering the input values for a successful invocation of the operation:
+<pre>
+//assigning value for the "latitude" parameter
+(((NativeObject)operationObj.getHasInput().getHasNativeOrComplexObjects().get(0))).setHasValue("12.2353");
+
+//assigning value for the "longitude" parameter
+(((NativeObject)operationObj.getHasInput().getHasNativeOrComplexObjects().get(1))).setHasValue("23.5971");
+
+//assigning value for the "datetime" parameter
+(((NativeObject)operationObj.getHasInput().getHasNativeOrComplexObjects().get(2))).setHasValue("11.23");
+</pre>
+
+Since the input values are filled in, we can invoke the web service by
+
+<pre>
+InvocationResult invocationResult = Axis2WebServiceInvoker.invokeWebService(operationObj, definition);
+</pre>
+
+If the invocation fails, then the invocationResult object will be null, otherwise it will contain all the returned values. In the following code snippet, we present how the returned values can be retrieved:
+
+<pre>
+//this ComplexObject corresponds to the return object of type TaxiResponse
+ComplexObject returnObject=((ComplexObject) invocationResult.getResponseHasNativeOrComplexObjects().get(0));
+
+//retrieve the first child of the ComplexObject and print it to the console
+NativeObject taxiNumberObj=(NativeObject)returnObject.getHasNativeObjects().get(0);
+System.out.println(taxiNumberObj.getHasValue());
+
+//retrieve the second child of the ComplexObject and print it to the console
+NativeObject taxiResponseTimeObj=(NativeObject)returnObject.getHasNativeObjects().get(1);
+System.out.println(taxiResponseTimeObj.getHasValue());
+</pre>
+
+== An AAL Service example ==
+
+The home safety service has been implemented also with the use of Internet Gateway. Its source code can be found at:
+http://forge.universaal.org/svn/new_services/trunk/safety_home

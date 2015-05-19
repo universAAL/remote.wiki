@@ -1,0 +1,576 @@
+<span style="font-size: small">[[Tools|<< prev]] </span> 
+<span style="font-size: medium"> | 
+[[Remote_Interoperability_Expert_Group|1]] 
+[[Design_Decisions|2]] 
+[[AAL_Space_Gateway|3]] 
+[[Remote_Administration|4]] 
+[[Tools|5]]
+['''6''']
+[[Keep_Alive|7]] | </span> 
+<span style="font-size: small"> [[Keep_Alive|next >>]] </span>
+<p align="right">[http://forge.universaal.org/mediawiki/index.php?title=Remote_Interoperability_Expert_Group&action=pdfbook Download RIEG wiki pages as a PDF book]</p> 
+
+
+<font size="6">Remote API</font>
+
+
+
+=Introduction=
+The Remote API allows to access an instance of universAAL running in a server, by calling the basic functionality of the buses through a HTTP-accessible API. Only Service and Context buses are usable, there is still no practical use for connecting to the UI bus in this manner.
+
+=Installing and Running the Remote API in a server=
+The Remote API consists of an uAAL Manager, composed by a single OSGi bundle (source available in [http://forge.universaal.org/svn/rinterop/trunk/ri.api.manager/ ''<svn>''/rinterop/trunk/ri.api.manager]), with some dependencies. It can be run in any universAAL instance running in OSGi which can expose an HTTP endpoint through the HTTP OSGi service.
+
+To run the Remote API you need the following bundle:
+
+*'''org.universAAL.remote/ri.api.manager/3.1.3-SNAPSHOT''' ''Or above''
+
+And the following dependencies:
+
+*'''universAAL Middleware''' ''Version 3.0 or above''
+*'''An implementation for OSGi HTTP Service.''' ''OPS4J Pax Web is usually included by default in the uAAL Karaf distros. Otherwise install feature '''http''', or all the needed bundles independently''
+*'''org.universAAL.support/uAAL.utils/3.0.1-SNAPSHOT''' ''Or above. [http://forge.universaal.org/wiki/support:Utility_API uAAL Utility API]''
+*'''org.apache.derby/derby/10.10.1.1''' ''[http://db.apache.org/derby/ Apache Derby DB]''
+*'''com.google.android.gcm/gcm-server/1.0.2''' ''[https://code.google.com/p/gcm/ Google Cloud Messaging for Android]. Not available in public repositories, it was deployed in [http://depot.universaal.org/nexus/#view-repositories;thirdparty~browsestorage uAAL Nexus]. Add it to your list of repositories.''
+
+===Configuration===
+
+The following system properties can be set to configure the Remote API Manager. Default values are usually enough, but setting the Server GCM Key to your server's own is important if GCM Push messages are going to be used.
+
+{| class="uaal_config" border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
+! align="left" bgcolor="#DDDDDD" | Property
+! align="left" bgcolor="#DDDDDD" | Unit
+! align="left" bgcolor="#DDDDDD" | Default
+! align="left" bgcolor="#DDDDDD" | Value
+|-
+| class="uaal_config_highlight" bgcolor="#EEEEEE" | org.universAAL.ri.api.manager.serv.context
+|String
+|/universaal
+|Context Path of the URL. E.g: "/universaal" in <nowiki>"http://localhost:8181/universaal"</nowiki>
+|-
+| class="uaal_config_highlight" bgcolor="#EEEEEE" | org.universAAL.ri.api.manager.serv.hard
+|Boolean
+|true
+|If true (by default) specifies that the registration of the Remote API Servlet is hardcoded, through OSGI HTTP Service, including its own Basic authentication (see Security below). If disabled (set to false), the Servlet will have to be registered using the Web Container own procedures (E.g: Pax Web). This might require repackaging the Remote API Manager source as a .war, so it is not recommended.
+|-
+| class="uaal_config_highlight" bgcolor="#EEEEEE" | org.universAAL.ri.api.manager.serv.user
+|String
+|RemoteAPI
+|User part of the Authorization header used by the Server when sending HTTP POST callbacks to clients.
+|-
+| class="uaal_config_highlight" bgcolor="#EEEEEE" | org.universAAL.ri.api.manager.serv.pass
+|String
+|RemoteAPI
+|Password part of the Authorization header used by the Server when sending HTTP POST callbacks to clients.
+|-
+| class="uaal_config_highlight" bgcolor="#EEEEEE" | org.universAAL.ri.api.manager.debug.get
+|Boolean
+|true
+|Enables the possibility of sending requests to the Remote API through GET HTTP method, in addition to POST. This is useful for testing from a web browser. <ref>In this case the Authorization will be asked by the browser the first time a request is sent, if the default Basic Authentication is set. Also take into account that when you build an URL for use with GET in a browser, you will have to encode it to be URL friendly: There are many restricted characters in the serialized parameters.</ref>
+|-
+| class="uaal_config_highlight" bgcolor="#EEEEEE" | org.universAAL.ri.api.manager.debug.log
+|Boolean
+|false
+|If true enables the logging of additional messages that could contain sensitive information about clients. Use it only for testing
+|-
+| class="uaal_config_highlight" bgcolor="#EEEEEE" | org.universAAL.ri.api.manager.gcm.key
+|String
+|Test GCM key of UPV
+|Google Cloud Messaging Server Application Key. Every server that deploys the Remote API Manager will require its own GCM Key. Details on how to obtain it can be found in http://developer.android.com/google/gcm/gs.html
+|-
+| class="uaal_config_highlight" bgcolor="#EEEEEE" | org.universAAL.ri.api.manager.gcm.dry
+|Boolean
+|false
+|If true activates the "dry" mode of GCM. In "dry" test mode, the Remote API Manager can send push messages to the GCM server, but these are not actually forwarded to the clients.
+|-
+| class="uaal_config_highlight" bgcolor="#EEEEEE" | org.universAAL.ri.api.manager.db.class
+|Class name
+|PersistenceDerby
+|Fully qualified name (e.g. org.universAAL.ri.api.manager.server.persistence.PersistenceDerby) of the class that implements the database persistence interface. The Remote API Manager includes a Derby implementation by default but you can use Bundle Fragments to include other implementations.
+|-
+| class="uaal_config_highlight" bgcolor="#EEEEEE" | org.universAAL.ri.api.manager.db.path
+|Database URL
+|/RAPIPersistence
+|Part of the database URL that represents where the database itself will be placed. The type of value may vary depending on the implementation. For the default Derby database, it is the path from the root Derby folder where the DB will be placed. '''Important''': When running in Linux, add a dot at the beginning, for instance: ./RAPIPersistence
+|-
+| class="uaal_config_highlight" bgcolor="#EEEEEE" | org.universAAL.ri.api.manager.db.cryptokey
+|String
+|''Ask developer''
+|Boot password used for encrypting the whole database. Encryption depends on the implementation of the database. When using Derby (by default), encryption cannot be turned off. If you do not provide your own Key here, the default one will be used. This must always have the same value: once the DB is created, it is encrypted with this password, it cannot be re/de-crypted unless the key is changed manually in the DB, or the DB is removed. Should be at least 16 characters.
+|-
+| class="uaal_config_highlight" bgcolor="#EEEEEE" | org.universAAL.ri.api.manager.db.user
+|String
+|None
+|User ID for accessing the DB. The default Derby DB has to be set up with its own properties in order to enable User authentication. Once authentication and users are set up, use this property to define the user accessing the DB. If not set, no user will be used.
+|-
+| class="uaal_config_highlight" bgcolor="#EEEEEE" | org.universAAL.ri.api.manager.db.pass
+|String
+|None
+|Password of the user for accessing the DB. The default Derby DB has to be set up with its own properties in order to enable User authentication. Once authentication and users are set up, use this property to define the password of the user accessing the DB. If not set, no password will be used.
+|-
+| class="uaal_config_highlight" bgcolor="#EEEEEE" | org.universAAL.ri.api.manager.db.remove
+|Milliseconds (Long-parseable)
+| -1l
+|For maintenance purposes, minimum age, in milliseconds, at which the data will be removed in the DB (data older than this will be removed). Negative values disable this feature.
+
+|}
+
+Also, the HTTP service has to be configured, according to your needs. Configuration options depend on the implementor of the OSGi Http Service. For Pax Web<ref>Pax Web uses Jetty server. One of the configuration options of Jetty is the Connector class to use. Theoretically, using a SelectChannelConnector suits better uAAL because it is better for lots of clients with scarce connections (also saves memory but dereases response time). However, there is a bug that prevents its usage if using Java JDK versions earlier than 1.7u06. In that case use BlockingChannelConnector</ref>, these can be found on https://ops4j1.jira.com/wiki/display/paxweb/Basic+Configuration .
+
+===Persistence===
+To avoid losing any registered remote nodes if the server goes off for whatever reason, the remote node´s initial registration and callback registrations (Service Callees and Context Subscribers) are stored in a database. By default the current implementation uses Apache Derby (see dependencies), and it will be stored in the folder RAPIPersistence inside the configured Apache Derby data folder. Removing the database will create a new empty one and require remote nodes to register again (and their Callees and Subscribers too). A maintenance feature is included that will remove entries in the database older than a configured period of time (see Configuration).
+
+Additional database implementations can be used by implementing Bundle Fragments that implement the org.universAAL.ri.api.manager.server.persistence.Persistence interface (check source code). A MySQL implementation Fragment is available at http://forge.universaal.org/svn/rinterop/trunk/ri.api.manager.mysql/ and can be used by including these two bundles:
+*'''mysql/mysql-connector-java/5.1.32''' ''Other versions available''
+*'''org.universAAL.remote/ri.api.manager.mysql/3.1.3-SNAPSHOT''' ''Or above''
+Then the configuration options must be properly configured with <code>org.universAAL.ri.api.manager.db.class=org.universAAL.ri.api.manager.server.persistence.PersistenceMySQL</code>. Note as well that other options must be properly set up. The DB path in this case should be the URL of the server holding the DB (e.g. localhost:3306). Database encryption is not available in this implementation, it would require external tools.
+
+===Security===
+By default (''org.universAAL.ri.api.manager.hard'' is not set, or set to true) the Remote API uses Basic HTTP Authentication. The "user" part of the Authorization header uniquely identifies your client. The "password" part is a password defined by your own client. This is saved the first time ever your client performs a request, after that it must always be the same. This is used to avoid other clients sending requests on your behalf. Take into account that Basic Authentication does not provide enough security by itself. Therefore it is recommended that an HTTPS connection is provided by the server (for Pax Web check out https://ops4j1.jira.com/wiki/display/paxweb/SSL+Configuration). 
+
+The authentication information is persisted in the Derby Database of the Remote API. Thus the DB must also be properly protected. In order to reset a password, a DB administrator can change the value, or remove it to let the client send a new one. Passwords are stored in a separate table and will not be removed by the auto-removal maintenance feature.
+
+If ''org.universAAL.ri.api.manager.hard'' is set to false, this default Basic Authentication is disabled, in which case the authentication and authorization will have to be set up through the Servlet Container (an example: setting HTTPS and client certificates in Pax Web with org.ops4j.pax.web.ssl.clientauthneeded). This is Container-dependent and out of scope of the Remote API, and might require rebuilding the Remote API Manager as a .war. For this to work the Sevlet at org.universAAL.ri.api.manager.server.RemoteServlet needs that the Java Principal after Authentication is properly set by the Container.
+
+When your client receives HTTP POST callbacks from the server, these will carry an Authorization header with the user and password described in Configuration.
+
+===Multi-tenancy===
+The Remote API provides support for multi-tenancy in the server. The "user" part of the authentication is used as the multi-tenancy "scope" in the server. Applications in the server that are multi-tenant-aware can address one, many, all or none of the tenants connected through Remote API (just like when they are connected through the multi-tenancy Gateway). Currently the Remote API imposes no restriction on the value of the "user" - and so for the "scope". It can be any arbitrary String so it is up to the clients to provide a value with the format of a "scope".
+
+=Calling the Remote API from your client=
+Currently, calling the Remote API consists on sending '''HTTP POST''' requests to the URL of the server running universAAL. The Remote API will be listening in the context '''/universaal''' by default. An example URL to send the requests could look like this: '''<nowiki>http://myremoteuaal.com:8181/universaal</nowiki>'''.
+
+When using the default security mechanism, every HTTP POST request sent to the Remote API must contain the '''Authorization'''<ref>Base64-encoded String in the pattern "Basic user:password"</ref> header. Remember that the "user" part of the Authorization is a value that uniquely identifies your client and the "password" part is defined by your client and must always be the same.
+
+Every HTTP POST request body will contain two mandatory parameters:
+*'''method''': The value of this parameter identifies the method of the API that is being called.
+*'''param''': The value of this parameter is the input argument for the called method. Its purpose changes depending on the method, but it is usually a serialized uAAL ontological object.
+
+Depending on the method called, the HTTP response may contain additional readable data. In any case, the HTTP Response code may be:
+*'''OK (200)''': If the request was processed successfully.
+*'''Bad Request (400)''': If there is a missing parameter.
+*'''Not Authorized (401)''': If the Authorization header is missing or the password is incorrect.
+*'''Internal Server Error (500)''': If there was some problem within the Remote API implementation.
+
+The communication flow differs greatly between the different methods. Some may require your client to interpret data returned by the server, be ready to receive callbacks, and/or send more data back to it. These situations will be explained in detail next.
+
+==Registering into the server==
+Before any other call can be issued to the Remote API, your client must first register itself. This way the server allocates resources to it and is aware of where it may have to send callbacks. For clients that can open their own HTTP ports, this is identified by the URL where they will answer to callbacks (more details later). For clients running on Android, this is their GCM RegID Key. Subsequent calls to this method can be used to update the value of the endpoint for callbacks.
+*'''method'''=REGISTER
+*'''param'''=''Callback Endpoint'' (example: <nowiki>http://myIP:8181/uaal</nowiki>)
+Clients can unregister and their resources will be freed in the server and will no longer receive callbacks. They will also not be able to call Remote API again, unless they register again.
+*'''method'''=UNREGISTER
+*'''param'''=Currently disabled
+Notice that the Unregister method is the only one that does not need the '''param''' parameter, but it may be needed in the future. For now, include that parameter with whatever value. Otherwise the call will fail. Note as well that this request does not currently remove your password for authentication in the default security mechanism.
+
+==Sending Context Events==
+To send a Context Event, this event has to be serialized in Turtle format. It is recommended that the event contains a ContextProvider property with the ContextProvider information (URI of the provider, type, provided events...). If it is not included in the serialized event, the server will assign some default information for your provider<ref>The URI will be ''<nowiki>http://ontology.universAAL.org/SimpleUAAL.owl#ContextEventsProvider</nowiki>'', the type either a Gauge or a Controller depending on if you called method PROVIDES before, and the provided events can be any</ref>:
+*'''method'''=SENDC
+*'''param'''=''Serialized Context Event''
+Because the server creates only one single ContextProvider for your client to send all events, the ContextProvider information cannot be changed later, unless you unregister and register again. This is inconvenient if your client intends to send more than one type of event, in which case it is recommended to not set the ContextProvider property, unlike mentioned above. The default one allows all kinds of events.
+
+==Subscribing for Context Events==
+The parameter to pass for subscribing for events is a ContextEventPattern serialized in Turtle format. Unlike native middleware, only one single ContextEventPattern can be passed to this method, not an array of them. The server registers a new ContextSusbcriber every time this is called, so try to keep these subscriptions to the minimum possible.
+*'''method'''=SUBSCRIBEC
+*'''param'''=''Serialized ContextEventPattern''
+Be aware that the URI of the serialized ContextEventPattern must be unique, that is, you cannot register a second subscriber with a ContextEventPattern that has the same URI. After subscribing, Context Events that match the pattern in the server will be sent to your client, at the endpoint that was registered with it. It is the task of your client to read these callback messages appropriately, depending on whether it uses an HTTP or an Android GCM endpoint.
+
+===Receiving the events - HTTP===
+The messages to be received by your client HTTP endpoint would have the format of an HTTP POST with the Authorization header that identifies your server (see Configuration):
+*'''method'''=SENDC
+*'''param'''=''Serialized ContextEvent''
+*'''to'''=''URI of the matched Context Event Pattern''
+*'''<nowiki>http://www.w3.org/1999/02/22-rdf-syntax-ns#subject</nowiki>'''=''Subject value (if native type) or URI (if ontology resource)''
+*'''<nowiki>http://www.w3.org/1999/02/22-rdf-syntax-ns#predicate</nowiki>'''=''Property URI of predicate''
+*'''<nowiki>http://www.w3.org/1999/02/22-rdf-syntax-ns#object</nowiki>'''=''Object value (if native type) or URI (if ontology resource)''
+The client must answer with an HTTP OK (200). Notice that, for convenience, the values of subject, predicate and object of the event are included in the callback as extra parameters, for cases where your client does not want to tangle with the serialized event on its own. If you have registered more than one Context Subscriber, you can use the parameter '''to''' for identifying to which one the Event is being addressed. The value of this field is the URI of the Context Event Pattern used in the subscriber registration.
+
+===Receiving the events - Android GCM===
+You must properly code your client Android app to [http://developer.android.com/google/gcm/client.html receive Broadcast Intents from GCM], from your server GCM Key (see Configuration). Your client app will then receive Broadcast Intents with several String extras. Their keys and values are exactly the same as the parameters you would get with the HTTP POST above. E.g: Extra key: "method", Extra value: "SENDC". Your client app does not need to send any confirmation after this, GCM takes care of everything.
+
+==Issuing Service Requests==
+To send a ServiceRequest it must be serialized in Turtle format. The same single default ServiceCaller is reused in all calls to this method for your client.
+*'''method'''=CALLS
+*'''param'''=''Serialized ServiceRequest''
+Unlike all the other methods, this one can be considered "synchronous": It will return an immediate (it may take some time) response as a result, containing the response to the ServiceRequest. This response will be in the body of the HTTP response, if it has been successful (HTTP OK 200). It will follow this format:
+<code>
+ OutputURI=Output value (if native type) or URI (if resource)
+ OutputURI=Output value (if native type) or URI (if resource)
+ ...
+ status=CallStatus of ServiceResponse
+ TURTLE
+ Serialization of ServiceResponse
+</code>
+First there will be as many lines as Outputs requested in the ServiceRequest (none if none was requested). Each Output is identified by its URI. If more than one service provided the same Outputs, there will be as many entries for the same Output URI. If an Output is a List, it will follow the [v1, v2,...] format (they all follow their Java toString() representations).
+
+Next up is a line specifying the URI of the CallStatus value of the ServiceResponse (for instance if successful: <nowiki>http://ontology.universAAL.org/uAAL.owl#call_succeeded</nowiki>)
+
+The next line is the keyword "TURTLE"
+
+Finally, the whole serialized ServiceResponse in Turtle is sent.
+
+==Providing Service Profiles==
+A ServiceProfile serialized in Turtle format has to be passed to tell the server you want to provide a service. Unlike the native  middleware, only one single ServiceProfile can be passed to this method, not an array of them. Every call to this method creates a new ServiceCallee in the server, so try to keep your services to a minimum.
+*'''method'''=PROVIDES
+*'''param'''=''Serialized ServiceProfile''
+Be aware that the URI of the serialized ServiceProfile must be unique, that is, you cannot register a second callee with a ServiceProfile that has the same URI. Whenever a matching Service Call happens in the server, it will be sent as a callback message to your client remote node endpoint. The format and behaviour of your client then depends on whether it is using an HTTP or an Android GCM endpoint.
+
+===Receiving the call and sending the response - HTTP===
+If your client has an HTTP endpoint registered, the message it will receive will follow the format of an HTTP POST request with the Authorization header that identifies your server (see Configuration). Your client has to be ready to receive these messages in its registered endpoint:
+*'''method'''=CALLS
+*'''param'''=''Serialized ServiceCall''
+*'''to'''=''URI of the matched Service Profile''
+*'''InputURI'''=''Input value (if native type) or URI (if ontology resource)''
+*...
+This request may include extra parameters: one per requested Input in the ServiceProfile. For instance, if the serialized ServiceProfile describes a service that requires two inputs, these two Inputs URIs will be used as keys, and their values will be the actual values sent within the ServiceCall. This Input information could be extracted as well from the serialized ServiceCall, but this allows your client to get to the Inputs without dealing with deserialization. If you registered more than one Service Callee, you can use the parameter '''to''' for identifying which one is being called. Its value is the URI of the Service Profile used in the registration of the Callee.
+
+Once the ServiceCall has been processed by your client, it has to return the response to the server. It must be within the HTTP response sent to the previous POST request. If all went well, it should be an HTTP OK (200). The body must follow this format:
+
+<code>
+ OutputURI=Output value (native) or URI (resource) @ URI of Type
+ OutputURI=Output value (native) or URI (resource) @ URI of Type
+ ...
+ status  =  CallStatus of ServiceResponse [toString representation]
+ TURTLE
+ Serialization of ServiceResponse
+</code>
+
+Your client knows the Outputs it should put (if any): it's the ones declared in the ServiceProfile. For each of those there has to be a line first, with the URI of the Output in the profile as a key which equals the actual value set by the client. This value has to follow a special format: The URI of the object, the character "@", and the URI of the Type<ref>If the object itself is a list, it can be represented as the .toString of a Java List: a comma separated list of the URIs of the elements, surrounded by square brackets. E.g: ''[objecturi1, objecturi2, objecturi3]@typeuri''</ref>. For instance, for an ontology resource, it could be <nowiki>http://ontology.igd.fhg.de/LightingServer.owl#controlledLamp0@http://ontology.universaal.org/Lighting.owl#LightSource</nowiki>. For a native type it could be like 100@<nowiki>http://www.w3.org/2001/XMLSchema#int</nowiki>.
+
+The next line after the Outputs (if there were any) is the key "status" equals the URI of the CallStatus. Note that if there is an error in the application executing the service, this would be <nowiki>http://ontology.universAAL.org/uAAL.owl#service_specific_failure</nowiki> and the HTTP response would still be OK. The HTTP ERROR (500) only has to be used when the error is related to the HTTP service.
+
+After this, your client ''may'' put the TURTLE keyword. This means that up next would be the serialization of the ServiceResponse. If your client is able to build and append this serialized ServiceResponse, you actually do not ''need'' to build all the Outputs described above. If your client cannot build serialized ServiceResponses, then it should use the Output lines. There is a choice: You can have Output lines ''and'' TURTLE serialization (in which case TURTLE takes precedence), but at least ''one'' of those. In all cases the status line is mandatory.
+
+===Receiving the call and sending the response - Android GCM===
+You must properly code your client Android app to [http://developer.android.com/google/gcm/client.html receive Broadcast Intents from GCM], from your server GCM Key (see Configuration). Your client app will then receive Broadcast Intents with several String extras. Their keys and values are ''almost'' the same as the parameters you would get with the HTTP POST above:
+*'''method'''=CALLS
+*'''param'''=''Serialized ServiceCall''
+*'''call'''=''URI of the ServiceCall''
+*'''InputURI'''=''Input value (if native type) or URI (if ontology resource)''
+*...
+Everything works the same way as in the HTTP endpoint, but notice a new parameter '''call'''. This will contain the URI of the ServiceCall, which you must use later for sending the response back to the server. This is because the client cannot send a synchronous answer to the call with Android GCM.
+
+Instead, to send the response, your client Android app must send an HTTP POST request to the server, with the following format:
+*'''method'''=RESPONSES
+*'''param'''=''Serial Output equivalent to HTTP response''
+Notice that it is a very simple request, the "meat" is in the '''param'''. It must be ''almost'' the same as what you would build from an HTTP endpoint:
+
+<code>
+ OutputURI=Output value (native) or URI (resource) @ URI of Type
+ OutputURI=Output value (native) or URI (resource) @ URI of Type
+ ...
+ status  =  CallStatus of ServiceResponse [toString representation]
+ call = URI of the ServiceCall that originated this response
+ TURTLE
+ Serialization of ServiceResponse
+</code>
+
+This is the same as in HTTP but notice it includes a line for identifying the ServiceCall. There your client must put the URI of the ServiceCall that originates this response, which you would have received in the original Broadcast Intent from GCM.
+
+=Reference=
+This is a quick reference for the format of all possible messages between client and server.
+*Messages going from client to server are in green sections. This is what ''your client'' has to ''send'', both to ''call'' the Remote API, and when answering to ''callbacks''.
+*Messages going from server to client are in blue sections. This is what ''your client'' has to ''handle'', both when getting ''responses'' from the server, or when receiving ''callbacks''.
+*Callback messages can come to ''your client'' at any time, after you registered for them.
+*''[0..N]'' Indicates that this line or parameter can appear none to many times.
+*In all HTTP POST response messages it is assumed that there was no error and they always return HTTP OK - 200.
+*In the first column, items in '''bold''' represent ''parameters'' (for HTTP requests) or ''extras'' (for Android Broadcast Intents).
+
+===Calling the Remote API===
+{| border="1" style="cellspacing=0; bordercolor=gray; align=center; text-align: center; valign=top; border-collapse:collapse" 
+|align="left" bgcolor="#EEEEEE"| Request
+| '''Register'''
+| '''Unregister'''
+| '''Send Context Event'''
+| '''Subscribe Context Event Pattern'''
+| '''Call Service Request'''
+| '''Provide Service Profile'''
+|-
+|align="center" bgcolor="#DDEEDD" colspan="7"| '''Requests''' from your ''Client'' to the ''Server''
+|-
+|align="left" bgcolor="#EEEEEE"| Message format
+|colspan="6"| POST request
+|-
+|align="left" bgcolor="#EEEEEE"| Authorization header
+|colspan="6"| "Basic clientuser:clientpassword" ''(Base64-encoded)''
+|-
+|align="left" bgcolor="#EEEEEE"| '''method'''
+| REGISTER
+| UNREGISTER
+| SENDC
+| SUBSCRIBEC
+| CALLS
+| PROVIDES
+|-
+|align="left" bgcolor="#EEEEEE"| '''param'''
+| Client URL / GCM Key
+| Client URL / GCM Key
+| Serialized Context Event
+| Serialized Context Event Pattern
+| Serialized Service Request
+| Serialized Service Profile
+|-
+|align="center" bgcolor="#DDDDEE" colspan="7"| '''Responses''' from the ''Server'' to your ''Client''
+|-
+|align="left" bgcolor="#EEEEEE"| Message format
+|colspan="6"| POST response
+|-
+|align="left" bgcolor="#EEEEEE"| '''code'''
+|colspan="6"| HTTP OK - 200 ''(if successful)''
+|-
+|align="left" bgcolor="#EEEEEE"| '''body'''
+|  
+|  
+|  
+|  
+|align="left"| Output URI=Output Value/URI ''[0..N]''
+
+status=CallStatus URI
+
+TURTLE
+
+Serialized ServiceResponse
+|  
+|-
+|}
+
+===Receiving Callbacks from the Remote API - HTTP===
+{| border="1" style="cellspacing=0; bordercolor=gray; align=center; text-align: center; valign=top; border-collapse:collapse" 
+|align="left" bgcolor="#EEEEEE"| Callback
+| '''Receive Context Event'''
+
+''(After Subscribing Context Event Pattern)''
+|colspan="2"| '''Receive Service Request'''
+
+''(After Providing Service Profile)''
+|-
+|align="center" bgcolor="#DDDDEE" colspan="4"| '''Callbacks''' from the ''Server'' to your ''Client''
+|-
+|align="left" bgcolor="#EEEEEE"| Message format
+|colspan="3"| POST request
+|-
+|align="left" bgcolor="#EEEEEE"| Authorization header
+|colspan="3"| "Basic serveruser:serverpassword" ''(Base64-encoded)''
+|-
+|align="left" bgcolor="#EEEEEE"| '''method'''
+| SENDC
+|colspan="2"| CALLS
+|-
+|align="left" bgcolor="#EEEEEE"| '''param'''
+| Serialized Context Event
+|colspan="2"| Serialized Service Call
+|-
+|align="left" bgcolor="#EEEEEE"| '''to'''
+| Matched Context Event Pattern URI
+|colspan="2"| Matched Service Profile URI 
+|-
+|align="left" bgcolor="#EEEEEE"| '''<nowiki>http://www.w3.org/1999/02/22-rdf-syntax-ns#subject</nowiki>'''
+| Subject Value/URI
+|align="left" bgcolor="#EEEEEE" rowspan="3"| '''Input URI''' ''[0..N]''
+|rowspan="3"| Input Value/URI
+|-
+|align="left" bgcolor="#EEEEEE"| '''<nowiki>http://www.w3.org/1999/02/22-rdf-syntax-ns#predicate</nowiki>'''
+| Predicate URI
+|-
+|align="left" bgcolor="#EEEEEE"| '''<nowiki>http://www.w3.org/1999/02/22-rdf-syntax-ns#object</nowiki>'''
+| Object Value/URI
+|-
+|align="center" bgcolor="#DDEEDD" colspan="4"| '''Responses''' from your ''Client'' to the ''Server''
+|-
+|align="left" bgcolor="#EEEEEE"| Message format
+|colspan="3"| POST response
+|-
+|align="left" bgcolor="#EEEEEE"| '''code'''
+|colspan="3"| HTTP OK - 200 ''(if successful)''
+|-
+|align="left" bgcolor="#EEEEEE"| '''body'''
+|  
+|colspan="2" align="left"| Output URI=Output Value/URI @ Type URI ''[0..N]''
+
+status=CallStatus URI
+
+TURTLE ''[Optional]''
+
+Serialized ServiceResponse ''[Optional]''
+|-
+|}
+
+===Receiving Callbacks from the Remote API - Android===
+{| border="1" style="cellspacing=0; bordercolor=gray; align=center; text-align: center; valign=top; border-collapse:collapse" 
+|align="left" bgcolor="#EEEEEE"| Callback
+| '''Receive Context Event'''
+
+''(After Subscribing Context Event Pattern)''
+|colspan="2"| '''Receive Service Request'''
+
+''(After Providing Service Profile)''
+|-
+|align="center" bgcolor="#DDDDEE" colspan="4"| '''Callbacks''' from the ''Server'' to your ''Client''
+|-
+|align="left" bgcolor="#EEEEEE"| Message format
+|colspan="3"| Android Broadcast Intent
+|-
+|align="left" bgcolor="#EEEEEE"| '''method'''
+| SENDC
+|colspan="2"| CALLS
+|-
+|align="left" bgcolor="#EEEEEE"| '''param'''
+| Serialized Context Event
+|colspan="2"| Serialized Service Call
+|-
+|align="left" bgcolor="#EEEEEE"| '''to'''
+| Matched Context Event Pattern URI
+|colspan="2"| Matched Service Profile URI 
+|-
+|align="left" bgcolor="#EEEEEE"| '''<nowiki>http://www.w3.org/1999/02/22-rdf-syntax-ns#subject</nowiki>'''
+| Subject Value/URI
+|align="left" bgcolor="#EEEEEE"| '''call'''
+| Service Call URI
+|-
+|align="left" bgcolor="#EEEEEE"| '''<nowiki>http://www.w3.org/1999/02/22-rdf-syntax-ns#predicate</nowiki>'''
+| Predicate URI
+|align="left" bgcolor="#EEEEEE" rowspan="2"| '''Input URI''' ''[0..N]''
+|rowspan="2"| Input Value/URI
+|-
+|align="left" bgcolor="#EEEEEE"| '''<nowiki>http://www.w3.org/1999/02/22-rdf-syntax-ns#object</nowiki>'''
+| Object Value/URI
+|-
+|align="center" bgcolor="#DDEEDD" colspan="4"| '''Responses''' from your ''Client'' to the ''Server''
+|-
+|align="left" bgcolor="#EEEEEE"| Message format
+|rowspan="4"| Nothing
+|colspan="2"| POST request
+|-
+|align="left" bgcolor="#EEEEEE"| Authorization header
+|colspan="2"| "Basic clientuser:clientpassword" ''(Base64-encoded)''
+|-
+|align="left" bgcolor="#EEEEEE"| '''method'''
+|colspan="2"|RESPONSES
+|-
+|align="left" bgcolor="#EEEEEE"| '''param'''
+|colspan="2" align="left"| Output URI=Output Value/URI @ Type URI ''[0..N]''
+
+status=CallStatus URI
+
+call = Original ServiceCall URI
+
+TURTLE ''[Optional]''
+
+Serialized ServiceResponse ''[Optional]''
+|-
+|}
+
+=Examples=
+The following are example of HTTP requests that, if you have the GET compatibility option enabled, you can paste directly into a browser to call the Remote API in your server. The examples are set for a server running in ''<nowiki>http://localhost:8181/universaal</nowiki>'' and the client listens for callbacks in ''<nowiki>http://localhost:8282/universaal</nowiki>''. Remember to change them to your values. The examples are first shown in a formatted way for readability, then, if you are going to paste these into a browser, a copy of each example is provided fully URL-encoded. These examples emulate the interactions of the Lighting example.
+
+'''Register'''
+<code>
+ <nowiki>http://localhost:8181/universaal</nowiki>
+    ?method=REGISTER
+    <nowiki>&param=http://localhost:8181/universaal</nowiki>
+</code>
+''URL:'' <code><nowiki>http://localhost:8181/universaal?method=REGISTER&param=http%3A%2F%2Flocalhost%3A8282%2Funiversaal</nowiki></code>
+
+'''Send Context Event'''
+<code>
+ <nowiki>http://localhost:8181/universaal
+    ?method=SENDC
+    &param=@prefix ph: <<nowiki>http://ontology.universaal.org/PhThing.owl#</nowiki>> .
+            @prefix rdf: <<nowiki>http://www.w3.org/1999/02/22-rdf-syntax-ns#</nowiki>> .
+            @prefix tst: <<nowiki>http://ontology.igd.fhg.de/LightingServer.owl#</nowiki>> .
+            @prefix xsd: <<nowiki>http://www.w3.org/2001/XMLSchema#</nowiki>> .
+            @prefix light: <<nowiki>http://ontology.universaal.org/Lighting.owl#</nowiki>> .
+            @prefix ctxt: <<nowiki>http://ontology.universAAL.org/Context.owl#</nowiki>> . 
+            @prefix owl: <<nowiki>http://www.w3.org/2002/07/owl#</nowiki>> . 
+            <urn:org.universAAL.middleware.context.rdf:ContextEvent#_:c043cf9e99c148f8:be9> ctxt:hasProvider tst:LightServer ;
+               a ctxt:ContextEvent ; rdf:subject tst:controlledLamp1 ; ctxt:hasTimestamp "1384864157846"^^xsd:long ; 
+               rdf:predicate light:srcBrightness ; rdf:object "100"^^xsd:int . 
+            tst:controlledLamp1 a light:LightSource , ph:Device , ph:PhysicalThing ; light:srcBrightness "100"^^xsd:int . 
+            ctxt:gauge a ctxt:ContextProviderType . 
+            tst:LightServer a ctxt:ContextProvider ; ctxt:hasType ctxt:gauge ; 
+               ctxt:myClassesOfEvents [ a ctxt:ContextEventPattern ; <<nowiki>http://www.w3.org/2000/01/rdf-schema#subClassOf</nowiki>> [ a owl:Restriction ;
+                 owl:allValuesFrom light:LightSource ; owl:onProperty rdf:subject ] ] .
+</code>
+''URL:'' <code><nowiki>http://localhost:8181/universaal?method=SENDC&param=%40prefix%20ph%3A%20%3Chttp%3A%2F%2Fontology.universaal.org%2FPhThing.owl%23%3E%20.%20%40prefix%20rdf%3A%20%3Chttp%3A%2F%2Fwww.w3.org%2F1999%2F02%2F22-rdf-syntax-ns%23%3E%20.%20%40prefix%20tst%3A%20%3Chttp%3A%2F%2Fontology.igd.fhg.de%2FLightingServer.owl%23%3E%20.%20%40prefix%20xsd%3A%20%3Chttp%3A%2F%2Fwww.w3.org%2F2001%2FXMLSchema%23%3E%20.%20%40prefix%20light%3A%20%3Chttp%3A%2F%2Fontology.universaal.org%2FLighting.owl%23%3E%20.%20%40prefix%20ctxt%3A%20%3Chttp%3A%2F%2Fontology.universAAL.org%2FContext.owl%23%3E%20.%20%40prefix%20owl%3A%20%3Chttp%3A%2F%2Fwww.w3.org%2F2002%2F07%2Fowl%23%3E%20.%20%3Curn%3Aorg.universAAL.middleware.context.rdf%3AContextEvent%23_%3Ac043cf9e99c148f8%3Abe9%3E%20ctxt%3AhasProvider%20tst%3ALightServer%20%3B%20a%20ctxt%3AContextEvent%20%3B%20rdf%3Asubject%20tst%3AcontrolledLamp1%20%3B%20ctxt%3AhasTimestamp%20%221384864157846%22%5E%5Exsd%3Along%20%3B%20rdf%3Apredicate%20light%3AsrcBrightness%20%3B%20rdf%3Aobject%20%22100%22%5E%5Exsd%3Aint%20.%20tst%3AcontrolledLamp1%20a%20light%3ALightSource%20%2C%20ph%3ADevice%20%2C%20ph%3APhysicalThing%20%3B%20light%3AsrcBrightness%20%22100%22%5E%5Exsd%3Aint%20.%20ctxt%3Agauge%20a%20ctxt%3AContextProviderType%20.%20tst%3ALightServer%20a%20ctxt%3AContextProvider%20%3B%20ctxt%3AhasType%20ctxt%3Agauge%20%3B%20ctxt%3AmyClassesOfEvents%20%5B%20a%20ctxt%3AContextEventPattern%20%3B%20%3Chttp%3A%2F%2Fwww.w3.org%2F2000%2F01%2Frdf-schema%23subClassOf%3E%20%5B%20a%20owl%3ARestriction%20%3B%20owl%3AallValuesFrom%20light%3ALightSource%20%3B%20owl%3AonProperty%20rdf%3Asubject%20%5D%20%5D%20.</nowiki></code>
+
+'''Subscribe Context Events'''
+<code>
+ <nowiki>http://localhost:8181/universaal
+    ?method=SUBSCRIBEC
+    &param=@prefix rdf: <<nowiki>http://www.w3.org/1999/02/22-rdf-syntax-ns#</nowiki>> . 
+            @prefix ns: <<nowiki>http://ontology.universaal.org/Lighting.owl#</nowiki>> . 
+            @prefix : <<nowiki>http://www.w3.org/2002/07/owl#</nowiki>> . 
+            _:BN000000 a <<nowiki>http://ontology.universAAL.org/Context.owl#ContextEventPattern</nowiki>> ; 
+               <<nowiki>http://www.w3.org/2000/01/rdf-schema#subClassOf</nowiki>> [ a :Restriction ; :allValuesFrom ns:LightSource ; :onProperty rdf:subject ] , 
+               [ :hasValue ns:srcBrightness ; a :Restriction ; :onProperty rdf:predicate ] , 
+               [ a :Restriction ; :allValuesFrom <<nowiki>http://www.w3.org/2001/XMLSchema#int</nowiki>> ; :onProperty rdf:object ] . 
+            ns:LightSource a :Class .
+</code>
+''URL:'' <code><nowiki>http://localhost:8181/universaal?auth=yo&method=SUBSCRIBEC&outputs=http%3A%2F%2Fwww.w3.org%2F1999%2F02%2F22-rdf-syntax-ns%23predicate%2Cvalpred&outputs=http%3A%2F%2Fwww.w3.org%2F1999%2F02%2F22-rdf-syntax-ns%23object%2Cvalobj&param=%40prefix%20rdf%3A%20%3Chttp%3A%2F%2Fwww.w3.org%2F1999%2F02%2F22-rdf-syntax-ns%23%3E%20.%20%40prefix%20ns%3A%20%3Chttp%3A%2F%2Fontology.universaal.org%2FLighting.owl%23%3E%20.%20%40prefix%20%3A%20%3Chttp%3A%2F%2Fwww.w3.org%2F2002%2F07%2Fowl%23%3E%20.%20_%3ABN000000%20a%20%3Chttp%3A%2F%2Fontology.universAAL.org%2FContext.owl%23ContextEventPattern%3E%20%3B%20%3Chttp%3A%2F%2Fwww.w3.org%2F2000%2F01%2Frdf-schema%23subClassOf%3E%20%5B%20a%20%3ARestriction%20%3B%20%3AallValuesFrom%20ns%3ALightSource%20%3B%20%3AonProperty%20rdf%3Asubject%20%5D%20%2C%20%5B%20%3AhasValue%20ns%3AsrcBrightness%20%3B%20a%20%3ARestriction%20%3B%20%3AonProperty%20rdf%3Apredicate%20%5D%20%2C%20%5B%20a%20%3ARestriction%20%3B%20%3AallValuesFrom%20%3Chttp%3A%2F%2Fwww.w3.org%2F2001%2FXMLSchema%23int%3E%20%3B%20%3AonProperty%20rdf%3Aobject%20%5D%20.%20ns%3ALightSource%20a%20%3AClass%20.</nowiki></code>
+
+'''Call Service Request'''
+<code>
+ <nowiki>http://localhost:8181/universaal</nowiki>
+    ?method=CALLS
+    &param=@prefix owl: <<nowiki>http://www.w3.org/2002/07/owl#</nowiki>> . 
+           @prefix ns: <<nowiki>http://ontology.universaal.org/PhThing.owl#</nowiki>> . 
+           @prefix ns1: <<nowiki>http://ontology.igd.fhg.de/LightingServer.owl#</nowiki>> . 
+           @prefix ns2: <<nowiki>http://ontology.universaal.org/Lighting.owl#</nowiki>> . 
+           @prefix pvn: <<nowiki>http://ontology.universAAL.org/uAAL.owl#</nowiki>> . 
+           @prefix xsd: <<nowiki>http://www.w3.org/2001/XMLSchema#</nowiki>> . 
+           @prefix ns3: <<nowiki>http://www.daml.org/services/owl-s/1.1/Process.owl#</nowiki>> . 
+           @prefix : <<nowiki>http://ontology.universAAL.org/Service.owl#</nowiki>> . 
+           _:BN000000 a pvn:ServiceRequest ; pvn:requiredResult [ a ns3:Result ; ns3:hasEffect [ :affectedProperty 
+              [ a :PropertyPath ; :thePath ( ns2:controls ns2:srcBrightness ) ] ; a :ChangeEffect ; :propertyValue "100"^^xsd:int ] ] ; 
+              pvn:requestedService [ a ns2:Lighting ; pvn:instanceLevelRestrictions 
+                 [ owl:hasValue <<nowiki>http://ontology.igd.fhg.de/LightingServer.owl#controlledLamp0</nowiki>> ; a owl:Restriction ; owl:onProperty ns2:controls ] ; 
+              pvn:numberOfValueRestrictions "1"^^xsd:int ] . 
+           <<nowiki>http://ontology.igd.fhg.de/LightingServer.owl#controlledLamp0</nowiki>> a ns2:LightSource , ns:Device , ns:PhysicalThing .
+</code>
+''URL:'' <code><nowiki>http://localhost:8181/universaal?auth=yo&method=CALLS&param=%40prefix%20owl%3A%20%3Chttp%3A%2F%2Fwww.w3.org%2F2002%2F07%2Fowl%23%3E%20.%20%40prefix%20ns%3A%20%3Chttp%3A%2F%2Fontology.universaal.org%2FPhThing.owl%23%3E%20.%20%40prefix%20ns1%3A%20%3Chttp%3A%2F%2Fontology.igd.fhg.de%2FLightingServer.owl%23%3E%20.%20%40prefix%20ns2%3A%20%3Chttp%3A%2F%2Fontology.universaal.org%2FLighting.owl%23%3E%20.%20%40prefix%20pvn%3A%20%3Chttp%3A%2F%2Fontology.universAAL.org%2FuAAL.owl%23%3E%20.%20%40prefix%20xsd%3A%20%3Chttp%3A%2F%2Fwww.w3.org%2F2001%2FXMLSchema%23%3E%20.%20%40prefix%20ns3%3A%20%3Chttp%3A%2F%2Fwww.daml.org%2Fservices%2Fowl-s%2F1.1%2FProcess.owl%23%3E%20.%20%40prefix%20%3A%20%3Chttp%3A%2F%2Fontology.universAAL.org%2FService.owl%23%3E%20.%20_%3ABN000000%20a%20pvn%3AServiceRequest%20%3B%20pvn%3ArequiredResult%20%5B%20a%20ns3%3AResult%20%3B%20ns3%3AhasEffect%20%5B%20%3AaffectedProperty%20%5B%20a%20%3APropertyPath%20%3B%20%3AthePath%20(%20ns2%3Acontrols%20ns2%3AsrcBrightness%20)%20%5D%20%3B%20a%20%3AChangeEffect%20%3B%20%3ApropertyValue%20%22100%22%5E%5Exsd%3Aint%20%5D%20%5D%20%3B%20pvn%3ArequestedService%20%5B%20a%20ns2%3ALighting%20%3B%20pvn%3AinstanceLevelRestrictions%20%5B%20owl%3AhasValue%20%3Chttp%3A%2F%2Fontology.igd.fhg.de%2FLightingServer.owl%23controlledLamp0%3E%20%3B%20a%20owl%3ARestriction%20%3B%20owl%3AonProperty%20ns2%3Acontrols%20%5D%20%3B%20pvn%3AnumberOfValueRestrictions%20%221%22%5E%5Exsd%3Aint%20%5D%20.%20%3Chttp%3A%2F%2Fontology.igd.fhg.de%2FLightingServer.owl%23controlledLamp0%3E%20a%20ns2%3ALightSource%20%2C%20ns%3ADevice%20%2C%20ns%3APhysicalThing%20.</nowiki></code>
+
+'''Provide Service Profile'''
+<code>
+ <nowiki>http://localhost:8181/universaal</nowiki>
+    ?method=PROVIDES
+    &param=@prefix ns: <<nowiki>http://www.daml.org/services/owl-s/1.1/Profile.owl#</nowiki>> . 
+           @prefix pvn: <<nowiki>http://ontology.universAAL.org/uAAL.owl#</nowiki>> . 
+           @prefix owl: <<nowiki>http://www.w3.org/2002/07/owl#</nowiki>> . 
+           @prefix ns1: <<nowiki>http://ontology.igd.fhg.de/LightingServer.owl#</nowiki>> . 
+           @prefix ns2: <<nowiki>http://www.daml.org/services/owl-s/1.1/Service.owl#</nowiki>> . 
+           @prefix ns3: <<nowiki>http://ontology.universaal.org/Lighting.owl#</nowiki>> . 
+           @prefix xsd: <<nowiki>http://www.w3.org/2001/XMLSchema#</nowiki>> . 
+           @prefix psn: <<nowiki>http://ontology.universAAL.org/Service.owl#</nowiki>> . 
+           @prefix : <<nowiki>http://www.daml.org/services/owl-s/1.1/Process.owl#</nowiki>> . 
+           _:BN000000 ns2:presentedBy ns1:turnOn ; a ns:Profile ; ns:has_process ns1:turnOnProcess ; ns:hasResult 
+              [ a :Result ; :hasEffect [ psn:affectedProperty [ a psn:PropertyPath ; psn:thePath ( ns3:controls ns3:srcBrightness ) ] ; 
+                 a psn:ChangeEffect ; psn:propertyValue "100"^^xsd:int ] ] ; 
+              ns:hasInput ns1:lampURI . ns1:turnOn a ns1:LightingService , ns3:Lighting ; 
+              pvn:instanceLevelRestrictions [ owl:hasValue [ :fromProcess :ThisPerform ; a :ValueOf ; :theVar ns1:lampURI ] ; 
+              a owl:Restriction ; owl:onProperty ns3:controls ] ; ns2:presents _:BN000000 ; pvn:numberOfValueRestrictions "1"^^xsd:int .
+           ns1:lampURI psn:parameterCardinality "1"^^xsd:int ; a :Input ; :parameterType "<nowiki>http://ontology.universaal.org/Lighting.owl#LightSource</nowiki>"^^xsd:anyURI . 
+           :ThisPerform a :Perform .
+</code>
+''URL:'' <code><nowiki>http://localhost:8181/universaal?auth=yo&method=PROVIDES&param=%40prefix%20ns%3A%20%3Chttp%3A%2F%2Fwww.daml.org%2Fservices%2Fowl-s%2F1.1%2FProfile.owl%23%3E%20.%20%40prefix%20pvn%3A%20%3Chttp%3A%2F%2Fontology.universAAL.org%2FuAAL.owl%23%3E%20.%20%40prefix%20owl%3A%20%3Chttp%3A%2F%2Fwww.w3.org%2F2002%2F07%2Fowl%23%3E%20.%20%40prefix%20ns1%3A%20%3Chttp%3A%2F%2Fontology.igd.fhg.de%2FLightingServer.owl%23%3E%20.%20%40prefix%20ns2%3A%20%3Chttp%3A%2F%2Fwww.daml.org%2Fservices%2Fowl-s%2F1.1%2FService.owl%23%3E%20.%20%40prefix%20ns3%3A%20%3Chttp%3A%2F%2Fontology.universaal.org%2FLighting.owl%23%3E%20.%20%40prefix%20xsd%3A%20%3Chttp%3A%2F%2Fwww.w3.org%2F2001%2FXMLSchema%23%3E%20.%20%40prefix%20psn%3A%20%3Chttp%3A%2F%2Fontology.universAAL.org%2FService.owl%23%3E%20.%20%40prefix%20%3A%20%3Chttp%3A%2F%2Fwww.daml.org%2Fservices%2Fowl-s%2F1.1%2FProcess.owl%23%3E%20.%20_%3ABN000000%20ns2%3ApresentedBy%20ns1%3AturnOn%20%3B%20a%20ns%3AProfile%20%3B%20ns%3Ahas_process%20ns1%3AturnOnProcess%20%3B%20ns%3AhasResult%20%5B%20a%20%3AResult%20%3B%20%3AhasEffect%20%5B%20psn%3AaffectedProperty%20%5B%20a%20psn%3APropertyPath%20%3B%20psn%3AthePath%20(%20ns3%3Acontrols%20ns3%3AsrcBrightness%20)%20%5D%20%3B%20a%20psn%3AChangeEffect%20%3B%20psn%3ApropertyValue%20%22100%22%5E%5Exsd%3Aint%20%5D%20%5D%20%3B%20ns%3AhasInput%20ns1%3AlampURI%20.%20ns1%3AturnOn%20a%20ns1%3ALightingService%20%2C%20ns3%3ALighting%20%3B%20pvn%3AinstanceLevelRestrictions%20%5B%20owl%3AhasValue%20%5B%20%3AfromProcess%20%3AThisPerform%20%3B%20a%20%3AValueOf%20%3B%20%3AtheVar%20ns1%3AlampURI%20%5D%20%3B%20a%20owl%3ARestriction%20%3B%20owl%3AonProperty%20ns3%3Acontrols%20%5D%20%3B%20ns2%3Apresents%20_%3ABN000000%20%3B%20pvn%3AnumberOfValueRestrictions%20%221%22%5E%5Exsd%3Aint%20.%20ns1%3AlampURI%20psn%3AparameterCardinality%20%221%22%5E%5Exsd%3Aint%20%3B%20a%20%3AInput%20%3B%20%3AparameterType%20%22http%3A%2F%2Fontology.universaal.org%2FLighting.owl%23LightSource%22%5E%5Exsd%3AanyURI%20.%20%3AThisPerform%20a%20%3APerform%20.</nowiki></code>
+
+'''Unregister'''
+<code>
+ <nowiki>http://localhost:8181/universaal</nowiki>
+    ?method=UNREGISTER
+</code>
+''URL:'' <code><nowiki>http://localhost:8181/universaal?auth=yo&method=UNREGISTER&param=http%3A%2F%2Flocalhost%3A8282%2Funiversaal</nowiki></code>
+
+''Notice how the URL also contains the "param" like in REGISTER. Remember that UNREGISTER currently still needs this, even if it is a placeholder.''
+
+=Notes=
+<references />
+
+= Chapters =
+
+*[[Remote_Interoperability_Expert_Group|Introduction to the Remote Interoperability Expert Group]]
+*[[Design_Decisions|General Design Decisions from Consolidation Process]]
+*[[AAL_Space_Gateway|The AAL Space Gateway in universAAL]] 
+*[[Remote_Administration|Support for Remote Administration of AAL Spaces]] 
+*[[Tools|Tools]]
+*[[Remote_API|Remote API]]
+*[[Keep_Alive|Remote Keep Alive]]
