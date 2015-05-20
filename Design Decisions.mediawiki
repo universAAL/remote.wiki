@@ -1,14 +1,14 @@
-<span style="font-size: small">[[Remote_Interoperability_Expert_Group|<< prev]] </span> 
+<span style="font-size: small">[[Remote Interoperability Expert Group|<< prev]] </span> 
 <span style="font-size: medium"> | 
-[[Remote_Interoperability_Expert_Group|1]] 
+[[Remote Interoperability Expert Group|1]] 
 ['''2''']
-[[AAL_Space_Gateway|3]] 
-[[Remote_Administration|4]] 
+[[AAL Space Gateway|3]] 
+[[Remote Administration|4]] 
 [[Tools|5]]
-[[Remote_API|6]]
-[[Keep_Alive|7]] | </span> 
-<span style="font-size: small"> [[AAL_Space_Gateway|next >>]] </span>
-<p align="right">[http://forge.universaal.org/mediawiki/index.php?title=Remote_Interoperability_Expert_Group&action=pdfbook Download RIEG wiki pages as a PDF book]</p> 
+[[Remote API|6]]
+[[Keep Alive|7]] | </span> 
+<span style="font-size: small"> [[AAL Space Gateway|next >>]] </span>
+<p align="right">[http://forge.universaal.org/mediawiki/index.php?title=Remote Interoperability Expert Group&action=pdfbook Download RIEG wiki pages as a PDF book]</p> 
 
 
 
@@ -77,10 +77,10 @@ Let us assume that the SP wants to subscribe for some data in order to get acces
 
 == Chapters ==
 
-*[[Remote_Interoperability_Expert_Group|Introduction to the Remote Interoperability Expert Group]]
-*[[Design_Decisions|General Design Decisions from Consolidation Process]]
-*[[AAL_Space_Gateway|The AAL Space Gateway in universAAL]] 
-*[[Remote_Administration|Support for Remote Administration of AAL Spaces]] 
+*[[Remote Interoperability Expert Group|Introduction to the Remote Interoperability Expert Group]]
+*[[Design Decisions|General Design Decisions from Consolidation Process]]
+*[[AAL Space Gateway|The AAL Space Gateway in universAAL]] 
+*[[Remote Administration|Support for Remote Administration of AAL Spaces]] 
 *[[Tools|Tools]]
-*[[Remote_API|Remote API]]
-*[[Keep_Alive|Remote Keep Alive]]
+*[[Remote API|Remote API]]
+*[[Keep Alive|Remote Keep Alive]]

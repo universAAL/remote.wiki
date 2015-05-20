@@ -1,13 +1,13 @@
-<span style="font-size: small">[[Remote_API|<< prev]] </span> 
+<span style="font-size: small">[[Remote API|<< prev]] </span> 
 <span style="font-size: medium"> | 
-[[Remote_Interoperability_Expert_Group|1]] 
-[[Design_Decisions|2]] 
-[[AAL_Space_Gateway|3]] 
-[[Remote_Administration|4]] 
+[[Remote Interoperability Expert Group|1]] 
+[[Design Decisions|2]] 
+[[AAL Space Gateway|3]] 
+[[Remote Administration|4]] 
 [[Tools|5]]
-[[Remote_API|6]]
+[[Remote API|6]]
 ['''7''']  </span> 
-<p align="right">[http://forge.universaal.org/mediawiki/index.php?title=Remote_Interoperability_Expert_Group&action=pdfbook Download RIEG wiki pages as a PDF book]</p> 
+<p align="right">[http://forge.universaal.org/mediawiki/index.php?title=Remote Interoperability Expert Group&action=pdfbook Download RIEG wiki pages as a PDF book]</p> 
 
 = Introduction =
 This basic keep-alive is intended for multi-tenant scenarios were a centralized node that manages an arbitrary number of tenants has to be aware of some of the tenants being no longer active. It consists of a sender bundle per tenant, which sends a "I-am-alive" signal context event. The receiver, which is deployed in the central tenant-aware node, will keep track of these events, and periodically checks that all events keep coming from the senders. When a node stops reporting them, it will log a Info message (''Missing keep-alive signal from tenant'') and can send an email to the technician in charge.
@@ -104,10 +104,10 @@ In addition to this parameter, the receiver also accepts a configuration file fo
 
 = Chapters =
 
-*[[Remote_Interoperability_Expert_Group|Introduction to the Remote Interoperability Expert Group]]
-*[[Design_Decisions|General Design Decisions from Consolidation Process]]
-*[[AAL_Space_Gateway|The AAL Space Gateway in universAAL]] 
-*[[Remote_Administration|Support for Remote Administration of AAL Spaces]] 
+*[[Remote Interoperability Expert Group|Introduction to the Remote Interoperability Expert Group]]
+*[[Design Decisions|General Design Decisions from Consolidation Process]]
+*[[AAL Space Gateway|The AAL Space Gateway in universAAL]] 
+*[[Remote Administration|Support for Remote Administration of AAL Spaces]] 
 *[[Tools|Tools]]
-*[[Remote_API|Remote API]]
-*[[Keep_Alive|Remote Keep Alive]]
+*[[Remote API|Remote API]]
+*[[Keep Alive|Remote Keep Alive]]

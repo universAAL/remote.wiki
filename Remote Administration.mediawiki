@@ -1,14 +1,14 @@
-<span style="font-size: small">[[AAL_Space_Gateway|<< prev]] </span> 
+<span style="font-size: small">[[AAL Space Gateway|<< prev]] </span> 
 <span style="font-size: medium"> | 
-[[Remote_Interoperability_Expert_Group|1]] 
-[[Design_Decisions|2]] 
-[[AAL_Space_Gateway|3]] 
+[[Remote Interoperability Expert Group|1]] 
+[[Design Decisions|2]] 
+[[AAL Space Gateway|3]] 
 ['''4''']
 [[Tools|5]]
-[[Remote_API|6]]
-[[Keep_Alive|7]] | </span> 
+[[Remote API|6]]
+[[Keep Alive|7]] | </span> 
 <span style="font-size: small"> [[Tools|next >>]] </span>
-<p align="right">[http://forge.universaal.org/mediawiki/index.php?title=Remote_Interoperability_Expert_Group&action=pdfbook Download RIEG wiki pages as a PDF book]</p> 
+<p align="right">[http://forge.universaal.org/mediawiki/index.php?title=Remote Interoperability Expert Group&action=pdfbook Download RIEG wiki pages as a PDF book]</p> 
 
 
 <font size="6">Support for Remote Administration of AAL Spaces</font>
@@ -98,7 +98,7 @@ Figure 3: Software artefact update
 
 
 ===Administration with UI Framework===
-The UI Framework has developed a UI Handler that is accessible via a web interface (ui.handler.web.html). It converts between UI Requests/Responses and HTML and is provided by the [[AAL_Space_Gateway#Exporting_as_HTTP_Servlets|Service Gateway]] as HTTP Servlet to the outside world. This way, every service that uses the UI Framework, is potentially available for a remote administrator.
+The UI Framework has developed a UI Handler that is accessible via a web interface (ui.handler.web.html). It converts between UI Requests/Responses and HTML and is provided by the [[AAL Space Gateway#Exporting_as_HTTP_Servlets|Service Gateway]] as HTTP Servlet to the outside world. This way, every service that uses the UI Framework, is potentially available for a remote administrator.
 
 ===Exporting Features Remotely===
 
@@ -317,10 +317,10 @@ This module can be used by uCC to connect to uStore.
 
 == Chapters ==
 
-*[[Remote_Interoperability_Expert_Group|Introduction to the Remote Interoperability Expert Group]]
-*[[Design_Decisions|General Design Decisions from Consolidation Process]]
-*[[AAL_Space_Gateway|The AAL Space Gateway in universAAL]] 
-*[[Remote_Administration|Support for Remote Administration of AAL Spaces]] 
+*[[Remote Interoperability Expert Group|Introduction to the Remote Interoperability Expert Group]]
+*[[Design Decisions|General Design Decisions from Consolidation Process]]
+*[[AAL Space Gateway|The AAL Space Gateway in universAAL]] 
+*[[Remote Administration|Support for Remote Administration of AAL Spaces]] 
 *[[Tools|Tools]]
-*[[Remote_API|Remote API]]
-*[[Keep_Alive|Remote Keep Alive]]
+*[[Remote API|Remote API]]
+*[[Keep Alive|Remote Keep Alive]]

@@ -1,13 +1,13 @@
 <span style="font-size: small"><< prev </span> <span style="font-size: medium"> | 
 ['''1'''] 
-[[Design_Decisions|2]] 
-[[AAL_Space_Gateway|3]] 
-[[Remote_Administration|4]] 
+[[Design Decisions|2]] 
+[[AAL Space Gateway|3]] 
+[[Remote Administration|4]] 
 [[Tools|5]]
-[[Remote_API|6]] 
-[[Keep_Alive|7]] | </span>
-<span style="font-size: small"> [[Design_Decisions|next >>]] </span>
-<p align="right">[http://forge.universaal.org/mediawiki/index.php?title=Remote_Interoperability_Expert_Group&action=pdfbook Download RIEG wiki pages as a PDF book]</p> 
+[[Remote API|6]] 
+[[Keep Alive|7]] | </span>
+<span style="font-size: small"> [[Design Decisions|next >>]] </span>
+<p align="right">[http://forge.universaal.org/mediawiki/index.php?title=Remote Interoperability Expert Group&action=pdfbook Download RIEG wiki pages as a PDF book]</p> 
 
 <font size="6">Introduction to the Remote Interoperability Expert Group</font>
 
@@ -139,10 +139,10 @@ In an open platform different applications and services need to interoperate. Wh
 
 == Chapters ==
 
-*[[Remote_Interoperability_Expert_Group|Introduction to the Remote Interoperability Expert Group]]
-*[[Design_Decisions|General Design Decisions from Consolidation Process]]
-*[[AAL_Space_Gateway|The AAL Space Gateway in universAAL]] 
-*[[Remote_Administration|Support for Remote Administration of AAL Spaces]] 
+*[[Remote Interoperability Expert Group|Introduction to the Remote Interoperability Expert Group]]
+*[[Design Decisions|General Design Decisions from Consolidation Process]]
+*[[AAL Space Gateway|The AAL Space Gateway in universAAL]] 
+*[[Remote Administration|Support for Remote Administration of AAL Spaces]] 
 *[[Tools|Tools]]
-*[[Remote_API|Remote API]]
-*[[Keep_Alive|Remote Keep Alive]]
+*[[Remote API|Remote API]]
+*[[Keep Alive|Remote Keep Alive]]
