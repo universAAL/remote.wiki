@@ -8,7 +8,7 @@
 [[Remote API|6]]
 [[Keep Alive|7]] | </span> 
 <span style="font-size: small"> [[Remote API|next >>]] </span>
-<p align="right">[http://forge.universaal.org/mediawiki/index.php?title=Remote Interoperability Expert Group&action=pdfbook Download RIEG wiki pages as a PDF book]</p> 
+ 
 
 
 <font size="6">Tools</font>

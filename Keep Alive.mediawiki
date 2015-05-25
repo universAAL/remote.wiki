@@ -7,7 +7,7 @@
 [[Tools|5]]
 [[Remote API|6]]
 ['''7''']  </span> 
-<p align="right">[http://forge.universaal.org/mediawiki/index.php?title=Remote Interoperability Expert Group&action=pdfbook Download RIEG wiki pages as a PDF book]</p> 
+ 
 
 = Introduction =
 This basic keep-alive is intended for multi-tenant scenarios were a centralized node that manages an arbitrary number of tenants has to be aware of some of the tenants being no longer active. It consists of a sender bundle per tenant, which sends a "I-am-alive" signal context event. The receiver, which is deployed in the central tenant-aware node, will keep track of these events, and periodically checks that all events keep coming from the senders. When a node stops reporting them, it will log a Info message (''Missing keep-alive signal from tenant'') and can send an email to the technician in charge.
