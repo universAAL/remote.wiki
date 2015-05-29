@@ -22,13 +22,13 @@ The source code for the receiver and sender is available at http://forge.univers
 
 ==== Configuration of sender====
 The sender has only one parameter for configuration, to be set in the system properties:
-{| class="uaal_config" border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
+{| border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
 ! align="left" bgcolor="#DDDDDD" | Property
 ! align="left" bgcolor="#DDDDDD" | Unit
 ! align="left" bgcolor="#DDDDDD" | Default
 ! align="left" bgcolor="#DDDDDD" | Value
 |-
-| class="uaal_config_highlight" bgcolor="#EEEEEE" | org.universAAL.ri.keepalive.sender.period
+|  org.universAAL.ri.keepalive.sender.period
 |Integer
 |1
 |Period, in hours, with which the signal event is sent (e.g '''1''' means it is sent every hour)
@@ -42,61 +42,61 @@ The sender has only one parameter for configuration, to be set in the system pro
 
 ==== Configuration of receiver====
 The receiver has one parameter for configuration in the system properties, but an additional configuration file. In system properties:
-{| class="uaal_config" border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
+{| border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
 ! align="left" bgcolor="#DDDDDD" | Property
 ! align="left" bgcolor="#DDDDDD" | Unit
 ! align="left" bgcolor="#DDDDDD" | Default
 ! align="left" bgcolor="#DDDDDD" | Value
 |-
-| class="uaal_config_highlight" bgcolor="#EEEEEE" | org.universAAL.ri.keepalive.receiver.period
+|  org.universAAL.ri.keepalive.receiver.period
 |Integer
 |2
 |Period, in hours, with which the signal event reception is evaluated for all senders (e.g '''2''' means it checks for missing senders every 2 hours). It is recommended that the value is higher than that of the sender configuration.
 |}
 In addition to this parameter, the receiver also accepts a configuration file for setting up email reports about missing nodes. The absence of this configuration file or any of its configuration parameters inside it will disable the generation of these email warnings. The file should be placed in ''<configFolder>/ri.keepalive/keepalive.mail.properties'' and contain the following properties:
 
-{| class="uaal_config" border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
+{| border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
 ! align="left" bgcolor="#DDDDDD" | Property
 ! align="left" bgcolor="#DDDDDD" | Unit
 ! align="left" bgcolor="#DDDDDD" | Default
 ! align="left" bgcolor="#DDDDDD" | Value
 |-
-| class="uaal_config_highlight" bgcolor="#EEEEEE" | org.universAAL.ri.keepalive.mail.auth
+|  org.universAAL.ri.keepalive.mail.auth
 |Boolean
 |true
 |Whether authentication is required at the mail server.
 |-
-| class="uaal_config_highlight" bgcolor="#EEEEEE" | org.universAAL.ri.keepalive.mail.ttls
+|  org.universAAL.ri.keepalive.mail.ttls
 |Boolean
 |true
 |Whether a TTLS connection is required at the mail server.
 |-
-| class="uaal_config_highlight" bgcolor="#EEEEEE" | org.universAAL.ri.keepalive.mail.host
+|  org.universAAL.ri.keepalive.mail.host
 |String
 |None
 |URL of the mail server
 |-
-| class="uaal_config_highlight" bgcolor="#EEEEEE" | org.universAAL.ri.keepalive.mail.port
+|  org.universAAL.ri.keepalive.mail.port
 |Integer
 |None
 |Port of the mail server
 |-
-| class="uaal_config_highlight" bgcolor="#EEEEEE" | org.universAAL.ri.keepalive.mail.user
+|  org.universAAL.ri.keepalive.mail.user
 |String
 |None
 |User part of the authentication credentials
 |-
-| class="uaal_config_highlight" bgcolor="#EEEEEE" | org.universAAL.ri.keepalive.mail.pass
+|  org.universAAL.ri.keepalive.mail.pass
 |String
 |None
 |Password of the authentication credentials
 |-
-| class="uaal_config_highlight" bgcolor="#EEEEEE" | org.universAAL.ri.keepalive.mail.from
+|  org.universAAL.ri.keepalive.mail.from
 |String
 |None
 |Email address that will be sending the email
 |-
-| class="uaal_config_highlight" bgcolor="#EEEEEE" | org.universAAL.ri.keepalive.mail.to
+|  org.universAAL.ri.keepalive.mail.to
 |String
 |None
 |Email address where the message will be sent

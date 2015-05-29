@@ -257,29 +257,29 @@ In the example depicted, components C2 and C3 decide to export some http servlet
 When the user decides to download a certain AAL application from uStore, then the uStore software needs access to certain administrative services in the AAL space. Therefore a system service is provided, that allows uStore to retrieve the public profile information (i.e. the profile information that was configured as being available for query by uStore), and it is exported as web service. Additionally, it provides simple methods for accessing related service information from uStore.
 
 ===Bundles===
-{| class="uaal_artefact_id_card" border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
+{|  border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
 ! align="left" bgcolor="#DDDDDD" colspan="2" | Artifact: ''Profile Agent''
 |-
-| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Maven artefact
+|  Maven artefact
 | org.universAAL.remote / ri.profile.agent
 |-
-| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | OSGi Composite bundle
+|  OSGi Composite bundle
 | scan-composite:mvn:org.universAAL.remote/ri.profile.agent/x.y.0/composite
 |-
-| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | SVN Address
-| [http://forge.universaal.org/svn/rinterop/trunk/ri.profile.agent''<svn>''/rinterop/trunk/ri.profile.agent]
+|  SVN Address
+| [http://forge.universaal.org/svn/rinterop/trunk/ri.profile.agent''&lt;svn&gt;''/rinterop/trunk/ri.profile.agent]
 |-
-| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Continuous Integration
-| [http://depot.universaal.org/hudson/job/RI/org.universAAL.remote$ri.profile.agent''<ci-ri>''/org.universAAL.remote$ri.profile.agent]
+|  Continuous Integration
+| [http://depot.universaal.org/hudson/job/RI/org.universAAL.remote$ri.profile.agent''&lt;ci-remote&gt;''/org.universAAL.remote$ri.profile.agent]
 |-
-| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Javadoc
-| [http://depot.universaal.org/hudson/job/RI/site/ri.profile.agent/apidocs/index.html ''<ci-ri>''/site/ri.profile.agent/apidocs/index.html]
+|  Javadoc
+| [http://depot.universaal.org/hudson/job/RI/site/ri.profile.agent/apidocs/index.html ''&lt;ci-remote&gt;''/site/ri.profile.agent/apidocs/index.html]
 |-
-| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Maven Release Repository
-| [http://depot.universaal.org/maven-repo/releases/org/universAAL/remote/ri.profile.agent''<maven-release-ri>''/ri.profile.agent]
+|  Maven Release Repository
+| [http://depot.universaal.org/maven-repo/releases/org/universAAL/remote/ri.profile.agent''&lt;maven-release-remote&gt;''/ri.profile.agent]
 |-
-| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Maven Snapshot Repository
-| | [http://depot.universaal.org/nexus/content/repositories/snapshots/org/universAAL/remote/ri.profile.agent''<maven-snapshots-ri>''/ri.profile.agent]
+|  Maven Snapshot Repository
+| | [http://depot.universaal.org/nexus/content/repositories/snapshots/org/universAAL/remote/ri.profile.agent''&lt;maven-snapshots-remote&gt;''/ri.profile.agent]
 |-
 |}
 
@@ -301,14 +301,14 @@ There was no initial implementation available, this module was created from scra
 Lead: ProSyst
 
 ====Development plan====
-{| class="uaal_development_plan" border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
+{|  border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
 ! align="left" bgcolor="#DDDDDD" | Plan
 ! align="left" bgcolor="#DDDDDD" | Description
 ! align="left" bgcolor="#DDDDDD" | Status
 |-
-| class="uaal_development_plan_highlight" bgcolor="#EEEEEE" | M30
+|  M30
 | Implement system service and provide it as web service
-| class="uaal_development_plan_highlight" bgcolor="#EEEEEE" | done
+|  done
 |-
 |}
 

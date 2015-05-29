@@ -99,23 +99,23 @@ More details can be found in the [http://www.oasis-project.eu/docs/OFFICIAL_DELI
 
 ==== Development plan ====
 
-{| class="uaal_development_plan" border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
+{|  border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
 ! align="left" bgcolor="#DDDDDD" | Plan
 ! align="left" bgcolor="#DDDDDD" | Description
 ! align="left" bgcolor="#DDDDDD" | Status
 |-
-| class="uaal_development_plan_highlight" bgcolor="#EEEEEE" | M32
+|  M32
 | First prototype of ontology repository
-| class="uaal_development_plan_highlight" bgcolor="#EEEEEE" | done
+|  done
 |-
-| class="uaal_development_plan_highlight" bgcolor="#EEEEEE" | M36
+|  M36
 | Final release of ontology repository
-| class="uaal_development_plan_highlight" bgcolor="#EEEEEE" | done
+|  done
 
 |-
-| class="uaal_development_plan_highlight" bgcolor="#EEEEEE" | M38
+|  M38
 | Upload of universAAL ontologies into repository
-| class="uaal_development_plan_highlight" bgcolor="#EEEEEE" | ongoing
+|  ongoing
 
 |-
 |}

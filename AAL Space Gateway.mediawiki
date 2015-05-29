@@ -20,31 +20,31 @@
 When the inhabitants of an AAL space decide to use functionality provided by an external entity (web service) from within their AAL space in a seamless way (or the provider is interested that the functionality is provided to the AAL space in a seamless way) then the provider agent must be "proxied" locally. This subcomponent defines the related protocols, provides the necessary interfaces, and plays the proxy role for all such external service agents.
 
 ===Bundles===
-{| class="uaal_artefact_id_card" border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
+{|  border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
 ! align="left" bgcolor="#DDDDDD" colspan="2" | Artifact: ''Internet Gateway''
 |-
-| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Maven artefact
+|  Maven artefact
 | org.universAAL.remote / ri.internetgateway
 |-
-| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | OSGi Composite bundle
+|  OSGi Composite bundle
 | scan-composite:mvn:org.universAAL.remote/ri.internetgateway/x.y.0/composite
 |-
-| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | SVN Address
-| [http://forge.universaal.org/svn/rinterop/trunk/ri.internetgateway ''<svn>''/rinterop/trunk/ri.internetgateway]
+|  SVN Address
+| [http://forge.universaal.org/svn/rinterop/trunk/ri.internetgateway ''&lt;svn&gt;''/rinterop/trunk/ri.internetgateway]
 |-
-| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Continuous Integration
-| [http://depot.universaal.org/hudson/job/RI/org.universAAL.remote$ri.internetgateway ''<ci-ri>''/org.universAAL.remote$ri.internetgateway]
+|  Continuous Integration
+| [http://depot.universaal.org/hudson/job/RI/org.universAAL.remote$ri.internetgateway ''&lt;ci-remote&gt;''/org.universAAL.remote$ri.internetgateway]
 |-
-| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Javadoc
-| [http://depot.universaal.org/hudson/job/RI/site/ri.internetgateway/apidocs/index.html ''<ci-ri>''/site/ri.internetgateway/apidocs/index.html]
+|  Javadoc
+| [http://depot.universaal.org/hudson/job/RI/site/ri.internetgateway/apidocs/index.html ''&lt;ci-remote&gt;''/site/ri.internetgateway/apidocs/index.html]
 |-
-| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Maven Release Repository
-| [http://depot.universaal.org/maven-repo/releases/org/universAAL/remote/ri.internetgateway ''<maven-release-ri>''/ri.internetgateway]
+|  Maven Release Repository
+| [http://depot.universaal.org/maven-repo/releases/org/universAAL/remote/ri.internetgateway ''&lt;maven-release-remote&gt;''/ri.internetgateway]
 |-
-| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Maven Snapshot Repository
-| | [http://depot.universaal.org/nexus/content/repositories/snapshots/org/universAAL/remote/ri.internetgateway ''<maven-snapshots-ri>''/ri.internetgateway]
+|  Maven Snapshot Repository
+| | [http://depot.universaal.org/nexus/content/repositories/snapshots/org/universAAL/remote/ri.internetgateway ''&lt;maven-snapshots-remote&gt;''/ri.internetgateway]
 |-
-| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | References
+|  References
 | Instructions on how Internet Gateway can be used in an universAAL application are available at: [[InternetGateway|Internet Gateway Instructions]]
 |-
 |}
@@ -75,23 +75,23 @@ A part of the SOAP web service parsing mechanism has been implemented in the [ht
 
 ====Development plan====
 
-{| class="uaal_development_plan" border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
+{|  border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
 ! align="left" bgcolor="#DDDDDD" | Plan
 ! align="left" bgcolor="#DDDDDD" | Description
 ! align="left" bgcolor="#DDDDDD" | Status
 |-
-| class="uaal_development_plan_highlight" bgcolor="#EEEEEE" | M32
+|  M32
 | Implement SOAP Web Service invocation mechanism
-| class="uaal_development_plan_highlight" bgcolor="#EEEEEE" | done
+|  done
 |-
-| class="uaal_development_plan_highlight" bgcolor="#EEEEEE" | M33
+|  M33
 | Embed axis2 framework in one OSGi bundle
-| class="uaal_development_plan_highlight" bgcolor="#EEEEEE" | done
+|  done
 
 |-
-| class="uaal_development_plan_highlight" bgcolor="#EEEEEE" | M35
+|  M35
 | Support for REST Services
-| class="uaal_development_plan_highlight" bgcolor="#EEEEEE" | done
+|  done
 
 |-
 |}
@@ -106,28 +106,28 @@ http://forge.universaal.org/svn/new_services/trunk/safety_home.
 When software, running on remote assistance sites, needs to access functionality from an AAL space (e.g., call services or receive context events) it must register to the service and context buses of the AAL space. A seamless communication, between services inside AAL Spaces and "clients" outside the AAL Space, is provided. A fully featured Web services framework, called Apache CXF, is used for this purpose.
 
 ===Bundles===
-{| class="uaal_artefact_id_card" border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
+{|  border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
 ! align="left" bgcolor="#DDDDDD" colspan="2" | Artifact: ''Web Service Exporter''
 |-
-| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Maven artefact
+|  Maven artefact
 | org.universAAL.remote / ri.soap.server<br>org.universAAL.remote / ri.soap.service
 |-
-| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | OSGi Composite bundle
+|  OSGi Composite bundle
 | scan-composite:mvn:org.universAAL.remote/ri.soap.server/x.y.0/composite<br>scan-composite:mvn:org.universAAL.remote/ri.soap.service/x.y.0/composite
 |-
-| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | SVN Address
-| [http://forge.universaal.org/svn/rinterop/trunk/ri.exportComponent ''<svn>''/rinterop/trunk/ri.exportComponent]
+|  SVN Address
+| [http://forge.universaal.org/svn/rinterop/trunk/ri.exportComponent ''&lt;svn&gt;''/rinterop/trunk/ri.exportComponent]
 |-
-| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Continuous Integration
-| [http://depot.universaal.org/hudson/job/RI/org.universAAL.remote$ri.cxf.server/ ''<ci-ri>''/org.universAAL.remote$ri.cfx.server]<br>[http://depot.universaal.org/hudson/job/RI/org.universAAL.remote$ri.cxf.service/ ''<ci-ri>''/org.universAAL.remote$ri.cfx.service]
+|  Continuous Integration
+| [http://depot.universaal.org/hudson/job/RI/org.universAAL.remote$ri.cxf.server/ ''&lt;ci-remote&gt;''/org.universAAL.remote$ri.cfx.server]<br>[http://depot.universaal.org/hudson/job/RI/org.universAAL.remote$ri.cxf.service/ ''&lt;ci-remote&gt;''/org.universAAL.remote$ri.cfx.service]
 |-
-| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Javadoc
-| [http://depot.universaal.org/hudson/job/RI/site/ri.exportComponent/ri.soap.cxf.server/apidocs/index.html ''<ci-ri>''/site/ri.exportComponent/ri.soap.cxf.server/apidocs/index.html]<br>[http://depot.universaal.org/hudson/job/RI/site/ri.exportComponent/ri.soap.cxf.service/apidocs/index.html ''<ci-ri>''/site/ri.exportComponent/ri.soap.cxf.service/apidocs/index.html]
+|  Javadoc
+| [http://depot.universaal.org/hudson/job/RI/site/ri.exportComponent/ri.soap.cxf.server/apidocs/index.html ''&lt;ci-remote&gt;''/site/ri.exportComponent/ri.soap.cxf.server/apidocs/index.html]<br>[http://depot.universaal.org/hudson/job/RI/site/ri.exportComponent/ri.soap.cxf.service/apidocs/index.html ''&lt;ci-remote&gt;''/site/ri.exportComponent/ri.soap.cxf.service/apidocs/index.html]
 |-
-| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Maven Release Repository
+|  Maven Release Repository
 | [http://depot.universaal.org/maven-repo/releases/org/universAAL/remote/ri.soap.cxf.server ''<maven-release-remote>''/ri.soap.cxf.server]<br>[http://depot.universaal.org/maven-repo/releases/org/universAAL/remote/ri.soap.cxf.service''<maven-release-remote>''/ri.soap.cxf.service]
 |-
-| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Maven Snapshot Repository
+|  Maven Snapshot Repository
 | [http://depot.universaal.org/maven-repo/snapshots/org/universAAL/remote/ri.soap.cxf.server ''<maven-release-remote>''/ri.soap.cxf.server]<br>[http://depot.universaal.org/maven-repo/snapshots/org/universAAL/remote/ri.soap.cxf.service''<maven-release-remote>''/ri.soap.cxf.service]
 |-
 |}
@@ -159,18 +159,18 @@ Additionally, except from creating generic service profiles accepting full Turtl
 * Lead: CERTH
 
 ====Development plan====
-{| class="uaal_development_plan" border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
+{|  border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
 ! align="left" bgcolor="#DDDDDD" | Plan
 ! align="left" bgcolor="#DDDDDD" | Description
 ! align="left" bgcolor="#DDDDDD" | Status
 |-
-| class="uaal_development_plan_highlight" bgcolor="#EEEEEE" | M33
+|  M33
 | Implement WebService invocation mechanism by using Turtle Strings (RDF) as Service Requests
-| class="uaal_development_plan_highlight" bgcolor="#EEEEEE" | done
+|  done
 |-
-| class="uaal_development_plan_highlight" bgcolor="#EEEEEE" | M36
+|  M36
 | Implement example with remote management of lamps (Lighting Example) using WebServices
-| class="uaal_development_plan_highlight" bgcolor="#EEEEEE" | done
+|  done
 
 |-
 |}
@@ -184,34 +184,34 @@ This artefact provides a web interface mainly intended to offer AAL space config
 It acts as an HTTP Gateway for handling HTTP request
 
 ===Bundles===
-{| class="uaal_artefact_id_card" border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
+{|  border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
 ! align="left" bgcolor="#DDDDDD" colspan="2" | Artefact: ''Service Gateway''
 |-
-| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Maven artefact
+|  Maven artefact
 | org.universAAL.remote/ ri.servicegateway
 |-
-| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | OSGi Composite bundle
+|  OSGi Composite bundle
 | scan-composite:mvn:org.universAAL.remote/ui.handler.web/x.y.0/composite
 |-
-| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | SVN Address
-| [http://forge.universaal.org/svn/rinterop/trunk/ri.servicegateway ''<svn>''/rinterop/trunk/ri.servicegateway]
+|  SVN Address
+| [http://forge.universaal.org/svn/rinterop/trunk/ri.servicegateway ''&lt;svn&gt;''/rinterop/trunk/ri.servicegateway]
 |-
-| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Continuous Integration
-| [http://depot.universaal.org/hudson/job/RI/org.universAAL.remote$ri.servicegateway ''<ci-ri>''/org.universAAL.remote$ri.servicegateway/]
+|  Continuous Integration
+| [http://depot.universaal.org/hudson/job/RI/org.universAAL.remote$ri.servicegateway ''&lt;ci-remote&gt;''/org.universAAL.remote$ri.servicegateway/]
 |-
-| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Javadoc
-| [http://depot.universaal.org/hudson/job/RI/org.universAAL.remote$ri.servicegateway/javadoc/ ''<ci-ri>''/org.universAAL.remote$ri.servicegateway/javadoc]
+|  Javadoc
+| [http://depot.universaal.org/hudson/job/RI/org.universAAL.remote$ri.servicegateway/javadoc/ ''&lt;ci-remote&gt;''/org.universAAL.remote$ri.servicegateway/javadoc]
 |-
-| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Maven Release Repository
-| [http://depot.universaal.org/maven-repo/releases/org/universAAL/remote/ri.servicegateway/ ''<maven-release-ri>''/ri.servicegateway]
+|  Maven Release Repository
+| [http://depot.universaal.org/maven-repo/releases/org/universAAL/remote/ri.servicegateway/ ''&lt;maven-release-remote&gt;''/ri.servicegateway]
 |-
-| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Maven Snapshot Repository
-| [http://depot.universaal.org/maven-repo/snapshots/org/universAAL/remote/ri.servicegateway/ ''<maven-snapshots-ri>''/ri.servicegateway]
+|  Maven Snapshot Repository
+| [http://depot.universaal.org/maven-repo/snapshots/org/universAAL/remote/ri.servicegateway/ ''&lt;maven-snapshots-remote&gt;''/ri.servicegateway]
 |-
-| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Reports
+|  Reports
 | [http://universaal.org/images/stories/deliverables/D2.3-D.pdf D2.3D(III)]
 |-
-| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Design
+|  Design
 | Enterprise Architect: 10- Context View/WP2 subsection/ri.servicegateway
 |-
 |}
@@ -238,15 +238,15 @@ It acts as an HTTP Gateway for handling HTTP request
 * Lead: ENT Ericsson
 
 ====Development plan====
-{| class="uaal_development_plan" border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
+{|  border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
 ! align="left" bgcolor="#DDDDDD" | Plan
 ! align="left" bgcolor="#DDDDDD" | Description
 ! align="left" bgcolor="#DDDDDD" | Status
 |-
-| class="uaal_development_plan_highlight" bgcolor="#EEEEEE" | M15
+|  M15
 | Install and configure the artifact with the available platform for universAAL.
 Perform tests and measure performance. Identify and propose missing functionalities and improvements.
-| class="uaal_development_plan_highlight" bgcolor="#EEEEEE" | done
+|  done
 |-
 
 |}
@@ -265,29 +265,29 @@ This software artifact will provide the needed level of connectivity and exchang
 With the remote invocation, an AAL Space can have access to functionality and data that run and belong to another AAL Space. This component will implement all protocols and communication links in order to allow this functionality. Communication is encrypted.
 
 ===Bundles===
-{| class="uaal_artefact_id_card" border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
+{|  border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
 ! align="left" bgcolor="#DDDDDD" colspan="2" | Artifact: ''AAL Space Gateway''
 |-
-| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Maven artefact
+|  Maven artefact
 | org.universAAL.remote / ri.gateway.communicator
 |-
-| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | OSGi Composite bundle
+|  OSGi Composite bundle
 | scan-composite:mvn:org.universAAL.remote/ri.gateway.communicator/x.y.0/composite
 |-
-| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | SVN Address
-| [http://forge.universaal.org/svn/rinterop/trunk/ri.gateway.communicator ''<svn>''/rinterop/trunk/ri.gateway.communicator]
+|  SVN Address
+| [http://forge.universaal.org/svn/rinterop/trunk/ri.gateway.communicator ''&lt;svn&gt;''/rinterop/trunk/ri.gateway.communicator]
 |-
-| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Continuous Integration
-| [http://depot.universaal.org/hudson/job/RI/org.universAAL.remote$ri.gateway.communicator ''<ci-ri>''/org.universAAL.remote$ri.gateway.communicator]
+|  Continuous Integration
+| [http://depot.universaal.org/hudson/job/RI/org.universAAL.remote$ri.gateway.communicator ''&lt;ci-remote&gt;''/org.universAAL.remote$ri.gateway.communicator]
 |-
-| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Javadoc
-| [http://depot.universaal.org/hudson/job/RI/site/ri.gateway.communicator/apidocs/index.html ''<ci-ri>''/site/ri.gateway.communicator/apidocs/index.html]
+|  Javadoc
+| [http://depot.universaal.org/hudson/job/RI/site/ri.gateway.communicator/apidocs/index.html ''&lt;ci-remote&gt;''/site/ri.gateway.communicator/apidocs/index.html]
 |-
-| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Maven Release Repository
-| [http://depot.universaal.org/maven-repo/releases/org/universAAL/remote/ri.gateway.communicator ''<maven-release-ri>''/ri.gateway.communicator]
+|  Maven Release Repository
+| [http://depot.universaal.org/maven-repo/releases/org/universAAL/remote/ri.gateway.communicator ''&lt;maven-release-remote&gt;''/ri.gateway.communicator]
 |-
-| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Maven Snapshot Repository
-| | [http://depot.universaal.org/nexus/content/repositories/snapshots/org/universAAL/remote/ri.gateway.communicator ''<maven-snapshots-ri>''/ri.gateway.communicator]
+|  Maven Snapshot Repository
+| | [http://depot.universaal.org/nexus/content/repositories/snapshots/org/universAAL/remote/ri.gateway.communicator ''&lt;maven-snapshots-remote&gt;''/ri.gateway.communicator]
 |-
 |}
 
@@ -409,14 +409,14 @@ Energy consumption of the Mobile ASG has to be also eliminated due to power cons
 
 ===Implementation===
 ====Development plan====
-{| class="uaal_development_plan" border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
+{|  border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
 ! align="left" bgcolor="#DDDDDD" | Plan
 ! align="left" bgcolor="#DDDDDD" | Description
 ! align="left" bgcolor="#DDDDDD" | Status
 |-
-| class="uaal_development_plan_highlight" bgcolor="#EEEEEE" | after native Android is available
+|  after native Android is available
 | Porting ASG-ASG communicator to native Android
-| class="uaal_development_plan_highlight" bgcolor="#EEEEEE" | done
+|  done
 |-
 |}
 
@@ -436,14 +436,14 @@ This software artifact provides the needed level of connectivity and exchange of
 * the server side manages multiple ASG client side, the server side receives messages from the ASG client side or it can send messages to a specific ASG client side.
 
 ===Bundles===
-{| class="uaal_artefact_id_card" border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
+{|  border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
 ! align="left" bgcolor="#DDDDDD" colspan="2" | Artifact: ''Multi tenant gateway''
 |-
-| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | Maven artefact
+|  Maven artefact
 | org.universAAL.remote.multitenant / ri.gateway.multitenant
 |-
-| class="uaal_artefact_id_card_highlight" bgcolor="#EEEEEE" | SVN Address
-| [http://forge.universaal.org/svn/rinterop/branches/multi-tenant-gw/ri.gateway.communicator ''<svn>''/rinterop/branch/multi-tenant-gw/ri.gateway.communicator]
+|  SVN Address
+| [http://forge.universaal.org/svn/rinterop/branches/multi-tenant-gw/ri.gateway.communicator ''&lt;svn&gt;''/rinterop/branch/multi-tenant-gw/ri.gateway.communicator]
 |-
 |}
 

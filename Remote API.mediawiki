@@ -19,7 +19,7 @@
 The Remote API allows to access an instance of universAAL running in a server, by calling the basic functionality of the buses through a HTTP-accessible API. Only Service and Context buses are usable, there is still no practical use for connecting to the UI bus in this manner.
 
 =Installing and Running the Remote API in a server=
-The Remote API consists of an uAAL Manager, composed by a single OSGi bundle (source available in [http://forge.universaal.org/svn/rinterop/trunk/ri.api.manager/ ''<svn>''/rinterop/trunk/ri.api.manager]), with some dependencies. It can be run in any universAAL instance running in OSGi which can expose an HTTP endpoint through the HTTP OSGi service.
+The Remote API consists of an uAAL Manager, composed by a single OSGi bundle (source available in [http://forge.universaal.org/svn/rinterop/trunk/ri.api.manager/ ''&lt;svn&gt;''/rinterop/trunk/ri.api.manager]), with some dependencies. It can be run in any universAAL instance running in OSGi which can expose an HTTP endpoint through the HTTP OSGi service.
 
 To run the Remote API you need the following bundle:
 
@@ -37,78 +37,78 @@ And the following dependencies:
 
 The following system properties can be set to configure the Remote API Manager. Default values are usually enough, but setting the Server GCM Key to your server's own is important if GCM Push messages are going to be used.
 
-{| class="uaal_config" border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
+{| border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
 ! align="left" bgcolor="#DDDDDD" | Property
 ! align="left" bgcolor="#DDDDDD" | Unit
 ! align="left" bgcolor="#DDDDDD" | Default
 ! align="left" bgcolor="#DDDDDD" | Value
 |-
-| class="uaal_config_highlight" bgcolor="#EEEEEE" | org.universAAL.ri.api.manager.serv.context
+|  org.universAAL.ri.api.manager.serv.context
 |String
 |/universaal
 |Context Path of the URL. E.g: "/universaal" in <nowiki>"http://localhost:8181/universaal"</nowiki>
 |-
-| class="uaal_config_highlight" bgcolor="#EEEEEE" | org.universAAL.ri.api.manager.serv.hard
+|  org.universAAL.ri.api.manager.serv.hard
 |Boolean
 |true
 |If true (by default) specifies that the registration of the Remote API Servlet is hardcoded, through OSGI HTTP Service, including its own Basic authentication (see Security below). If disabled (set to false), the Servlet will have to be registered using the Web Container own procedures (E.g: Pax Web). This might require repackaging the Remote API Manager source as a .war, so it is not recommended.
 |-
-| class="uaal_config_highlight" bgcolor="#EEEEEE" | org.universAAL.ri.api.manager.serv.user
+|  org.universAAL.ri.api.manager.serv.user
 |String
 |RemoteAPI
 |User part of the Authorization header used by the Server when sending HTTP POST callbacks to clients.
 |-
-| class="uaal_config_highlight" bgcolor="#EEEEEE" | org.universAAL.ri.api.manager.serv.pass
+|  org.universAAL.ri.api.manager.serv.pass
 |String
 |RemoteAPI
 |Password part of the Authorization header used by the Server when sending HTTP POST callbacks to clients.
 |-
-| class="uaal_config_highlight" bgcolor="#EEEEEE" | org.universAAL.ri.api.manager.debug.get
+|  org.universAAL.ri.api.manager.debug.get
 |Boolean
 |true
 |Enables the possibility of sending requests to the Remote API through GET HTTP method, in addition to POST. This is useful for testing from a web browser. <ref>In this case the Authorization will be asked by the browser the first time a request is sent, if the default Basic Authentication is set. Also take into account that when you build an URL for use with GET in a browser, you will have to encode it to be URL friendly: There are many restricted characters in the serialized parameters.</ref>
 |-
-| class="uaal_config_highlight" bgcolor="#EEEEEE" | org.universAAL.ri.api.manager.debug.log
+|  org.universAAL.ri.api.manager.debug.log
 |Boolean
 |false
 |If true enables the logging of additional messages that could contain sensitive information about clients. Use it only for testing
 |-
-| class="uaal_config_highlight" bgcolor="#EEEEEE" | org.universAAL.ri.api.manager.gcm.key
+|  org.universAAL.ri.api.manager.gcm.key
 |String
 |Test GCM key of UPV
 |Google Cloud Messaging Server Application Key. Every server that deploys the Remote API Manager will require its own GCM Key. Details on how to obtain it can be found in http://developer.android.com/google/gcm/gs.html
 |-
-| class="uaal_config_highlight" bgcolor="#EEEEEE" | org.universAAL.ri.api.manager.gcm.dry
+|  org.universAAL.ri.api.manager.gcm.dry
 |Boolean
 |false
 |If true activates the "dry" mode of GCM. In "dry" test mode, the Remote API Manager can send push messages to the GCM server, but these are not actually forwarded to the clients.
 |-
-| class="uaal_config_highlight" bgcolor="#EEEEEE" | org.universAAL.ri.api.manager.db.class
+|  org.universAAL.ri.api.manager.db.class
 |Class name
 |PersistenceDerby
 |Fully qualified name (e.g. org.universAAL.ri.api.manager.server.persistence.PersistenceDerby) of the class that implements the database persistence interface. The Remote API Manager includes a Derby implementation by default but you can use Bundle Fragments to include other implementations.
 |-
-| class="uaal_config_highlight" bgcolor="#EEEEEE" | org.universAAL.ri.api.manager.db.path
+|  org.universAAL.ri.api.manager.db.path
 |Database URL
 |/RAPIPersistence
 |Part of the database URL that represents where the database itself will be placed. The type of value may vary depending on the implementation. For the default Derby database, it is the path from the root Derby folder where the DB will be placed. '''Important''': When running in Linux, add a dot at the beginning, for instance: ./RAPIPersistence
 |-
-| class="uaal_config_highlight" bgcolor="#EEEEEE" | org.universAAL.ri.api.manager.db.cryptokey
+|  org.universAAL.ri.api.manager.db.cryptokey
 |String
 |''Ask developer''
 |Boot password used for encrypting the whole database. Encryption depends on the implementation of the database. When using Derby (by default), encryption cannot be turned off. If you do not provide your own Key here, the default one will be used. This must always have the same value: once the DB is created, it is encrypted with this password, it cannot be re/de-crypted unless the key is changed manually in the DB, or the DB is removed. Should be at least 16 characters.
 |-
-| class="uaal_config_highlight" bgcolor="#EEEEEE" | org.universAAL.ri.api.manager.db.user
+|  org.universAAL.ri.api.manager.db.user
 |String
 |None
 |User ID for accessing the DB. The default Derby DB has to be set up with its own properties in order to enable User authentication. Once authentication and users are set up, use this property to define the user accessing the DB. If not set, no user will be used.
 |-
-| class="uaal_config_highlight" bgcolor="#EEEEEE" | org.universAAL.ri.api.manager.db.pass
+|  org.universAAL.ri.api.manager.db.pass
 |String
 |None
 |Password of the user for accessing the DB. The default Derby DB has to be set up with its own properties in order to enable User authentication. Once authentication and users are set up, use this property to define the password of the user accessing the DB. If not set, no password will be used.
 |-
-| class="uaal_config_highlight" bgcolor="#EEEEEE" | org.universAAL.ri.api.manager.db.remove
+|  org.universAAL.ri.api.manager.db.remove
 |Milliseconds (Long-parseable)
 | -1l
 |For maintenance purposes, minimum age, in milliseconds, at which the data will be removed in the DB (data older than this will be removed). Negative values disable this feature.
