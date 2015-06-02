@@ -1,4 +1,4 @@
-<span style="font-size: small">[[Design Decisions|<< prev]] </span> 
+<!--<span style="font-size: small">[[Design Decisions|<< prev]] </span> 
 <span style="font-size: medium"> | 
 [[Remote Interoperability Expert Group|1]] 
 [[Design Decisions|2]] 
@@ -14,7 +14,7 @@
 <font size="6">The AAL Space Gateway in universAAL</font>
 
 
-
+-->
 == Importing Web Services ==
 ===Black box description===
 When the inhabitants of an AAL space decide to use functionality provided by an external entity (web service) from within their AAL space in a seamless way (or the provider is interested that the functionality is provided to the AAL space in a seamless way) then the provider agent must be "proxied" locally. This subcomponent defines the related protocols, provides the necessary interfaces, and plays the proxy role for all such external service agents.
@@ -64,7 +64,7 @@ Internet gateway is a proxy for interacting with remote web services. It handles
 [[https://raw.githubusercontent.com/wiki/universAAL/remote/internetGateway.jpg]]
 
 It uses the [http://axis.apache.org/axis2/java/core/index.html Axis2] framework for the communication between the AAL Space and the remote web service.
-
+<!--
 ===Implementation===
 
 ====Initial implementation from selected input projects====
@@ -100,7 +100,7 @@ A part of the SOAP web service parsing mechanism has been implemented in the [ht
 <!--Implement various universAAL applications with the use of Internet Gateway-->
 The home safety service has been implemented also with the use of Internet Gateway. Its source code can be found at:
 http://forge.universaal.org/svn/new_services/trunk/safety_home.
-
+-->
 == Exporting as Web Services ==
 ===Black box description===
 When software, running on remote assistance sites, needs to access functionality from an AAL space (e.g., call services or receive context events) it must register to the service and context buses of the AAL space. A seamless communication, between services inside AAL Spaces and "clients" outside the AAL Space, is provided. A fully featured Web services framework, called Apache CXF, is used for this purpose.
@@ -150,7 +150,7 @@ Clients outside of an AAL Space can invoke services inside the AAL space using w
 [[image:RemoteComponent.png]]
 
 Additionally, except from creating generic service profiles accepting full Turtle Strings (RDF) as input, specific service profiles can be defined in order to accept explicit arguments as input parameters.
-
+<!--
 ===Implementation===
 * Implementation of SOAP Server communicating with the Service Bus of an AAL Space, using CXF Web services framework 
 
@@ -177,7 +177,7 @@ Additionally, except from creating generic service profiles accepting full Turtl
 
 ===Test cases===
 A sample is available at http://forge.universaal.org/svn/support/trunk/samples/smp.ri.exportComponent
-
+-->
 == Exporting as HTTP Servlets ==
 ===Black box description===
 This artefact provides a web interface mainly intended to offer AAL space configuration possibility from outside world. 
@@ -228,7 +228,7 @@ It acts as an HTTP Gateway for handling HTTP request
 
 ===Design decisions & Specification===
 ''no specific design decisions were made for this component''
-
+<!--
 ===Implementation===
 * 1st version is inherited from Persona project and additional improvements were made in universAAL
 * implementation is finished and the artefact is stable
@@ -256,7 +256,7 @@ The Service Gateway is used as a basic component of the following components:
 * ''UI Web Handler'', source code can be found at http://forge.universaal.org/svn/uaal_ui/trunk/ui.handler.web.html
 * ''Help When Outdoor'', source code can be found at  http://forge.universaal.org/svn/new_services/trunk/help_when_out
 * ''Agenda'', source code can be found at http://forge.universaal.org/svn/new_services/trunk/agenda
-
+-->
 == ASG-ASG communication ==
 
 ===Black box description===
@@ -376,10 +376,10 @@ export-security-constraint-deny=none
 * export-security-constraint-allow - regex expressions of serviceClassURIs which can be exported from space
 * import-security-constraint-deny - regex expressions of serviceClassURIs which cannot be imported into space
 * export-security-constraint-deny - regex expressions of serviceClassURIs which cannot be exported from space
-
+<!--
 ===Test cases===
 The ASG was tested with two running instances: a sample is available at support SVN: support\trunk\samples\smp.ri.gateway.communicator with one instance on a PC and another instance on OSGi-over-Android.
-
+--><!--
 == Mobile ASG ==
 ===Black box description===
 User's near-body mobile AAL space needs also such an ASG functionality that must be activated on a mobile device worn or carried, as soon as the user leaves the home environment.
@@ -426,7 +426,7 @@ A heart failure patient is constantly being monitored through a wearable system 
 
 ==== Mobile ASG – Mobile ASG Case: Car - BAN ====
 The heart failure patient mentioned above leaves his home environment wearing his BAN. In his current outdoor activity, he uses his car. The car constitutes another Mobile AAL Space that encapsulates several sensors and services targeting safety aspects, e.g. nearest car or obstacle aproximation sensors, GPS, cameras for stress or hypovigilance detection, etc. At the current time being and for this particular user, reliable stress detection is very important, due to his disease. In this regard, the Car AAL Space has to communicate with the BAN AAL Space to request data, such as the heart rate of the patient, which (combined with the analysis performed on the images captured by the cameras of the Car AAL Space) may reinforce the accuracy in stress detection through information fusion.
-
+-->
 == ASG-ASG with Multi-tenant feature ==
 
 ===Black box description===
@@ -508,7 +508,7 @@ Where:
 
 # At the moment only the following configuration are supported < connection-mode = SERVER , routing-mode = ROUTER > and < connection-mode = CLIENT, routing-mode = FORWARD >
 # GW simulating the house environment must be configured as < connection-mode = CLIENT, routing-mode = FORWARD >, while the GW simulating the cloud environment must be configured as  < connection-mode = SERVER , routing-mode = ROUTER >
-
+<!--
 ===Test cases===
 We tested the ASG-MT with the following nodes running on the same machine:
 * 1 Coordinator of AALSpace 1 running ASG server side
@@ -519,7 +519,7 @@ with the output:
  --------Tenants connected to this instance----------
  Tenant ID: 9999 - Tenant Description:myHome2
  Tenant ID: 1010 - Tenant Description:myHome3
-
+-->
 
 === Roadmap ===
 
@@ -528,7 +528,7 @@ The follwing point are the missing features that will improve the quality of the
 * GW must be execute on the node of AAL Space with the Coordinator role, the middleware should support the execution of the GW on a different node
 * Tenant Manager must be running on the same node where the GW is running and it cannot be accessed by other node: we should implement the Tenant Manager by means of the "control bus"
 * "Control bus" should be exported by the GW, but it requires that the creation of the "control bus"
-
+<!--
 == Chapters ==
 
 *[[Remote Interoperability Expert Group|Introduction to the Remote Interoperability Expert Group]]
@@ -538,3 +538,4 @@ The follwing point are the missing features that will improve the quality of the
 *[[Tools|Tools]]
 *[[Remote API|Remote API]]
 *[[Keep Alive|Remote Keep Alive]]
+-->
