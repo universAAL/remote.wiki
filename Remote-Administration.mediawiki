@@ -1,4 +1,4 @@
-<span style="font-size: small">[[AAL Space Gateway|<< prev]] </span> 
+<!--<span style="font-size: small">[[AAL Space Gateway|<< prev]] </span> 
 <span style="font-size: medium"> | 
 [[Remote Interoperability Expert Group|1]] 
 [[Design Decisions|2]] 
@@ -14,7 +14,7 @@
 <font size="6">Support for Remote Administration of AAL Spaces</font>
 
 
-
+-->
 ==Black box description==
 As reported by the Middleware EG [http://forge.universaal.org/wiki/middleware:Discovery_and_Peering#The_AAL_Spaces] the AAL Space can be considered as a logical and autonomous ensamble of AAL aware nodes sharing some services in a seamless way. Along  the AAL node life-cycle some management activities can be necessary in order to:
 *install
@@ -293,7 +293,7 @@ When the user decides to download a certain AAL application from uStore, then th
 ===Design decisions & Specification===
 The profile information is specified elsewhere, this component retrieves it from the Context History Entrepot (CHE) and makes it accessible as web service.
 The module also provides a client interface for the web service provided by uStore.
-
+<!--
 ===Implementation===
 There was no initial implementation available, this module was created from scratch.
 
@@ -324,3 +324,4 @@ This module can be used by uCC to connect to uStore.
 *[[Tools|Tools]]
 *[[Remote API|Remote API]]
 *[[Keep Alive|Remote Keep Alive]]
+-->
