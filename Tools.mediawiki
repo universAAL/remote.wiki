@@ -1,4 +1,4 @@
-<span style="font-size: small">[[Remote Administration|<< prev]] </span> 
+<!--<span style="font-size: small">[[Remote Administration|<< prev]] </span> 
 <span style="font-size: medium"> | 
 [[Remote Interoperability Expert Group|1]] 
 [[Design Decisions|2]] 
@@ -14,7 +14,7 @@
 <font size="6">Tools</font>
 
 
-
+-->
 == Semi-automatic generation of service profiles ==
 ===Black box description===
 In order for the importing subcomponent of the ASG to proxy remote service agents, it needs their set of service profiles. This tool should automate the generation of the service profiles from agent’s original API (e.g., from WSDL).
@@ -33,7 +33,7 @@ This tool automates the integration of an external web based service into the un
 The purpose of this tool is to create the communication links and interfaces for invoking external web services, as well as the construction of all prerequisites Java classes and artifacts for a valid universAAL service profile. The service profiles that rely on web service operations will be created automatically by the tool, and the invocation of the web service operations will be performed in a transparent way.
 
 This tool is using [http://forge.universaal.org/wiki/AAL Space Gateway#Importing_Web_Services Internet Gateway] for the communication with remote web services. The application developer will be able through the AAL Studio menu to select to integrate an external service to universAAL platform. In the background, the tool will parse the online web service definition and extract all the operations, Inputs/Outputs, Documentation and grounding information of the service. The tool will also create all the required ontology concept for each web service operation and all I/O according to their declared names in the web service definition. It will first try to match the ontological concepts with these that already exists in the ontology repository, according to semantic matchmaking algorithms. Then, the tool will create automatically all the needed service profile Java code for registering and invoking the service to/from the service bus.
-
+<!--
 ===Implementation===
 
 The design and implementation of this tool is under the scope of WP3 and the [http://forge.universaal.org/wiki/uaaltools:External_Service_Integrator External Service Integrator tool].
@@ -45,7 +45,7 @@ The design and implementation of this tool is under the scope of WP3 and the [ht
 ===Test cases===
 
 * Check remote invocation with as much as possible web services
-
+-->
 == Ontology repository facilitating interoperability ==
 ===Black box description===
 The Ontology repository is constructed to support the universAAL requirements identified by defining a three-fold knowledge representation paradigm that provides: (i) methodological principles for developing interoperable ontologies well suited to their application requirements, (ii) formalized connectivity tissue in the form of a central ontology framework that facilitates formal semantic interoperability across ontologies, and (iii) an appropriate software infrastructure for supporting heterogeneous ontologies conforming to these principles.
@@ -85,7 +85,7 @@ The Interface Tier consists of both REST and SOAP web services that present all 
 The Business Logic Tier uses the Spring technology which enables a partner to insert any software implementation that abides to the NCBO-defined interfaces. This is achieved through the “Dependency Injection” enterprise pattern which is core to the Spring framework. For example, if NCI requires use of a different flavor of LexGrid, a module could be easily implemented by NCI using the NCBO interfaces and deployed without having to modify the core software. This architectural approach enables incorporation of new capability into the repository through packaging and configuration. 
 
 The Persistence Tier uses the Hibernate technology as a basic object-relational mapping to the back-end relational database. Hibernate is used for storing administrative (e.g., user information) and external ontology data (e.g., ontology attributes specified at upload time). All ontology content is stored in Protege and LexGrid as shown in the Business Logic layer.
-
+<!--
 === Implementation ===
 
 ==== Initial implementation from selected input projects ====
@@ -133,3 +133,4 @@ More details can be found in the [http://www.oasis-project.eu/docs/OFFICIAL_DELI
 *[[Tools|Tools]]
 *[[Remote API|Remote API]]
 *[[Keep Alive|Remote Keep Alive]]
+-->
