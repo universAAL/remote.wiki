@@ -19,7 +19,7 @@
 The Remote API allows to access an instance of universAAL running in a server, by calling the basic functionality of the buses through a HTTP-accessible API. Only Service and Context buses are usable, there is still no practical use for connecting to the UI bus in this manner.
 
 =Installing and Running the Remote API in a server=
-The Remote API consists of an uAAL Manager, composed by a single OSGi bundle (source available in [http://forge.universaal.org/svn/rinterop/trunk/ri.api.manager/ ''&lt;svn&gt;''/rinterop/trunk/ri.api.manager]), with some dependencies. It can be run in any universAAL instance running in OSGi which can expose an HTTP endpoint through the HTTP OSGi service.
+The Remote API consists of an uAAL Manager, composed by a single OSGi bundle (source available in https://github.com/universAAL/remote/tree/master/ri.api.manager), with some dependencies. It can be run in any universAAL instance running in OSGi which can expose an HTTP endpoint through the HTTP OSGi service.
 
 To run the Remote API you need the following bundle:
 
@@ -29,7 +29,7 @@ And the following dependencies:
 
 *'''universAAL Middleware''' ''Version 3.0 or above''
 *'''An implementation for OSGi HTTP Service.''' ''OPS4J Pax Web is usually included by default in the uAAL Karaf distros. Otherwise install feature '''http''', or all the needed bundles independently''
-*'''org.universAAL.support/uAAL.utils/3.0.1-SNAPSHOT''' ''Or above. [http://forge.universaal.org/wiki/support:Utility_API uAAL Utility API]''
+*'''org.universAAL.support/uAAL.utils/3.0.1-SNAPSHOT''' ''Or above. [https://github.com/universAAL/utilities/tree/master/uAAL.utils uAAL Utility API]''
 *'''org.apache.derby/derby/10.10.1.1''' ''[http://db.apache.org/derby/ Apache Derby DB] (see "Persistence" below)''
 *'''com.google.android.gcm/gcm-server/1.0.2''' ''[https://code.google.com/p/gcm/ Google Cloud Messaging for Android]. Not available in public repositories, it was deployed in [http://depot.universaal.org/nexus/#view-repositories;thirdparty~browsestorage uAAL Nexus]. Add it to your list of repositories.''
 
@@ -120,7 +120,7 @@ Also, the HTTP service has to be configured, according to your needs. Configurat
 ===Persistence===
 To avoid losing any registered remote nodes if the server goes off for whatever reason, the remote node´s initial registration and callback registrations (Service Callees and Context Subscribers) are stored in a database. By default the current implementation uses Apache Derby (see dependencies), and it will be stored in the folder RAPIPersistence inside the configured Apache Derby data folder. Removing the database will create a new empty one and require remote nodes to register again (and their Callees and Subscribers too). A maintenance feature is included that will remove entries in the database older than a configured period of time (see Configuration).
 
-Additional database implementations can be used by implementing Bundle Fragments that implement the org.universAAL.ri.api.manager.server.persistence.Persistence interface (check source code). A MySQL implementation Fragment is available at http://forge.universaal.org/svn/rinterop/trunk/ri.api.manager.mysql/ and can be used by including these two bundles:
+Additional database implementations can be used by implementing Bundle Fragments that implement the org.universAAL.ri.api.manager.server.persistence.Persistence interface (check source code). A MySQL implementation Fragment is available at https://github.com/universAAL/remote/tree/master/ri.api.manager.mysql and can be used by including these two bundles:
 *'''mysql/mysql-connector-java/5.1.32''' ''Other versions available''
 *'''org.universAAL.remote/ri.api.manager.mysql/3.1.3-SNAPSHOT''' ''Or above''
 Then the configuration options must be properly configured with <code>org.universAAL.ri.api.manager.db.class=org.universAAL.ri.api.manager.server.persistence.PersistenceMySQL</code>. Note as well that other options must be properly set up. The DB path in this case should be the URL of the server holding the DB (e.g. localhost:3306). Database encryption is not available in this implementation, it would require external tools.
@@ -557,7 +557,7 @@ The following are example of HTTP requests that, if you have the GET compatibili
 
 ''URL:''
 
-<nowiki>http://localhost:8181/universaal?auth=yo&method=PROVIDES&param=%40prefix%20ns%3A%20%3Chttp%3A%2F%2Fwww.daml.org%2Fservices%2Fowl-s%2F1.1%2FProfile.owl%23%3E%20.%20%40prefix%20pvn%3A%20%3Chttp%3A%2F%2Fontology.universAAL.org%2FuAAL.owl%23%3E%20.%20%40prefix%20owl%3A%20%3Chttp%3A%2F%2Fwww.w3.org%2F2002%2F07%2Fowl%23%3E%20.%20%40prefix%20ns1%3A%20%3Chttp%3A%2F%2Fontology.igd.fhg.de%2FLightingServer.owl%23%3E%20.%20%40prefix%20ns2%3A%20%3Chttp%3A%2F%2Fwww.daml.org%2Fservices%2Fowl-s%2F1.1%2FService.owl%23%3E%20.%20%40prefix%20ns3%3A%20%3Chttp%3A%2F%2Fontology.universaal.org%2FLighting.owl%23%3E%20.%20%40prefix%20xsd%3A%20%3Chttp%3A%2F%2Fwww.w3.org%2F2001%2FXMLSchema%23%3E%20.%20%40prefix%20psn%3A%20%3Chttp%3A%2F%2Fontology.universAAL.org%2FService.owl%23%3E%20.%20%40prefix%20%3A%20%3Chttp%3A%2F%2Fwww.daml.org%2Fservices%2Fowl-s%2F1.1%2FProcess.owl%23%3E%20.%20_%3ABN000000%20ns2%3ApresentedBy%20ns1%3AturnOn%20%3B%20a%20ns%3AProfile%20%3B%20ns%3Ahas_process%20ns1%3AturnOnProcess%20%3B%20ns%3AhasResult%20%5B%20a%20%3AResult%20%3B%20%3AhasEffect%20%5B%20psn%3AaffectedProperty%20%5B%20a%20psn%3APropertyPath%20%3B%20psn%3AthePath%20(%20ns3%3Acontrols%20ns3%3AsrcBrightness%20)%20%5D%20%3B%20a%20psn%3AChangeEffect%20%3B%20psn%3ApropertyValue%20%22100%22%5E%5Exsd%3Aint%20%5D%20%5D%20%3B%20ns%3AhasInput%20ns1%3AlampURI%20.%20ns1%3AturnOn%20a%20ns1%3ALightingService%20%2C%20ns3%3ALighting%20%3B%20pvn%3AinstanceLevelRestrictions%20%5B%20owl%3AhasValue%20%5B%20%3AfromProcess%20%3AThisPerform%20%3B%20a%20%3AValueOf%20%3B%20%3AtheVar%20ns1%3AlampURI%20%5D%20%3B%20a%20owl%3ARestriction%20%3B%20owl%3AonProperty%20ns3%3Acontrols%20%5D%20%3B%20ns2%3Apresents%20_%3ABN000000%20%3B%20pvn%3AnumberOfValueRestrictions%20%221%22%5E%5Exsd%3Aint%20.%20ns1%3AlampURI%20psn%3AparameterCardinality%20%221%22%5E%5Exsd%3Aint%20%3B%20a%20%3AInput%20%3B%20%3AparameterType%20%22http%3A%2F%2Fontology.universaal.org%2FLighting.owl%23LightSource%22%5E%5Exsd%3AanyURI%20.%20%3AThisPerform%20a%20%3APerform%20.</nowiki>
+ <nowiki>http://localhost:8181/universaal?auth=yo&method=PROVIDES&param=%40prefix%20ns%3A%20%3Chttp%3A%2F%2Fwww.daml.org%2Fservices%2Fowl-s%2F1.1%2FProfile.owl%23%3E%20.%20%40prefix%20pvn%3A%20%3Chttp%3A%2F%2Fontology.universAAL.org%2FuAAL.owl%23%3E%20.%20%40prefix%20owl%3A%20%3Chttp%3A%2F%2Fwww.w3.org%2F2002%2F07%2Fowl%23%3E%20.%20%40prefix%20ns1%3A%20%3Chttp%3A%2F%2Fontology.igd.fhg.de%2FLightingServer.owl%23%3E%20.%20%40prefix%20ns2%3A%20%3Chttp%3A%2F%2Fwww.daml.org%2Fservices%2Fowl-s%2F1.1%2FService.owl%23%3E%20.%20%40prefix%20ns3%3A%20%3Chttp%3A%2F%2Fontology.universaal.org%2FLighting.owl%23%3E%20.%20%40prefix%20xsd%3A%20%3Chttp%3A%2F%2Fwww.w3.org%2F2001%2FXMLSchema%23%3E%20.%20%40prefix%20psn%3A%20%3Chttp%3A%2F%2Fontology.universAAL.org%2FService.owl%23%3E%20.%20%40prefix%20%3A%20%3Chttp%3A%2F%2Fwww.daml.org%2Fservices%2Fowl-s%2F1.1%2FProcess.owl%23%3E%20.%20_%3ABN000000%20ns2%3ApresentedBy%20ns1%3AturnOn%20%3B%20a%20ns%3AProfile%20%3B%20ns%3Ahas_process%20ns1%3AturnOnProcess%20%3B%20ns%3AhasResult%20%5B%20a%20%3AResult%20%3B%20%3AhasEffect%20%5B%20psn%3AaffectedProperty%20%5B%20a%20psn%3APropertyPath%20%3B%20psn%3AthePath%20(%20ns3%3Acontrols%20ns3%3AsrcBrightness%20)%20%5D%20%3B%20a%20psn%3AChangeEffect%20%3B%20psn%3ApropertyValue%20%22100%22%5E%5Exsd%3Aint%20%5D%20%5D%20%3B%20ns%3AhasInput%20ns1%3AlampURI%20.%20ns1%3AturnOn%20a%20ns1%3ALightingService%20%2C%20ns3%3ALighting%20%3B%20pvn%3AinstanceLevelRestrictions%20%5B%20owl%3AhasValue%20%5B%20%3AfromProcess%20%3AThisPerform%20%3B%20a%20%3AValueOf%20%3B%20%3AtheVar%20ns1%3AlampURI%20%5D%20%3B%20a%20owl%3ARestriction%20%3B%20owl%3AonProperty%20ns3%3Acontrols%20%5D%20%3B%20ns2%3Apresents%20_%3ABN000000%20%3B%20pvn%3AnumberOfValueRestrictions%20%221%22%5E%5Exsd%3Aint%20.%20ns1%3AlampURI%20psn%3AparameterCardinality%20%221%22%5E%5Exsd%3Aint%20%3B%20a%20%3AInput%20%3B%20%3AparameterType%20%22http%3A%2F%2Fontology.universaal.org%2FLighting.owl%23LightSource%22%5E%5Exsd%3AanyURI%20.%20%3AThisPerform%20a%20%3APerform%20.</nowiki>
 
 '''Unregister'''
 
@@ -566,7 +566,7 @@ The following are example of HTTP requests that, if you have the GET compatibili
 
 ''URL:''
 
-<nowiki>http://localhost:8181/universaal?auth=yo&method=UNREGISTER&param=http%3A%2F%2Flocalhost%3A8282%2Funiversaal</nowiki>
+ <nowiki>http://localhost:8181/universaal?auth=yo&method=UNREGISTER&param=http%3A%2F%2Flocalhost%3A8282%2Funiversaal</nowiki>
 
 ''Notice how the URL also contains the "param" like in REGISTER. Remember that UNREGISTER currently still needs this, even if it is a placeholder.''
 
