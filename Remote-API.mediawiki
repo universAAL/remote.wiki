@@ -30,7 +30,7 @@ And the following dependencies:
 *'''universAAL Middleware''' ''Version 3.0 or above''
 *'''An implementation for OSGi HTTP Service.''' ''OPS4J Pax Web is usually included by default in the uAAL Karaf distros. Otherwise install feature '''http''', or all the needed bundles independently''
 *'''org.universAAL.support/uAAL.utils/3.0.1-SNAPSHOT''' ''Or above. [http://forge.universaal.org/wiki/support:Utility_API uAAL Utility API]''
-*'''org.apache.derby/derby/10.10.1.1''' ''[http://db.apache.org/derby/ Apache Derby DB] - other DB available (see below)''
+*'''org.apache.derby/derby/10.10.1.1''' ''[http://db.apache.org/derby/ Apache Derby DB] (see "Persistence" below)''
 *'''com.google.android.gcm/gcm-server/1.0.2''' ''[https://code.google.com/p/gcm/ Google Cloud Messaging for Android]. Not available in public repositories, it was deployed in [http://depot.universaal.org/nexus/#view-repositories;thirdparty~browsestorage uAAL Nexus]. Add it to your list of repositories.''
 
 ===Configuration===
@@ -194,14 +194,12 @@ To send a ServiceRequest it must be serialized in Turtle format. The same single
 *'''param'''=''Serialized ServiceRequest''
 Unlike all the other methods, this one can be considered "synchronous": It will return an immediate (it may take some time) response as a result, containing the response to the ServiceRequest. This response will be in the body of the HTTP response, if it has been successful (HTTP OK 200). It will follow this format:
 
- <code>
  OutputURI=Output value (if native type) or URI (if resource)
  OutputURI=Output value (if native type) or URI (if resource)
  ...
  status=CallStatus of ServiceResponse
  TURTLE
  Serialization of ServiceResponse
- </code>
 
 First there will be as many lines as Outputs requested in the ServiceRequest (none if none was requested). Each Output is identified by its URI. If more than one service provided the same Outputs, there will be as many entries for the same Output URI. If an Output is a List, it will follow the [v1, v2,...] format (they all follow their Java toString() representations).
 
@@ -228,14 +226,12 @@ This request may include extra parameters: one per requested Input in the Servic
 
 Once the ServiceCall has been processed by your client, it has to return the response to the server. It must be within the HTTP response sent to the previous POST request. If all went well, it should be an HTTP OK (200). The body must follow this format:
 
- <code>
  OutputURI=Output value (native) or URI (resource) @ URI of Type
  OutputURI=Output value (native) or URI (resource) @ URI of Type
  ...
  status  =  CallStatus of ServiceResponse [toString representation]
  TURTLE
  Serialization of ServiceResponse
- </code>
 
 Your client knows the Outputs it should put (if any): it's the ones declared in the ServiceProfile. For each of those there has to be a line first, with the URI of the Output in the profile as a key which equals the actual value set by the client. This value has to follow a special format: The URI of the object, the character "@", and the URI of the Type<ref>If the object itself is a list, it can be represented as the .toString of a Java List: a comma separated list of the URIs of the elements, surrounded by square brackets. E.g: ''[objecturi1, objecturi2, objecturi3]@typeuri''</ref>. For instance, for an ontology resource, it could be <nowiki>http://ontology.igd.fhg.de/LightingServer.owl#controlledLamp0@http://ontology.universaal.org/Lighting.owl#LightSource</nowiki>. For a native type it could be like 100@<nowiki>http://www.w3.org/2001/XMLSchema#int</nowiki>.
 
@@ -257,7 +253,6 @@ Instead, to send the response, your client Android app must send an HTTP POST re
 *'''param'''=''Serial Output equivalent to HTTP response''
 Notice that it is a very simple request, the "meat" is in the '''param'''. It must be ''almost'' the same as what you would build from an HTTP endpoint:
 
- <code>
  OutputURI=Output value (native) or URI (resource) @ URI of Type
  OutputURI=Output value (native) or URI (resource) @ URI of Type
  ...
@@ -265,7 +260,6 @@ Notice that it is a very simple request, the "meat" is in the '''param'''. It mu
  call = URI of the ServiceCall that originated this response
  TURTLE
  Serialization of ServiceResponse
- </code>
 
 This is the same as in HTTP but notice it includes a line for identifying the ServiceCall. There your client must put the URI of the ServiceCall that originates this response, which you would have received in the original Broadcast Intent from GCM.
 
@@ -467,19 +461,16 @@ The following are example of HTTP requests that, if you have the GET compatibili
 
 '''Register'''
 
- <code>
  <nowiki>http://localhost:8181/universaal
     ?method=REGISTER
     &param=http://localhost:8181/universaal</nowiki>
- </code>
 
 ''URL:'' 
 
- <code><nowiki>http://localhost:8181/universaal?method=REGISTER&param=http%3A%2F%2Flocalhost%3A8282%2Funiversaal</nowiki></code>
+ <nowiki>http://localhost:8181/universaal?method=REGISTER&param=http%3A%2F%2Flocalhost%3A8282%2Funiversaal</nowiki>
 
 '''Send Context Event'''
 
- <code>
  <nowiki>http://localhost:8181/universaal
     ?method=SENDC
     &param=@prefix ph: <<nowiki>http://ontology.universaal.org/PhThing.owl#</nowiki>> .
@@ -497,14 +488,13 @@ The following are example of HTTP requests that, if you have the GET compatibili
             tst:LightServer a ctxt:ContextProvider ; ctxt:hasType ctxt:gauge ; 
                ctxt:myClassesOfEvents [ a ctxt:ContextEventPattern ; <<nowiki>http://www.w3.org/2000/01/rdf-schema#subClassOf</nowiki>> [ a owl:Restriction ;
                  owl:allValuesFrom light:LightSource ; owl:onProperty rdf:subject ] ] .
-</code>
 
 ''URL:'' 
 
- <code><nowiki>http://localhost:8181/universaal?method=SENDC&param=%40prefix%20ph%3A%20%3Chttp%3A%2F%2Fontology.universaal.org%2FPhThing.owl%23%3E%20.%20%40prefix%20rdf%3A%20%3Chttp%3A%2F%2Fwww.w3.org%2F1999%2F02%2F22-rdf-syntax-ns%23%3E%20.%20%40prefix%20tst%3A%20%3Chttp%3A%2F%2Fontology.igd.fhg.de%2FLightingServer.owl%23%3E%20.%20%40prefix%20xsd%3A%20%3Chttp%3A%2F%2Fwww.w3.org%2F2001%2FXMLSchema%23%3E%20.%20%40prefix%20light%3A%20%3Chttp%3A%2F%2Fontology.universaal.org%2FLighting.owl%23%3E%20.%20%40prefix%20ctxt%3A%20%3Chttp%3A%2F%2Fontology.universAAL.org%2FContext.owl%23%3E%20.%20%40prefix%20owl%3A%20%3Chttp%3A%2F%2Fwww.w3.org%2F2002%2F07%2Fowl%23%3E%20.%20%3Curn%3Aorg.universAAL.middleware.context.rdf%3AContextEvent%23_%3Ac043cf9e99c148f8%3Abe9%3E%20ctxt%3AhasProvider%20tst%3ALightServer%20%3B%20a%20ctxt%3AContextEvent%20%3B%20rdf%3Asubject%20tst%3AcontrolledLamp1%20%3B%20ctxt%3AhasTimestamp%20%221384864157846%22%5E%5Exsd%3Along%20%3B%20rdf%3Apredicate%20light%3AsrcBrightness%20%3B%20rdf%3Aobject%20%22100%22%5E%5Exsd%3Aint%20.%20tst%3AcontrolledLamp1%20a%20light%3ALightSource%20%2C%20ph%3ADevice%20%2C%20ph%3APhysicalThing%20%3B%20light%3AsrcBrightness%20%22100%22%5E%5Exsd%3Aint%20.%20ctxt%3Agauge%20a%20ctxt%3AContextProviderType%20.%20tst%3ALightServer%20a%20ctxt%3AContextProvider%20%3B%20ctxt%3AhasType%20ctxt%3Agauge%20%3B%20ctxt%3AmyClassesOfEvents%20%5B%20a%20ctxt%3AContextEventPattern%20%3B%20%3Chttp%3A%2F%2Fwww.w3.org%2F2000%2F01%2Frdf-schema%23subClassOf%3E%20%5B%20a%20owl%3ARestriction%20%3B%20owl%3AallValuesFrom%20light%3ALightSource%20%3B%20owl%3AonProperty%20rdf%3Asubject%20%5D%20%5D%20.</nowiki></code>
+ <nowiki>http://localhost:8181/universaal?method=SENDC&param=%40prefix%20ph%3A%20%3Chttp%3A%2F%2Fontology.universaal.org%2FPhThing.owl%23%3E%20.%20%40prefix%20rdf%3A%20%3Chttp%3A%2F%2Fwww.w3.org%2F1999%2F02%2F22-rdf-syntax-ns%23%3E%20.%20%40prefix%20tst%3A%20%3Chttp%3A%2F%2Fontology.igd.fhg.de%2FLightingServer.owl%23%3E%20.%20%40prefix%20xsd%3A%20%3Chttp%3A%2F%2Fwww.w3.org%2F2001%2FXMLSchema%23%3E%20.%20%40prefix%20light%3A%20%3Chttp%3A%2F%2Fontology.universaal.org%2FLighting.owl%23%3E%20.%20%40prefix%20ctxt%3A%20%3Chttp%3A%2F%2Fontology.universAAL.org%2FContext.owl%23%3E%20.%20%40prefix%20owl%3A%20%3Chttp%3A%2F%2Fwww.w3.org%2F2002%2F07%2Fowl%23%3E%20.%20%3Curn%3Aorg.universAAL.middleware.context.rdf%3AContextEvent%23_%3Ac043cf9e99c148f8%3Abe9%3E%20ctxt%3AhasProvider%20tst%3ALightServer%20%3B%20a%20ctxt%3AContextEvent%20%3B%20rdf%3Asubject%20tst%3AcontrolledLamp1%20%3B%20ctxt%3AhasTimestamp%20%221384864157846%22%5E%5Exsd%3Along%20%3B%20rdf%3Apredicate%20light%3AsrcBrightness%20%3B%20rdf%3Aobject%20%22100%22%5E%5Exsd%3Aint%20.%20tst%3AcontrolledLamp1%20a%20light%3ALightSource%20%2C%20ph%3ADevice%20%2C%20ph%3APhysicalThing%20%3B%20light%3AsrcBrightness%20%22100%22%5E%5Exsd%3Aint%20.%20ctxt%3Agauge%20a%20ctxt%3AContextProviderType%20.%20tst%3ALightServer%20a%20ctxt%3AContextProvider%20%3B%20ctxt%3AhasType%20ctxt%3Agauge%20%3B%20ctxt%3AmyClassesOfEvents%20%5B%20a%20ctxt%3AContextEventPattern%20%3B%20%3Chttp%3A%2F%2Fwww.w3.org%2F2000%2F01%2Frdf-schema%23subClassOf%3E%20%5B%20a%20owl%3ARestriction%20%3B%20owl%3AallValuesFrom%20light%3ALightSource%20%3B%20owl%3AonProperty%20rdf%3Asubject%20%5D%20%5D%20.</nowiki>
 
 '''Subscribe Context Events'''
-<code>
+
  <nowiki>http://localhost:8181/universaal
     ?method=SUBSCRIBEC
     &param=@prefix rdf: <<nowiki>http://www.w3.org/1999/02/22-rdf-syntax-ns#</nowiki>> . 
@@ -515,11 +505,13 @@ The following are example of HTTP requests that, if you have the GET compatibili
                [ :hasValue ns:srcBrightness ; a :Restriction ; :onProperty rdf:predicate ] , 
                [ a :Restriction ; :allValuesFrom <<nowiki>http://www.w3.org/2001/XMLSchema#int</nowiki>> ; :onProperty rdf:object ] . 
             ns:LightSource a :Class .
-</code>
-''URL:'' <code><nowiki>http://localhost:8181/universaal?auth=yo&method=SUBSCRIBEC&outputs=http%3A%2F%2Fwww.w3.org%2F1999%2F02%2F22-rdf-syntax-ns%23predicate%2Cvalpred&outputs=http%3A%2F%2Fwww.w3.org%2F1999%2F02%2F22-rdf-syntax-ns%23object%2Cvalobj&param=%40prefix%20rdf%3A%20%3Chttp%3A%2F%2Fwww.w3.org%2F1999%2F02%2F22-rdf-syntax-ns%23%3E%20.%20%40prefix%20ns%3A%20%3Chttp%3A%2F%2Fontology.universaal.org%2FLighting.owl%23%3E%20.%20%40prefix%20%3A%20%3Chttp%3A%2F%2Fwww.w3.org%2F2002%2F07%2Fowl%23%3E%20.%20_%3ABN000000%20a%20%3Chttp%3A%2F%2Fontology.universAAL.org%2FContext.owl%23ContextEventPattern%3E%20%3B%20%3Chttp%3A%2F%2Fwww.w3.org%2F2000%2F01%2Frdf-schema%23subClassOf%3E%20%5B%20a%20%3ARestriction%20%3B%20%3AallValuesFrom%20ns%3ALightSource%20%3B%20%3AonProperty%20rdf%3Asubject%20%5D%20%2C%20%5B%20%3AhasValue%20ns%3AsrcBrightness%20%3B%20a%20%3ARestriction%20%3B%20%3AonProperty%20rdf%3Apredicate%20%5D%20%2C%20%5B%20a%20%3ARestriction%20%3B%20%3AallValuesFrom%20%3Chttp%3A%2F%2Fwww.w3.org%2F2001%2FXMLSchema%23int%3E%20%3B%20%3AonProperty%20rdf%3Aobject%20%5D%20.%20ns%3ALightSource%20a%20%3AClass%20.</nowiki></code>
+
+''URL:''
+
+ <nowiki>http://localhost:8181/universaal?auth=yo&method=SUBSCRIBEC&outputs=http%3A%2F%2Fwww.w3.org%2F1999%2F02%2F22-rdf-syntax-ns%23predicate%2Cvalpred&outputs=http%3A%2F%2Fwww.w3.org%2F1999%2F02%2F22-rdf-syntax-ns%23object%2Cvalobj&param=%40prefix%20rdf%3A%20%3Chttp%3A%2F%2Fwww.w3.org%2F1999%2F02%2F22-rdf-syntax-ns%23%3E%20.%20%40prefix%20ns%3A%20%3Chttp%3A%2F%2Fontology.universaal.org%2FLighting.owl%23%3E%20.%20%40prefix%20%3A%20%3Chttp%3A%2F%2Fwww.w3.org%2F2002%2F07%2Fowl%23%3E%20.%20_%3ABN000000%20a%20%3Chttp%3A%2F%2Fontology.universAAL.org%2FContext.owl%23ContextEventPattern%3E%20%3B%20%3Chttp%3A%2F%2Fwww.w3.org%2F2000%2F01%2Frdf-schema%23subClassOf%3E%20%5B%20a%20%3ARestriction%20%3B%20%3AallValuesFrom%20ns%3ALightSource%20%3B%20%3AonProperty%20rdf%3Asubject%20%5D%20%2C%20%5B%20%3AhasValue%20ns%3AsrcBrightness%20%3B%20a%20%3ARestriction%20%3B%20%3AonProperty%20rdf%3Apredicate%20%5D%20%2C%20%5B%20a%20%3ARestriction%20%3B%20%3AallValuesFrom%20%3Chttp%3A%2F%2Fwww.w3.org%2F2001%2FXMLSchema%23int%3E%20%3B%20%3AonProperty%20rdf%3Aobject%20%5D%20.%20ns%3ALightSource%20a%20%3AClass%20.</nowiki>
 
 '''Call Service Request'''
-<code>
+
  <nowiki>http://localhost:8181/universaal</nowiki>
     ?method=CALLS
     &param=@prefix owl: <<nowiki>http://www.w3.org/2002/07/owl#</nowiki>> . 
@@ -536,11 +528,13 @@ The following are example of HTTP requests that, if you have the GET compatibili
                  [ owl:hasValue <<nowiki>http://ontology.igd.fhg.de/LightingServer.owl#controlledLamp0</nowiki>> ; a owl:Restriction ; owl:onProperty ns2:controls ] ; 
               pvn:numberOfValueRestrictions "1"^^xsd:int ] . 
            <<nowiki>http://ontology.igd.fhg.de/LightingServer.owl#controlledLamp0</nowiki>> a ns2:LightSource , ns:Device , ns:PhysicalThing .
-</code>
-''URL:'' <code><nowiki>http://localhost:8181/universaal?auth=yo&method=CALLS&param=%40prefix%20owl%3A%20%3Chttp%3A%2F%2Fwww.w3.org%2F2002%2F07%2Fowl%23%3E%20.%20%40prefix%20ns%3A%20%3Chttp%3A%2F%2Fontology.universaal.org%2FPhThing.owl%23%3E%20.%20%40prefix%20ns1%3A%20%3Chttp%3A%2F%2Fontology.igd.fhg.de%2FLightingServer.owl%23%3E%20.%20%40prefix%20ns2%3A%20%3Chttp%3A%2F%2Fontology.universaal.org%2FLighting.owl%23%3E%20.%20%40prefix%20pvn%3A%20%3Chttp%3A%2F%2Fontology.universAAL.org%2FuAAL.owl%23%3E%20.%20%40prefix%20xsd%3A%20%3Chttp%3A%2F%2Fwww.w3.org%2F2001%2FXMLSchema%23%3E%20.%20%40prefix%20ns3%3A%20%3Chttp%3A%2F%2Fwww.daml.org%2Fservices%2Fowl-s%2F1.1%2FProcess.owl%23%3E%20.%20%40prefix%20%3A%20%3Chttp%3A%2F%2Fontology.universAAL.org%2FService.owl%23%3E%20.%20_%3ABN000000%20a%20pvn%3AServiceRequest%20%3B%20pvn%3ArequiredResult%20%5B%20a%20ns3%3AResult%20%3B%20ns3%3AhasEffect%20%5B%20%3AaffectedProperty%20%5B%20a%20%3APropertyPath%20%3B%20%3AthePath%20(%20ns2%3Acontrols%20ns2%3AsrcBrightness%20)%20%5D%20%3B%20a%20%3AChangeEffect%20%3B%20%3ApropertyValue%20%22100%22%5E%5Exsd%3Aint%20%5D%20%5D%20%3B%20pvn%3ArequestedService%20%5B%20a%20ns2%3ALighting%20%3B%20pvn%3AinstanceLevelRestrictions%20%5B%20owl%3AhasValue%20%3Chttp%3A%2F%2Fontology.igd.fhg.de%2FLightingServer.owl%23controlledLamp0%3E%20%3B%20a%20owl%3ARestriction%20%3B%20owl%3AonProperty%20ns2%3Acontrols%20%5D%20%3B%20pvn%3AnumberOfValueRestrictions%20%221%22%5E%5Exsd%3Aint%20%5D%20.%20%3Chttp%3A%2F%2Fontology.igd.fhg.de%2FLightingServer.owl%23controlledLamp0%3E%20a%20ns2%3ALightSource%20%2C%20ns%3ADevice%20%2C%20ns%3APhysicalThing%20.</nowiki></code>
+
+''URL:''
+
+ <nowiki>http://localhost:8181/universaal?auth=yo&method=CALLS&param=%40prefix%20owl%3A%20%3Chttp%3A%2F%2Fwww.w3.org%2F2002%2F07%2Fowl%23%3E%20.%20%40prefix%20ns%3A%20%3Chttp%3A%2F%2Fontology.universaal.org%2FPhThing.owl%23%3E%20.%20%40prefix%20ns1%3A%20%3Chttp%3A%2F%2Fontology.igd.fhg.de%2FLightingServer.owl%23%3E%20.%20%40prefix%20ns2%3A%20%3Chttp%3A%2F%2Fontology.universaal.org%2FLighting.owl%23%3E%20.%20%40prefix%20pvn%3A%20%3Chttp%3A%2F%2Fontology.universAAL.org%2FuAAL.owl%23%3E%20.%20%40prefix%20xsd%3A%20%3Chttp%3A%2F%2Fwww.w3.org%2F2001%2FXMLSchema%23%3E%20.%20%40prefix%20ns3%3A%20%3Chttp%3A%2F%2Fwww.daml.org%2Fservices%2Fowl-s%2F1.1%2FProcess.owl%23%3E%20.%20%40prefix%20%3A%20%3Chttp%3A%2F%2Fontology.universAAL.org%2FService.owl%23%3E%20.%20_%3ABN000000%20a%20pvn%3AServiceRequest%20%3B%20pvn%3ArequiredResult%20%5B%20a%20ns3%3AResult%20%3B%20ns3%3AhasEffect%20%5B%20%3AaffectedProperty%20%5B%20a%20%3APropertyPath%20%3B%20%3AthePath%20(%20ns2%3Acontrols%20ns2%3AsrcBrightness%20)%20%5D%20%3B%20a%20%3AChangeEffect%20%3B%20%3ApropertyValue%20%22100%22%5E%5Exsd%3Aint%20%5D%20%5D%20%3B%20pvn%3ArequestedService%20%5B%20a%20ns2%3ALighting%20%3B%20pvn%3AinstanceLevelRestrictions%20%5B%20owl%3AhasValue%20%3Chttp%3A%2F%2Fontology.igd.fhg.de%2FLightingServer.owl%23controlledLamp0%3E%20%3B%20a%20owl%3ARestriction%20%3B%20owl%3AonProperty%20ns2%3Acontrols%20%5D%20%3B%20pvn%3AnumberOfValueRestrictions%20%221%22%5E%5Exsd%3Aint%20%5D%20.%20%3Chttp%3A%2F%2Fontology.igd.fhg.de%2FLightingServer.owl%23controlledLamp0%3E%20a%20ns2%3ALightSource%20%2C%20ns%3ADevice%20%2C%20ns%3APhysicalThing%20.</nowiki>
 
 '''Provide Service Profile'''
-<code>
+
  <nowiki>http://localhost:8181/universaal</nowiki>
     ?method=PROVIDES
     &param=@prefix ns: <<nowiki>http://www.daml.org/services/owl-s/1.1/Profile.owl#</nowiki>> . 
@@ -560,15 +554,19 @@ The following are example of HTTP requests that, if you have the GET compatibili
               a owl:Restriction ; owl:onProperty ns3:controls ] ; ns2:presents _:BN000000 ; pvn:numberOfValueRestrictions "1"^^xsd:int .
            ns1:lampURI psn:parameterCardinality "1"^^xsd:int ; a :Input ; :parameterType "<nowiki>http://ontology.universaal.org/Lighting.owl#LightSource</nowiki>"^^xsd:anyURI . 
            :ThisPerform a :Perform .
-</code>
-''URL:'' <code><nowiki>http://localhost:8181/universaal?auth=yo&method=PROVIDES&param=%40prefix%20ns%3A%20%3Chttp%3A%2F%2Fwww.daml.org%2Fservices%2Fowl-s%2F1.1%2FProfile.owl%23%3E%20.%20%40prefix%20pvn%3A%20%3Chttp%3A%2F%2Fontology.universAAL.org%2FuAAL.owl%23%3E%20.%20%40prefix%20owl%3A%20%3Chttp%3A%2F%2Fwww.w3.org%2F2002%2F07%2Fowl%23%3E%20.%20%40prefix%20ns1%3A%20%3Chttp%3A%2F%2Fontology.igd.fhg.de%2FLightingServer.owl%23%3E%20.%20%40prefix%20ns2%3A%20%3Chttp%3A%2F%2Fwww.daml.org%2Fservices%2Fowl-s%2F1.1%2FService.owl%23%3E%20.%20%40prefix%20ns3%3A%20%3Chttp%3A%2F%2Fontology.universaal.org%2FLighting.owl%23%3E%20.%20%40prefix%20xsd%3A%20%3Chttp%3A%2F%2Fwww.w3.org%2F2001%2FXMLSchema%23%3E%20.%20%40prefix%20psn%3A%20%3Chttp%3A%2F%2Fontology.universAAL.org%2FService.owl%23%3E%20.%20%40prefix%20%3A%20%3Chttp%3A%2F%2Fwww.daml.org%2Fservices%2Fowl-s%2F1.1%2FProcess.owl%23%3E%20.%20_%3ABN000000%20ns2%3ApresentedBy%20ns1%3AturnOn%20%3B%20a%20ns%3AProfile%20%3B%20ns%3Ahas_process%20ns1%3AturnOnProcess%20%3B%20ns%3AhasResult%20%5B%20a%20%3AResult%20%3B%20%3AhasEffect%20%5B%20psn%3AaffectedProperty%20%5B%20a%20psn%3APropertyPath%20%3B%20psn%3AthePath%20(%20ns3%3Acontrols%20ns3%3AsrcBrightness%20)%20%5D%20%3B%20a%20psn%3AChangeEffect%20%3B%20psn%3ApropertyValue%20%22100%22%5E%5Exsd%3Aint%20%5D%20%5D%20%3B%20ns%3AhasInput%20ns1%3AlampURI%20.%20ns1%3AturnOn%20a%20ns1%3ALightingService%20%2C%20ns3%3ALighting%20%3B%20pvn%3AinstanceLevelRestrictions%20%5B%20owl%3AhasValue%20%5B%20%3AfromProcess%20%3AThisPerform%20%3B%20a%20%3AValueOf%20%3B%20%3AtheVar%20ns1%3AlampURI%20%5D%20%3B%20a%20owl%3ARestriction%20%3B%20owl%3AonProperty%20ns3%3Acontrols%20%5D%20%3B%20ns2%3Apresents%20_%3ABN000000%20%3B%20pvn%3AnumberOfValueRestrictions%20%221%22%5E%5Exsd%3Aint%20.%20ns1%3AlampURI%20psn%3AparameterCardinality%20%221%22%5E%5Exsd%3Aint%20%3B%20a%20%3AInput%20%3B%20%3AparameterType%20%22http%3A%2F%2Fontology.universaal.org%2FLighting.owl%23LightSource%22%5E%5Exsd%3AanyURI%20.%20%3AThisPerform%20a%20%3APerform%20.</nowiki></code>
+
+''URL:''
+
+<nowiki>http://localhost:8181/universaal?auth=yo&method=PROVIDES&param=%40prefix%20ns%3A%20%3Chttp%3A%2F%2Fwww.daml.org%2Fservices%2Fowl-s%2F1.1%2FProfile.owl%23%3E%20.%20%40prefix%20pvn%3A%20%3Chttp%3A%2F%2Fontology.universAAL.org%2FuAAL.owl%23%3E%20.%20%40prefix%20owl%3A%20%3Chttp%3A%2F%2Fwww.w3.org%2F2002%2F07%2Fowl%23%3E%20.%20%40prefix%20ns1%3A%20%3Chttp%3A%2F%2Fontology.igd.fhg.de%2FLightingServer.owl%23%3E%20.%20%40prefix%20ns2%3A%20%3Chttp%3A%2F%2Fwww.daml.org%2Fservices%2Fowl-s%2F1.1%2FService.owl%23%3E%20.%20%40prefix%20ns3%3A%20%3Chttp%3A%2F%2Fontology.universaal.org%2FLighting.owl%23%3E%20.%20%40prefix%20xsd%3A%20%3Chttp%3A%2F%2Fwww.w3.org%2F2001%2FXMLSchema%23%3E%20.%20%40prefix%20psn%3A%20%3Chttp%3A%2F%2Fontology.universAAL.org%2FService.owl%23%3E%20.%20%40prefix%20%3A%20%3Chttp%3A%2F%2Fwww.daml.org%2Fservices%2Fowl-s%2F1.1%2FProcess.owl%23%3E%20.%20_%3ABN000000%20ns2%3ApresentedBy%20ns1%3AturnOn%20%3B%20a%20ns%3AProfile%20%3B%20ns%3Ahas_process%20ns1%3AturnOnProcess%20%3B%20ns%3AhasResult%20%5B%20a%20%3AResult%20%3B%20%3AhasEffect%20%5B%20psn%3AaffectedProperty%20%5B%20a%20psn%3APropertyPath%20%3B%20psn%3AthePath%20(%20ns3%3Acontrols%20ns3%3AsrcBrightness%20)%20%5D%20%3B%20a%20psn%3AChangeEffect%20%3B%20psn%3ApropertyValue%20%22100%22%5E%5Exsd%3Aint%20%5D%20%5D%20%3B%20ns%3AhasInput%20ns1%3AlampURI%20.%20ns1%3AturnOn%20a%20ns1%3ALightingService%20%2C%20ns3%3ALighting%20%3B%20pvn%3AinstanceLevelRestrictions%20%5B%20owl%3AhasValue%20%5B%20%3AfromProcess%20%3AThisPerform%20%3B%20a%20%3AValueOf%20%3B%20%3AtheVar%20ns1%3AlampURI%20%5D%20%3B%20a%20owl%3ARestriction%20%3B%20owl%3AonProperty%20ns3%3Acontrols%20%5D%20%3B%20ns2%3Apresents%20_%3ABN000000%20%3B%20pvn%3AnumberOfValueRestrictions%20%221%22%5E%5Exsd%3Aint%20.%20ns1%3AlampURI%20psn%3AparameterCardinality%20%221%22%5E%5Exsd%3Aint%20%3B%20a%20%3AInput%20%3B%20%3AparameterType%20%22http%3A%2F%2Fontology.universaal.org%2FLighting.owl%23LightSource%22%5E%5Exsd%3AanyURI%20.%20%3AThisPerform%20a%20%3APerform%20.</nowiki>
 
 '''Unregister'''
-<code>
+
  <nowiki>http://localhost:8181/universaal</nowiki>
     ?method=UNREGISTER
-</code>
-''URL:'' <code><nowiki>http://localhost:8181/universaal?auth=yo&method=UNREGISTER&param=http%3A%2F%2Flocalhost%3A8282%2Funiversaal</nowiki></code>
+
+''URL:''
+
+<nowiki>http://localhost:8181/universaal?auth=yo&method=UNREGISTER&param=http%3A%2F%2Flocalhost%3A8282%2Funiversaal</nowiki>
 
 ''Notice how the URL also contains the "param" like in REGISTER. Remember that UNREGISTER currently still needs this, even if it is a placeholder.''
 
