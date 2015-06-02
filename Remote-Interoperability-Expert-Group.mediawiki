@@ -1,4 +1,4 @@
-<span style="font-size: small"><< prev </span> <span style="font-size: medium"> | 
+<!--<span style="font-size: small"><< prev </span> <span style="font-size: medium"> | 
 ['''1'''] 
 [[Design Decisions|2]] 
 [[AAL Space Gateway|3]] 
@@ -13,7 +13,7 @@
 
 
 __TOC__
-
+-->
 == ID Card ==
 
 {| class="uaal_project_id_card" border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
@@ -105,7 +105,7 @@ The tasks that this group handles can be classified in the following categories:
 * technological thoughts that could help to start with the discussion on alternatives:
 ** development of the appropriate APIs
 ** roaming profiles (e.g. when the user enters the car the profile is transferred from the home PC to the PDA that is docked in the car)
-
+<!--
 == Relationship to the Concrete Architecture ==
 
 As a matter of fact, the universAAL expert groups have been formed during the consolidation and generalization of the system architectures of the so-called input projects towards the universAAL reference architecture. Therefore, there is often a direct relationship between the expert groups and certain architectural artefacts of universAAL in a way that they influence each other bilaterally, especially when it comes to definitions. 
@@ -146,3 +146,4 @@ In an open platform different applications and services need to interoperate. Wh
 *[[Tools|Tools]]
 *[[Remote API|Remote API]]
 *[[Keep Alive|Remote Keep Alive]]
+-->
