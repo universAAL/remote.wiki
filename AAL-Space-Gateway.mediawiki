@@ -331,44 +331,39 @@ Figure below illustrates the decomposition model of ASG component.
 
 The initial point of importing remote BusMembers from another AAL Space is to fetch from the bus one of the following components:RemoteServiceImporter, RemoteContextImporter or RemoteUIImporter. It may be achieved by executing following code:
 
-<pre>
-RemoteServiceImporter serviceImporter = (RemoteServiceImporter) mc.getContainer().fetchSharedObject(mc, new Object[] { RemoteServiceImporter.class.getName() });
-</pre>
+ RemoteServiceImporter serviceImporter = (RemoteServiceImporter) mc.getContainer().fetchSharedObject(mc, new Object[] { RemoteServiceImporter.class.getName() });
 
 Each of the specified interfaces provides methods for performing importing and unimporting operations such as:
-<pre>
-importRemoteService(String serviceClassURI, String serviceNamespace);
-i.e.
-ImportEntry entry = serviceImporter.importRemoteService(Lighting.MY_URI, LightingService.LIGHTING_SERVER_NAMESPACE);
-</pre>
+
+ importRemoteService(String serviceClassURI, String serviceNamespace);
+ i.e.
+ ImportEntry entry = serviceImporter.importRemoteService(Lighting.MY_URI, LightingService.LIGHTING_SERVER_NAMESPACE);
+
 
 As a result an ImportEntry object is returned containing information about this particular import operation. The most interesting properties of this class are:
-<pre>
-    private boolean success;
-    private String errorMessage;
-</pre>
+
+ private boolean success;
+ private String errorMessage;
+
 which specify if import operation was successful and if not what went wrong.
 
 Invocation of one aforementioned method, like ''importRemoteService'' influences all AAL Spaces related with the process of importing. From this point of time the ASG will constantly monitor if any remote BusMember registered a ServiceProfile with serviceClassURI (the class URI of the desired service). If so the ASG register a proxy ServiceCaller in the remote AAL Space (ProxyBusMember) and proxy ServiceCallee (ProxyBusMember) in local AAL Space. 
 
 If there is no further need for using imported services it is possible to rollback the import process passing the ImportEntry object as a parameter:
-<pre>
-unimportRemoteService(ImportEntry importEntry);
-i.e.
-serviceImporter.unimportRemoteService(entry);
-</pre>
+
+ unimportRemoteService(ImportEntry importEntry);
+ i.e.
+ mserviceImporter.unimportRemoteService(entry);
 
 ==== Configuration ====
 In ASG component used several configuration properties (usually located in rundir/ri.gateway.communicator/ri.gateway.communicator.properties) 
 
-<pre>
-local-socket-port=8181
-remote-gateways=192.168.1.142:8181
-import-security-constraint-allow=.*
-export-security-constraint-allow=.*
-import-security-constraint-deny=none
-export-security-constraint-deny=none
-</pre>
+ local-socket-port=8181
+ remote-gateways=192.168.1.142:8181
+ import-security-constraint-allow=.*
+ export-security-constraint-allow=.*
+ import-security-constraint-deny=none
+ export-security-constraint-deny=none
 
 * local-socket-port - specify the port which is opened and used receive messages from ASG located in different spaces
 * remote-gateways - a list of coma separated addresses (with port) of remote AAL Spaces
