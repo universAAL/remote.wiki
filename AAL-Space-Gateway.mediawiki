@@ -147,7 +147,7 @@ This component provides the following features:
 
 Clients outside of an AAL Space can invoke services inside the AAL space using web services and the SOAP protocol. The web service clients can create and send different types of service requests formatted as Turtle Strings (RDF) to a SOAP server inside an AAL Space. The server accepts these requests (SOAP Envelopes) and translates them to universAAL Service Requests. After the execution of the calls in the Service Bus, service responses are provided by the middleware. These service responses return to the outside clients, as web service responses, in order to keep them up to date about the status and all the necessary information for their requests: 
 
-[[image:RemoteComponent.png]]
+[[https://raw.githubusercontent.com/wiki/universAAL/remote/RemoteComponent.png]]
 
 Additionally, except from creating generic service profiles accepting full Turtle Strings (RDF) as input, specific service profiles can be defined in order to accept explicit arguments as input parameters.
 <!--
@@ -308,20 +308,20 @@ The communication between two AAL Spaces should be performed transparently to th
 
 The AAL Space Gateway (henceforth ASG) will play the role of a proxy that will be installed on top of the middleware and provide connectivity between AAL Spaces. For example let the following figure:
 
-[[image:ASG-ASG.png|700px]]
+[[https://raw.githubusercontent.com/wiki/universAAL/remote/ASG-ASG.png|700px]]
 
 where two AAL Spaces (Space A and Space B) are connected through the ASG. Each Space contains its ASG, n nodes that belong to the local space (noted as Node 1 to Node n) and an ASG node that represents the access to the other AAL Space. This ASG node is a bundle that belongs to a different AAL Space, and a call to it will cause the ASG to search and invoke the AAL Space that contains it.
 
 When a service request is performed within a space, a message is broadcasted to the service bus for obtaining the node that represents the service. If the obtained node belongs to another AAL Space (nodes with the four vertical lines), then the middleware forwards the request to the ASG. ASG in conjunction with the UPnP Gateway is responsible for searching the AAL Space where the remote service belongs to (amongst the registered spaces). When the request reaches the AAL Space and its ASG that the bundle belongs, then it is forwarded to the appropriate bus of the middleware as in the figure:
 
-[[image:ASG.png|700px]]
+[[https://raw.githubusercontent.com/wiki/universAAL/remote/ASG.png|700px]]
 
 The ASG is also responsible for forwarding the incoming from the external world requests to the appropriate buses of the middleware, and then the bundle execution is performed locally.
 
 The ASG should be integrated into the [http://forge.universaal.org/wiki/middleware:Design Decisions_from_Consolidation#AAL_Spaces AAL Space Management], as in the following figure:
 
 
-[[image:AAL Space Management.png |800px]]
+[[https://raw.githubusercontent.com/wiki/universAAL/remote/AAL Space Management.png |800px]]
 
 ===Implementation===
 
@@ -479,8 +479,7 @@ Moreover, the universAAL Middleware has been extended with a new manager named T
 
 
 ==== Configuration ====
-In ASG-MT component load several ASG-MT, on for each of the properties files that it is found inside the folder
- <config>\ri.gateway.multitenant                 (usually <config> is etc)
+In ASG-MT component load several ASG-MT, on for each of the properties files that it is found inside the folder ''{config folder}\ri.gateway.multitenant'' (config folder is usually ''/etc'' in Karaf)
 
 The properties are listed below:
  remote-gateway-socket=<IP or HOSTNAME> 
