@@ -1,0 +1,100 @@
+== Description ==
+This basic keep-alive is intended for multi-tenant scenarios were a centralized node that manages an arbitrary number of tenants has to be aware of some of the tenants being no longer active. It consists of a sender bundle per tenant, which sends a "I-am-alive" signal context event. The receiver, which is deployed in the central tenant-aware node, will keep track of these events, and periodically checks that all events keep coming from the senders. When a node stops reporting them, it will log a Info message (''Missing keep-alive signal from tenant'') and can send an email to the technician in charge.
+
+===Features===
+===Artifacts===
+The following Maven artifacts from the [https://github.com/universAAL/remote Remote Interoperability repository] are all related to the Keep-alive module.
+
+*[https://github.com/universAAL/remote/tree/master/ri.keepalive.sender org.universAAL.remote/'''ri.keepalive.sender''']: The part of the module that sends the keep-alive signal.
+*[https://github.com/universAAL/remote/tree/master/ri.keepalive.receiver org.universAAL.remote/'''ri.keepalive.sender''']: The part of the module that receives the keep-alive signal.
+
+==Installation==
+Deploy the sender in one (and only one) instance per tenant, for every tenant you want to keep track of. Deploy the receiver in the server-side multi-tenant-aware node that will keep track of the senders. In both cases you will need the [https://github.com/universAAL/ontology/wiki/Sysinfo System Info] ontology.
+
+=== Sender ===
+*'''universAAL Middleware''' ''Version 3.3.0 or above''
+*'''org.universAAL.ontology/ont.sysinfo/3.2.2-SNAPSHOT''' ''Or above. Notice the minimum is 3.2.2-S, not the usual 3.2.1-S''
+*'''org.universAAL.remote/ri.keepalive.sender/3.2.1-SNAPSHOT''' ''Or above''
+
+=== Receiver ===
+*'''universAAL Middleware''' ''Version 3.3.0 or above''
+*'''An implementation for javax.mail.''' ''Karaf feature'' '''''http''''' ''includes this library, which is needed if email notifications are enabled (see configuration below)''
+*'''org.universAAL.ontology/ont.sysinfo/3.2.2-SNAPSHOT''' ''Or above. Notice the minimum is 3.2.2-S, not the usual 3.2.1-S''
+*'''org.universAAL.remote/ri.keepalive.receiver/3.2.1-SNAPSHOT''' ''Or above''
+
+== Configuration of sender ==
+Both sender and receiver are configured directly on the system properties (in Karaf you can set these in the system.properties in /etc folder).
+
+=== Sender ===
+{| border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
+! align="left" bgcolor="#DDDDDD" | Property
+! align="left" bgcolor="#DDDDDD" | Unit
+! align="left" bgcolor="#DDDDDD" | Default
+|-
+| colspan="3" |  org.universAAL.ri.keepalive.sender.period
+|-
+|Period, in hours, with which the signal event is sent (e.g '''1''' means it is sent every hour)
+|Integer
+|1
+|}
+
+=== Receiver===
+{| border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
+! align="left" bgcolor="#DDDDDD" | Property
+! align="left" bgcolor="#DDDDDD" | Unit
+! align="left" bgcolor="#DDDDDD" | Default
+|-
+| colspan="3" |  org.universAAL.ri.keepalive.receiver.period
+|-
+|Period, in hours, with which the signal event reception is evaluated for all senders (e.g '''2''' means it checks for missing senders every 2 hours). It is recommended that the value is higher than that of the sender configuration.
+|Integer
+|2
+|}
+
+In addition to this parameter, the receiver also accepts a configuration file for setting up email reports about missing nodes. The absence of this configuration file or any of its configuration parameters inside it will disable the generation of these email warnings. The file should be placed in ''{configFolder}/ri.keepalive/keepalive.mail.properties'' and contain the following properties:
+
+{| border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
+! align="left" bgcolor="#DDDDDD" | Property
+! align="left" bgcolor="#DDDDDD" | Unit
+! align="left" bgcolor="#DDDDDD" | Default
+|-
+| colspan="3" | org.universAAL.ri.keepalive.mail.auth
+|Whether authentication is required at the mail server.
+|Boolean
+|true
+|-
+| colspan="3" | org.universAAL.ri.keepalive.mail.ttls
+|Whether a TTLS connection is required at the mail server.
+|Boolean
+|true
+|-
+| colspan="3" | org.universAAL.ri.keepalive.mail.host
+|URL of the mail server
+|String
+|None
+|-
+| colspan="3" | org.universAAL.ri.keepalive.mail.port
+|Port of the mail server
+|Integer
+|None
+|-
+| colspan="3" | org.universAAL.ri.keepalive.mail.user
+|User part of the authentication credentials
+|String
+|None
+|-
+| colspan="3" | org.universAAL.ri.keepalive.mail.pass
+|Password of the authentication credentials
+|String
+|None
+|-
+| colspan="3" | org.universAAL.ri.keepalive.mail.from
+|Email address that will be sending the email
+|String
+|None
+|-
+| colspan="3" | org.universAAL.ri.keepalive.mail.to
+|Email address where the message will be sent
+|String
+|None
+|}
