@@ -9,18 +9,22 @@ The following Maven artifacts from the [https://github.com/universAAL/remote Rem
 *[https://github.com/universAAL/remote/tree/master/ri.keepalive.receiver org.universAAL.remote/'''ri.keepalive.sender''']: The part of the module that receives the keep-alive signal.
 
 ==Installation==
-Deploy the sender in one (and only one) instance per tenant, for every tenant you want to keep track of. Deploy the receiver in the server-side multi-tenant-aware node that will keep track of the senders. In both cases you will need the [https://github.com/universAAL/ontology/wiki/Sysinfo System Info] ontology.
+Deploy the sender in one (and only one) instance per tenant, for every tenant you want to keep track of. Deploy the receiver in the server-side multi-tenant-aware node that will keep track of the senders. In both cases you will need the [https://github.com/universAAL/ontology/wiki/Sysinfo System Info] ontology. The Keep-alive feature is available since version 3.3.0 - this is the minimum required for all bundles.
 
 === Sender ===
-*'''universAAL Middleware''' ''Version 3.3.0 or above''
-*'''org.universAAL.ontology/ont.sysinfo/3.2.2-SNAPSHOT''' ''Or above. Notice the minimum is 3.2.2-S, not the usual 3.2.1-S''
-*'''org.universAAL.remote/ri.keepalive.sender/3.2.1-SNAPSHOT''' ''Or above''
+*...Middleware bundles...
+*org.universAAL.ontology/ont.sysinfo/x.y.z
+*org.universAAL.remote/ri.keepalive.sender/x.y.z
+
+Another way is installing the Sender Karaf feature (''uAAL-RI.KeepAlive.Sender'') from the Remote Interoperability features.
 
 === Receiver ===
-*'''universAAL Middleware''' ''Version 3.3.0 or above''
-*'''An implementation for javax.mail.''' ''Karaf feature'' '''''http''''' ''includes this library, which is needed if email notifications are enabled (see configuration below)''
-*'''org.universAAL.ontology/ont.sysinfo/3.2.2-SNAPSHOT''' ''Or above. Notice the minimum is 3.2.2-S, not the usual 3.2.1-S''
-*'''org.universAAL.remote/ri.keepalive.receiver/3.2.1-SNAPSHOT''' ''Or above''
+*...Middleware bundles...
+*...An implementation for javax.mail... (Karaf feature ''http'' includes this library, which is needed if email notifications are enabled - see configuration below)
+*org.universAAL.ontology/ont.sysinfo/x.y.z
+*org.universAAL.remote/ri.keepalive.receiver/x.y.z
+
+Another way is installing the Sender Karaf feature (''uAAL-RI.KeepAlive.Receiver'') from the Remote Interoperability features (includes the ''http'' feature).
 
 == Configuration ==
 Both sender and receiver are configured directly on the system properties (in Karaf you can set these in the system.properties in /etc folder).
