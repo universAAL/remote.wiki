@@ -1,118 +1,101 @@
-<span style="font-size: small">[[Tools|<< prev]] </span> 
-<span style="font-size: medium"> | 
-[[Remote Interoperability Expert Group|1]] 
-[[Design Decisions|2]] 
-[[AAL Space Gateway|3]] 
-[[Remote Administration|4]] 
-[[Tools|5]]
-['''6''']
-[[Keep Alive|7]] | </span> 
-<span style="font-size: small"> [[Keep Alive|next >>]] </span>
- 
-
-
-<font size="6">Remote API</font>
-
-
-
-=Introduction=
+==Description==
 The Remote API allows to access an instance of universAAL running in a server, by calling the basic functionality of the buses through a HTTP-accessible API. Only Service and Context buses are usable, there is still no practical use for connecting to the UI bus in this manner.
+===Features===
+===Artifacts===
+The following Maven artifacts, bundles and libraries from the [https://github.com/universAAL/remote Remote Interoperability repository] are all related to the Remote API module.
+*[https://github.com/universAAL/remote/tree/master/ri.api.manager '''org.universAAL.remote/ri.api.manager''']: The core of the Remote API manager.
+*[https://github.com/universAAL/remote/tree/master/ri.api.manager.mysql '''org.universAAL.remote/ri.api.manager.mysql''']: An extension that implements the persistence database of the Remote API with MySQL instead of Derby.
 
-=Installing and Running the Remote API in a server=
-The Remote API consists of an uAAL Manager, composed by a single OSGi bundle (source available in https://github.com/universAAL/remote/tree/master/ri.api.manager), with some dependencies. It can be run in any universAAL instance running in OSGi which can expose an HTTP endpoint through the HTTP OSGi service.
+==Installation==
+It can be run in any universAAL instance running in OSGi which can expose an HTTP endpoint through the HTTP OSGi service, and uses universAAL version 3.0.0 or above. To run the Remote API you need the following bundles:
 
-To run the Remote API you need the following bundle:
+*...Middleware bundles...
+*...An implementation for OSGi HTTP Service... (OPS4J Pax Web is usually included by default in the uAAL Karaf distros. Otherwise install feature ''http'' or all the needed bundles independently)
+*org.apache.derby/derby/10.10.1.1 ([http://db.apache.org/derby/ Apache Derby DB] - see "Persistence" below)
+*com.google.android.gcm/gcm-server/1.0.2 ([https://code.google.com/p/gcm/ Google Cloud Messaging for Android]. Not available in public repositories, it was deployed in [http://depot.universaal.org/nexus/#view-repositories;thirdparty~browsestorage uAAL Nexus]. Add it to your list of repositories)
+*org.universAAL.support/uAAL.utils/x.y.z ([https://github.com/universAAL/utilities/tree/master/uAAL.utils Utility library])
+*org.universAAL.remote/ri.api.manager/x.y.z
 
-*'''org.universAAL.remote/ri.api.manager/3.1.3-SNAPSHOT''' ''Or above''
+Another way is installing the R-API Karaf feature (''uAAL-RI.RAPI'') from the Remote Interoperability Karaf features.
 
-And the following dependencies:
+==Configuration==
 
-*'''universAAL Middleware''' ''Version 3.0 or above''
-*'''An implementation for OSGi HTTP Service.''' ''OPS4J Pax Web is usually included by default in the uAAL Karaf distros. Otherwise install feature '''http''', or all the needed bundles independently''
-*'''org.universAAL.support/uAAL.utils/3.0.1-SNAPSHOT''' ''Or above. [https://github.com/universAAL/utilities/tree/master/uAAL.utils uAAL Utility API]''
-*'''org.apache.derby/derby/10.10.1.1''' ''[http://db.apache.org/derby/ Apache Derby DB] (see "Persistence" below)''
-*'''com.google.android.gcm/gcm-server/1.0.2''' ''[https://code.google.com/p/gcm/ Google Cloud Messaging for Android]. Not available in public repositories, it was deployed in [http://depot.universaal.org/nexus/#view-repositories;thirdparty~browsestorage uAAL Nexus]. Add it to your list of repositories.''
-
-===Configuration===
-
-The following system properties can be set to configure the Remote API Manager. Default values are usually enough, but setting the Server GCM Key to your server's own is important if GCM Push messages are going to be used.
+The following system properties can be set to configure the Remote API Manager. They can be set for instance in Karaf in the system.properties file in /etc. Default values are usually enough, but setting the Server GCM Key to your server's own is important if GCM Push messages are going to be used.
 
 {| border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
 ! align="left" bgcolor="#DDDDDD" | Property
 ! align="left" bgcolor="#DDDDDD" | Unit
 ! align="left" bgcolor="#DDDDDD" | Default
-! align="left" bgcolor="#DDDDDD" | Value
 |-
-|  org.universAAL.ri.api.manager.serv.context
+| colspan="3" |  org.universAAL.ri.api.manager.serv.context
+|Context Path of the URL. E.g: "/universaal" in <nowiki>"http://localhost:8181/universaal"</nowiki>
 |String
 |/universaal
-|Context Path of the URL. E.g: "/universaal" in <nowiki>"http://localhost:8181/universaal"</nowiki>
 |-
-|  org.universAAL.ri.api.manager.serv.hard
-|Boolean
-|true
+| colspan="3" |  org.universAAL.ri.api.manager.serv.hard
 |If true (by default) specifies that the registration of the Remote API Servlet is hardcoded, through OSGI HTTP Service, including its own Basic authentication (see Security below). If disabled (set to false), the Servlet will have to be registered using the Web Container own procedures (E.g: Pax Web). This might require repackaging the Remote API Manager source as a .war, so it is not recommended.
-|-
-|  org.universAAL.ri.api.manager.serv.user
-|String
-|RemoteAPI
-|User part of the Authorization header used by the Server when sending HTTP POST callbacks to clients.
-|-
-|  org.universAAL.ri.api.manager.serv.pass
-|String
-|RemoteAPI
-|Password part of the Authorization header used by the Server when sending HTTP POST callbacks to clients.
-|-
-|  org.universAAL.ri.api.manager.debug.get
 |Boolean
 |true
-|Enables the possibility of sending requests to the Remote API through GET HTTP method, in addition to POST. This is useful for testing from a web browser. <ref>In this case the Authorization will be asked by the browser the first time a request is sent, if the default Basic Authentication is set. Also take into account that when you build an URL for use with GET in a browser, you will have to encode it to be URL friendly: There are many restricted characters in the serialized parameters.</ref>
 |-
-|  org.universAAL.ri.api.manager.debug.log
+| colspan="3" |  org.universAAL.ri.api.manager.serv.user
+|User part of the Authorization header used by the Server when sending HTTP POST callbacks to clients.
+|String
+|RemoteAPI
+|-
+| colspan="3" |  org.universAAL.ri.api.manager.serv.pass
+|Password part of the Authorization header used by the Server when sending HTTP POST callbacks to clients.
+|String
+|RemoteAPI
+|-
+| colspan="3" |  org.universAAL.ri.api.manager.debug.get
+|Enables the possibility of sending requests to the Remote API through GET HTTP method, in addition to POST. This is useful for testing from a web browser. <ref>In this case the Authorization will be asked by the browser the first time a request is sent, if the default Basic Authentication is set. Also take into account that when you build an URL for use with GET in a browser, you will have to encode it to be URL friendly: There are many restricted characters in the serialized parameters.</ref>
+|Boolean
+|true
+|-
+| colspan="3" |  org.universAAL.ri.api.manager.debug.log
+|If true enables the logging of additional messages that could contain sensitive information about clients. Use it only for testing
 |Boolean
 |false
-|If true enables the logging of additional messages that could contain sensitive information about clients. Use it only for testing
 |-
-|  org.universAAL.ri.api.manager.gcm.key
+| colspan="3" |  org.universAAL.ri.api.manager.gcm.key
+|Google Cloud Messaging Server Application Key. Every server that deploys the Remote API Manager will require its own GCM Key. Details on how to obtain it can be found in http://developer.android.com/google/gcm/gs.html
 |String
 |Test GCM key of UPV
-|Google Cloud Messaging Server Application Key. Every server that deploys the Remote API Manager will require its own GCM Key. Details on how to obtain it can be found in http://developer.android.com/google/gcm/gs.html
 |-
-|  org.universAAL.ri.api.manager.gcm.dry
+| colspan="3" |  org.universAAL.ri.api.manager.gcm.dry
+|If true activates the "dry" mode of GCM. In "dry" test mode, the Remote API Manager can send push messages to the GCM server, but these are not actually forwarded to the clients.
 |Boolean
 |false
-|If true activates the "dry" mode of GCM. In "dry" test mode, the Remote API Manager can send push messages to the GCM server, but these are not actually forwarded to the clients.
 |-
-|  org.universAAL.ri.api.manager.db.class
+| colspan="3" |  org.universAAL.ri.api.manager.db.class
+|Fully qualified name (e.g. org.universAAL.ri.api.manager.server.persistence.PersistenceDerby) of the class that implements the database persistence interface. The Remote API Manager includes a Derby implementation by default but you can use Bundle Fragments to include other implementations.
 |Class name
 |PersistenceDerby
-|Fully qualified name (e.g. org.universAAL.ri.api.manager.server.persistence.PersistenceDerby) of the class that implements the database persistence interface. The Remote API Manager includes a Derby implementation by default but you can use Bundle Fragments to include other implementations.
 |-
-|  org.universAAL.ri.api.manager.db.path
+| colspan="3" |  org.universAAL.ri.api.manager.db.path
+|Part of the database URL that represents where the database itself will be placed. The type of value may vary depending on the implementation. For the default Derby database, it is the path from the root Derby folder where the DB will be placed. '''Important''': When running in Linux, add a dot at the beginning, for instance: ./RAPIPersistence
 |Database URL
 |/RAPIPersistence
-|Part of the database URL that represents where the database itself will be placed. The type of value may vary depending on the implementation. For the default Derby database, it is the path from the root Derby folder where the DB will be placed. '''Important''': When running in Linux, add a dot at the beginning, for instance: ./RAPIPersistence
 |-
-|  org.universAAL.ri.api.manager.db.cryptokey
+| colspan="3" |  org.universAAL.ri.api.manager.db.cryptokey
+|Boot password used for encrypting the whole database. Encryption depends on the implementation of the database. When using Derby (by default), encryption cannot be turned off. If you do not provide your own Key here, the default one will be used. This must always have the same value: once the DB is created, it is encrypted with this password, it cannot be re/de-crypted unless the key is changed manually in the DB, or the DB is removed. Should be at least 16 characters.
 |String
 |''Ask developer''
-|Boot password used for encrypting the whole database. Encryption depends on the implementation of the database. When using Derby (by default), encryption cannot be turned off. If you do not provide your own Key here, the default one will be used. This must always have the same value: once the DB is created, it is encrypted with this password, it cannot be re/de-crypted unless the key is changed manually in the DB, or the DB is removed. Should be at least 16 characters.
 |-
-|  org.universAAL.ri.api.manager.db.user
-|String
-|None
+| colspan="3" |  org.universAAL.ri.api.manager.db.user
 |User ID for accessing the DB. The default Derby DB has to be set up with its own properties in order to enable User authentication. Once authentication and users are set up, use this property to define the user accessing the DB. If not set, no user will be used.
-|-
-|  org.universAAL.ri.api.manager.db.pass
 |String
 |None
-|Password of the user for accessing the DB. The default Derby DB has to be set up with its own properties in order to enable User authentication. Once authentication and users are set up, use this property to define the password of the user accessing the DB. If not set, no password will be used.
 |-
-|  org.universAAL.ri.api.manager.db.remove
+| colspan="3" |  org.universAAL.ri.api.manager.db.pass
+|Password of the user for accessing the DB. The default Derby DB has to be set up with its own properties in order to enable User authentication. Once authentication and users are set up, use this property to define the password of the user accessing the DB. If not set, no password will be used.
+|String
+|None
+|-
+| colspan="3" |  org.universAAL.ri.api.manager.db.remove
+|For maintenance purposes, minimum age, in milliseconds, at which the data will be removed in the DB (data older than this will be removed). Negative values disable this feature.
 |Milliseconds (Long-parseable)
 | -1l
-|For maintenance purposes, minimum age, in milliseconds, at which the data will be removed in the DB (data older than this will be removed). Negative values disable this feature.
-
 |}
 
 Also, the HTTP service has to be configured, according to your needs. Configuration options depend on the implementor of the OSGi Http Service. For Pax Web<ref>Pax Web uses Jetty server. One of the configuration options of Jetty is the Connector class to use. Theoretically, using a SelectChannelConnector suits better uAAL because it is better for lots of clients with scarce connections (also saves memory but dereases response time). However, there is a bug that prevents its usage if using Java JDK versions earlier than 1.7u06. In that case use BlockingChannelConnector</ref>, these can be found on https://ops4j1.jira.com/wiki/display/paxweb/Basic+Configuration .
@@ -121,9 +104,9 @@ Also, the HTTP service has to be configured, according to your needs. Configurat
 To avoid losing any registered remote nodes if the server goes off for whatever reason, the remote node´s initial registration and callback registrations (Service Callees and Context Subscribers) are stored in a database. By default the current implementation uses Apache Derby (see dependencies), and it will be stored in the folder RAPIPersistence inside the configured Apache Derby data folder. Removing the database will create a new empty one and require remote nodes to register again (and their Callees and Subscribers too). A maintenance feature is included that will remove entries in the database older than a configured period of time (see Configuration).
 
 Additional database implementations can be used by implementing Bundle Fragments that implement the org.universAAL.ri.api.manager.server.persistence.Persistence interface (check source code). A MySQL implementation Fragment is available at https://github.com/universAAL/remote/tree/master/ri.api.manager.mysql and can be used by including these two bundles:
-*'''mysql/mysql-connector-java/5.1.32''' ''Other versions available''
-*'''org.universAAL.remote/ri.api.manager.mysql/3.1.3-SNAPSHOT''' ''Or above''
-Then the configuration options must be properly configured with <code>org.universAAL.ri.api.manager.db.class=org.universAAL.ri.api.manager.server.persistence.PersistenceMySQL</code>. Note as well that other options must be properly set up. The DB path in this case should be the URL of the server holding the DB (e.g. localhost:3306). Database encryption is not available in this implementation, it would require external tools.
+*mysql/mysql-connector-java/5.1.32 (Other versions available)
+*org.universAAL.remote/ri.api.manager.mysql/x.y.z
+Or installing the Karaf feature (''uAAL-RI.RAPI.MySQL'') from the Remote Interoperability Karaf features. Then the configuration options must be properly configured with <code>org.universAAL.ri.api.manager.db.class=org.universAAL.ri.api.manager.server.persistence.PersistenceMySQL</code>. Note as well that other options must be properly set up. The DB path in this case should be the URL of the server holding the DB (e.g. localhost:3306). Database encryption is not available in this implementation, it would require external tools.
 
 ===Security===
 By default (''org.universAAL.ri.api.manager.hard'' is not set, or set to true) the Remote API uses Basic HTTP Authentication. The "user" part of the Authorization header uniquely identifies your client. The "password" part is a password defined by your own client. This is saved the first time ever your client performs a request, after that it must always be the same. This is used to avoid other clients sending requests on your behalf. Take into account that Basic Authentication does not provide enough security by itself. Therefore it is recommended that an HTTPS connection is provided by the server (for Pax Web check out https://ops4j1.jira.com/wiki/display/paxweb/SSL+Configuration). 
@@ -270,11 +253,11 @@ This is a quick reference for the format of all possible messages between client
 *Callback messages can come to ''your client'' at any time, after you registered for them.
 *''[0..N]'' Indicates that this line or parameter can appear none to many times.
 *In all HTTP POST response messages it is assumed that there was no error and they always return HTTP OK - 200.
-*In the first column, items in '''bold''' represent ''parameters'' (for HTTP requests) or ''extras'' (for Android Broadcast Intents).
+*In the first column, items in ''italics'' represent ''parameters'' (for HTTP requests) or ''extras'' (for Android Broadcast Intents).
 
 ===Calling the Remote API===
 {| border="1" style="cellspacing=0; bordercolor=gray; align=center; text-align: center; valign=top; border-collapse:collapse" 
-|align="left" bgcolor="#EEEEEE"| Request
+|align="left" bgcolor="#EEEEEE"| '''Request'''
 | '''Register'''
 | '''Unregister'''
 | '''Send Context Event'''
@@ -284,13 +267,13 @@ This is a quick reference for the format of all possible messages between client
 |-
 |align="center" bgcolor="#DDEEDD" colspan="7"| '''Requests''' from your ''Client'' to the ''Server''
 |-
-|align="left" bgcolor="#EEEEEE"| Message format
+|align="left" bgcolor="#EEEEEE"| '''Message format'''
 |colspan="6"| POST request
 |-
-|align="left" bgcolor="#EEEEEE"| Authorization header
+|align="left" bgcolor="#EEEEEE"| '''Authorization header'''
 |colspan="6"| "Basic clientuser:clientpassword" ''(Base64-encoded)''
 |-
-|align="left" bgcolor="#EEEEEE"| '''method'''
+|align="left" bgcolor="#EEEEEE"| '''''method'''''
 | REGISTER
 | UNREGISTER
 | SENDC
@@ -298,7 +281,7 @@ This is a quick reference for the format of all possible messages between client
 | CALLS
 | PROVIDES
 |-
-|align="left" bgcolor="#EEEEEE"| '''param'''
+|align="left" bgcolor="#EEEEEE"| '''''param'''''
 | Client URL / GCM Key
 | Client URL / GCM Key
 | Serialized Context Event
@@ -306,15 +289,15 @@ This is a quick reference for the format of all possible messages between client
 | Serialized Service Request
 | Serialized Service Profile
 |-
-|align="center" bgcolor="#DDDDEE" colspan="7"| '''Responses''' from the ''Server'' to your ''Client''
+|align="center" bgcolor="#DDDDEE" colspan="7"| RESPONSES FROM THE SERVER TO YOUR CLIENT
 |-
-|align="left" bgcolor="#EEEEEE"| Message format
+|align="left" bgcolor="#EEEEEE"| '''Message format'''
 |colspan="6"| POST response
 |-
-|align="left" bgcolor="#EEEEEE"| '''code'''
+|align="left" bgcolor="#EEEEEE"| '''''code'''''
 |colspan="6"| HTTP OK - 200 ''(if successful)''
 |-
-|align="left" bgcolor="#EEEEEE"| '''body'''
+|align="left" bgcolor="#EEEEEE"| '''''body'''''
 |  
 |  
 |  
@@ -332,7 +315,7 @@ Serialized ServiceResponse
 
 ===Receiving Callbacks from the Remote API - HTTP===
 {| border="1" style="cellspacing=0; bordercolor=gray; align=center; text-align: center; valign=top; border-collapse:collapse" 
-|align="left" bgcolor="#EEEEEE"| Callback
+|align="left" bgcolor="#EEEEEE"| '''Callback'''
 | '''Receive Context Event'''
 
 ''(After Subscribing Context Event Pattern)''
@@ -340,46 +323,46 @@ Serialized ServiceResponse
 
 ''(After Providing Service Profile)''
 |-
-|align="center" bgcolor="#DDDDEE" colspan="4"| '''Callbacks''' from the ''Server'' to your ''Client''
+|align="center" bgcolor="#DDDDEE" colspan="4"| CALLBACKS FROM THE SERVER TO YOUR CLIENT
 |-
-|align="left" bgcolor="#EEEEEE"| Message format
+|align="left" bgcolor="#EEEEEE"| '''Message format'''
 |colspan="3"| POST request
 |-
-|align="left" bgcolor="#EEEEEE"| Authorization header
+|align="left" bgcolor="#EEEEEE"| '''Authorization header'''
 |colspan="3"| "Basic serveruser:serverpassword" ''(Base64-encoded)''
 |-
-|align="left" bgcolor="#EEEEEE"| '''method'''
+|align="left" bgcolor="#EEEEEE"| '''''method'''''
 | SENDC
 |colspan="2"| CALLS
 |-
-|align="left" bgcolor="#EEEEEE"| '''param'''
+|align="left" bgcolor="#EEEEEE"| '''''param'''''
 | Serialized Context Event
 |colspan="2"| Serialized Service Call
 |-
-|align="left" bgcolor="#EEEEEE"| '''to'''
+|align="left" bgcolor="#EEEEEE"| '''''to'''''
 | Matched Context Event Pattern URI
 |colspan="2"| Matched Service Profile URI 
 |-
-|align="left" bgcolor="#EEEEEE"| '''<nowiki>http://www.w3.org/1999/02/22-rdf-syntax-ns#subject</nowiki>'''
+|align="left" bgcolor="#EEEEEE"| '''''<nowiki>http://www.w3.org/1999/02/22-rdf-syntax-ns#subject</nowiki>'''''
 | Subject Value/URI
 |align="left" bgcolor="#EEEEEE" rowspan="3"| '''Input URI''' ''[0..N]''
 |rowspan="3"| Input Value/URI
 |-
-|align="left" bgcolor="#EEEEEE"| '''<nowiki>http://www.w3.org/1999/02/22-rdf-syntax-ns#predicate</nowiki>'''
+|align="left" bgcolor="#EEEEEE"| '''''<nowiki>http://www.w3.org/1999/02/22-rdf-syntax-ns#predicate</nowiki>'''''
 | Predicate URI
 |-
-|align="left" bgcolor="#EEEEEE"| '''<nowiki>http://www.w3.org/1999/02/22-rdf-syntax-ns#object</nowiki>'''
+|align="left" bgcolor="#EEEEEE"| '''''<nowiki>http://www.w3.org/1999/02/22-rdf-syntax-ns#object</nowiki>'''''
 | Object Value/URI
 |-
-|align="center" bgcolor="#DDEEDD" colspan="4"| '''Responses''' from your ''Client'' to the ''Server''
+|align="center" bgcolor="#DDEEDD" colspan="4"| RESPONSES FROM YOUR CLIENT TO THE SERVER
 |-
-|align="left" bgcolor="#EEEEEE"| Message format
+|align="left" bgcolor="#EEEEEE"| '''Message format'''
 |colspan="3"| POST response
 |-
-|align="left" bgcolor="#EEEEEE"| '''code'''
+|align="left" bgcolor="#EEEEEE"| '''''code'''''
 |colspan="3"| HTTP OK - 200 ''(if successful)''
 |-
-|align="left" bgcolor="#EEEEEE"| '''body'''
+|align="left" bgcolor="#EEEEEE"| '''''body'''''
 |  
 |colspan="2" align="left"| Output URI=Output Value/URI @ Type URI ''[0..N]''
 
@@ -393,7 +376,7 @@ Serialized ServiceResponse ''[Optional]''
 
 ===Receiving Callbacks from the Remote API - Android===
 {| border="1" style="cellspacing=0; bordercolor=gray; align=center; text-align: center; valign=top; border-collapse:collapse" 
-|align="left" bgcolor="#EEEEEE"| Callback
+|align="left" bgcolor="#EEEEEE"| '''Callback'''
 | '''Receive Context Event'''
 
 ''(After Subscribing Context Event Pattern)''
@@ -401,49 +384,49 @@ Serialized ServiceResponse ''[Optional]''
 
 ''(After Providing Service Profile)''
 |-
-|align="center" bgcolor="#DDDDEE" colspan="4"| '''Callbacks''' from the ''Server'' to your ''Client''
+|align="center" bgcolor="#DDDDEE" colspan="4"| CALLBACKS FROM THE SERVER TO YOUR CLIENT
 |-
-|align="left" bgcolor="#EEEEEE"| Message format
+|align="left" bgcolor="#EEEEEE"| '''Message format'''
 |colspan="3"| Android Broadcast Intent
 |-
-|align="left" bgcolor="#EEEEEE"| '''method'''
+|align="left" bgcolor="#EEEEEE"| '''''method'''''
 | SENDC
 |colspan="2"| CALLS
 |-
-|align="left" bgcolor="#EEEEEE"| '''param'''
+|align="left" bgcolor="#EEEEEE"| '''''param'''''
 | Serialized Context Event
 |colspan="2"| Serialized Service Call
 |-
-|align="left" bgcolor="#EEEEEE"| '''to'''
+|align="left" bgcolor="#EEEEEE"| '''''to'''''
 | Matched Context Event Pattern URI
 |colspan="2"| Matched Service Profile URI 
 |-
-|align="left" bgcolor="#EEEEEE"| '''<nowiki>http://www.w3.org/1999/02/22-rdf-syntax-ns#subject</nowiki>'''
+|align="left" bgcolor="#EEEEEE"| '''''<nowiki>http://www.w3.org/1999/02/22-rdf-syntax-ns#subject</nowiki>'''''
 | Subject Value/URI
-|align="left" bgcolor="#EEEEEE"| '''call'''
+|align="left" bgcolor="#EEEEEE"| '''''call'''''
 | Service Call URI
 |-
-|align="left" bgcolor="#EEEEEE"| '''<nowiki>http://www.w3.org/1999/02/22-rdf-syntax-ns#predicate</nowiki>'''
+|align="left" bgcolor="#EEEEEE"| '''''<nowiki>http://www.w3.org/1999/02/22-rdf-syntax-ns#predicate</nowiki>'''''
 | Predicate URI
-|align="left" bgcolor="#EEEEEE" rowspan="2"| '''Input URI''' ''[0..N]''
+|align="left" bgcolor="#EEEEEE" rowspan="2"| '''''Input URI''''' ''[0..N]''
 |rowspan="2"| Input Value/URI
 |-
-|align="left" bgcolor="#EEEEEE"| '''<nowiki>http://www.w3.org/1999/02/22-rdf-syntax-ns#object</nowiki>'''
+|align="left" bgcolor="#EEEEEE"| '''''<nowiki>http://www.w3.org/1999/02/22-rdf-syntax-ns#object</nowiki>'''''
 | Object Value/URI
 |-
-|align="center" bgcolor="#DDEEDD" colspan="4"| '''Responses''' from your ''Client'' to the ''Server''
+|align="center" bgcolor="#DDEEDD" colspan="4"| RESPONSES FROM YOUR CLIENT TO THE SERVER
 |-
-|align="left" bgcolor="#EEEEEE"| Message format
+|align="left" bgcolor="#EEEEEE"| '''Message format'''
 |rowspan="4"| Nothing
 |colspan="2"| POST request
 |-
-|align="left" bgcolor="#EEEEEE"| Authorization header
+|align="left" bgcolor="#EEEEEE"| '''Authorization header'''
 |colspan="2"| "Basic clientuser:clientpassword" ''(Base64-encoded)''
 |-
-|align="left" bgcolor="#EEEEEE"| '''method'''
+|align="left" bgcolor="#EEEEEE"| '''''method'''''
 |colspan="2"|RESPONSES
 |-
-|align="left" bgcolor="#EEEEEE"| '''param'''
+|align="left" bgcolor="#EEEEEE"| '''''param'''''
 |colspan="2" align="left"| Output URI=Output Value/URI @ Type URI ''[0..N]''
 
 status=CallStatus URI
@@ -572,13 +555,3 @@ The following are example of HTTP requests that, if you have the GET compatibili
 
 =Notes=
 <references />
-
-= Chapters =
-
-*[[Remote Interoperability Expert Group|Introduction to the Remote Interoperability Expert Group]]
-*[[Design Decisions|General Design Decisions from Consolidation Process]]
-*[[AAL Space Gateway|The AAL Space Gateway in universAAL]] 
-*[[Remote Administration|Support for Remote Administration of AAL Spaces]] 
-*[[Tools|Tools]]
-*[[Remote API|Remote API]]
-*[[Keep Alive|Remote Keep Alive]]
