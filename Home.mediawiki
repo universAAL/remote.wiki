@@ -25,10 +25,10 @@ This is the main wiki page of the universAAL Remote Interoperability. It deals w
 | http://depot.universaal.org/maven-repo/snapshots/org/universAAL/remote/
 |}
 
-==[[Design]]==`
+==[[Design]]==
 
 ==[[AAL Space Gateway]]==
 
-==[[Keep Alive]]==
-
 ==[[Remote API]]==
+
+==[[Keep Alive]]==
