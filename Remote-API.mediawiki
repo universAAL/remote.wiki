@@ -28,71 +28,85 @@ The following system properties can be set to configure the Remote API Manager. 
 ! align="left" bgcolor="#DDDDDD" | Default
 |-
 | colspan="3" |  org.universAAL.ri.api.manager.serv.context
+|-
 |Context Path of the URL. E.g: "/universaal" in <nowiki>"http://localhost:8181/universaal"</nowiki>
 |String
 |/universaal
 |-
 | colspan="3" |  org.universAAL.ri.api.manager.serv.hard
+|-
 |If true (by default) specifies that the registration of the Remote API Servlet is hardcoded, through OSGI HTTP Service, including its own Basic authentication (see Security below). If disabled (set to false), the Servlet will have to be registered using the Web Container own procedures (E.g: Pax Web). This might require repackaging the Remote API Manager source as a .war, so it is not recommended.
 |Boolean
 |true
 |-
 | colspan="3" |  org.universAAL.ri.api.manager.serv.user
+|-
 |User part of the Authorization header used by the Server when sending HTTP POST callbacks to clients.
 |String
 |RemoteAPI
 |-
 | colspan="3" |  org.universAAL.ri.api.manager.serv.pass
+|-
 |Password part of the Authorization header used by the Server when sending HTTP POST callbacks to clients.
 |String
 |RemoteAPI
 |-
 | colspan="3" |  org.universAAL.ri.api.manager.debug.get
+|-
 |Enables the possibility of sending requests to the Remote API through GET HTTP method, in addition to POST. This is useful for testing from a web browser. <ref>In this case the Authorization will be asked by the browser the first time a request is sent, if the default Basic Authentication is set. Also take into account that when you build an URL for use with GET in a browser, you will have to encode it to be URL friendly: There are many restricted characters in the serialized parameters.</ref>
 |Boolean
 |true
 |-
 | colspan="3" |  org.universAAL.ri.api.manager.debug.log
+|-
 |If true enables the logging of additional messages that could contain sensitive information about clients. Use it only for testing
 |Boolean
 |false
 |-
 | colspan="3" |  org.universAAL.ri.api.manager.gcm.key
+|-
 |Google Cloud Messaging Server Application Key. Every server that deploys the Remote API Manager will require its own GCM Key. Details on how to obtain it can be found in http://developer.android.com/google/gcm/gs.html
 |String
 |Test GCM key of UPV
 |-
 | colspan="3" |  org.universAAL.ri.api.manager.gcm.dry
+|-
 |If true activates the "dry" mode of GCM. In "dry" test mode, the Remote API Manager can send push messages to the GCM server, but these are not actually forwarded to the clients.
 |Boolean
 |false
 |-
 | colspan="3" |  org.universAAL.ri.api.manager.db.class
+|-
 |Fully qualified name (e.g. org.universAAL.ri.api.manager.server.persistence.PersistenceDerby) of the class that implements the database persistence interface. The Remote API Manager includes a Derby implementation by default but you can use Bundle Fragments to include other implementations.
 |Class name
 |PersistenceDerby
 |-
 | colspan="3" |  org.universAAL.ri.api.manager.db.path
+|-
 |Part of the database URL that represents where the database itself will be placed. The type of value may vary depending on the implementation. For the default Derby database, it is the path from the root Derby folder where the DB will be placed. '''Important''': When running in Linux, add a dot at the beginning, for instance: ./RAPIPersistence
 |Database URL
 |/RAPIPersistence
 |-
 | colspan="3" |  org.universAAL.ri.api.manager.db.cryptokey
+|-
 |Boot password used for encrypting the whole database. Encryption depends on the implementation of the database. When using Derby (by default), encryption cannot be turned off. If you do not provide your own Key here, the default one will be used. This must always have the same value: once the DB is created, it is encrypted with this password, it cannot be re/de-crypted unless the key is changed manually in the DB, or the DB is removed. Should be at least 16 characters.
 |String
 |''Ask developer''
 |-
 | colspan="3" |  org.universAAL.ri.api.manager.db.user
+|-
 |User ID for accessing the DB. The default Derby DB has to be set up with its own properties in order to enable User authentication. Once authentication and users are set up, use this property to define the user accessing the DB. If not set, no user will be used.
 |String
 |None
 |-
 | colspan="3" |  org.universAAL.ri.api.manager.db.pass
+|-
 |Password of the user for accessing the DB. The default Derby DB has to be set up with its own properties in order to enable User authentication. Once authentication and users are set up, use this property to define the password of the user accessing the DB. If not set, no password will be used.
 |String
 |None
 |-
 | colspan="3" |  org.universAAL.ri.api.manager.db.remove
+|-
 |For maintenance purposes, minimum age, in milliseconds, at which the data will be removed in the DB (data older than this will be removed). Negative values disable this feature.
 |Milliseconds (Long-parseable)
 | -1l
@@ -120,7 +134,7 @@ When your client receives HTTP POST callbacks from the server, these will carry 
 ===Multi-tenancy===
 The Remote API provides support for multi-tenancy in the server. The "user" part of the authentication is used as the multi-tenancy "scope" in the server. Applications in the server that are multi-tenant-aware can address one, many, all or none of the tenants connected through Remote API (just like when they are connected through the multi-tenancy Gateway). Currently the Remote API imposes no restriction on the value of the "user" - and so for the "scope". It can be any arbitrary String so it is up to the clients to provide a value with the format of a "scope".
 
-=Calling the Remote API from your client=
+==Calling the Remote API from your client==
 Currently, calling the Remote API consists on sending '''HTTP POST''' requests to the URL of the server running universAAL. The Remote API will be listening in the context '''/universaal''' by default. An example URL to send the requests could look like this: '''<nowiki>http://myremoteuaal.com:8181/universaal</nowiki>'''.
 
 When using the default security mechanism, every HTTP POST request sent to the Remote API must contain the '''Authorization'''<ref>Base64-encoded String in the pattern "Basic user:password"</ref> header. Remember that the "user" part of the Authorization is a value that uniquely identifies your client and the "password" part is defined by your client and must always be the same.
@@ -137,7 +151,7 @@ Depending on the method called, the HTTP response may contain additional readabl
 
 The communication flow differs greatly between the different methods. Some may require your client to interpret data returned by the server, be ready to receive callbacks, and/or send more data back to it. These situations will be explained in detail next.
 
-==Registering into the server==
+===Registering into the server===
 Before any other call can be issued to the Remote API, your client must first register itself. This way the server allocates resources to it and is aware of where it may have to send callbacks. For clients that can open their own HTTP ports, this is identified by the URL where they will answer to callbacks (more details later). For clients running on Android, this is their GCM RegID Key. Subsequent calls to this method can be used to update the value of the endpoint for callbacks.
 *'''method'''=REGISTER
 *'''param'''=''Callback Endpoint'' (example: <nowiki>http://myIP:8181/uaal</nowiki>)
@@ -146,19 +160,19 @@ Clients can unregister and their resources will be freed in the server and will 
 *'''param'''=Currently disabled
 Notice that the Unregister method is the only one that does not need the '''param''' parameter, but it may be needed in the future. For now, include that parameter with whatever value. Otherwise the call will fail. Note as well that this request does not currently remove your password for authentication in the default security mechanism.
 
-==Sending Context Events==
+===Sending Context Events===
 To send a Context Event, this event has to be serialized in Turtle format. It is recommended that the event contains a ContextProvider property with the ContextProvider information (URI of the provider, type, provided events...). If it is not included in the serialized event, the server will assign some default information for your provider<ref>The URI will be ''<nowiki>http://ontology.universAAL.org/SimpleUAAL.owl#ContextEventsProvider</nowiki>'', the type either a Gauge or a Controller depending on if you called method PROVIDES before, and the provided events can be any</ref>:
 *'''method'''=SENDC
 *'''param'''=''Serialized Context Event''
 Because the server creates only one single ContextProvider for your client to send all events, the ContextProvider information cannot be changed later, unless you unregister and register again. This is inconvenient if your client intends to send more than one type of event, in which case it is recommended to not set the ContextProvider property, unlike mentioned above. The default one allows all kinds of events.
 
-==Subscribing for Context Events==
+===Subscribing for Context Events===
 The parameter to pass for subscribing for events is a ContextEventPattern serialized in Turtle format. Unlike native middleware, only one single ContextEventPattern can be passed to this method, not an array of them. The server registers a new ContextSusbcriber every time this is called, so try to keep these subscriptions to the minimum possible.
 *'''method'''=SUBSCRIBEC
 *'''param'''=''Serialized ContextEventPattern''
 Be aware that the URI of the serialized ContextEventPattern must be unique, that is, you cannot register a second subscriber with a ContextEventPattern that has the same URI. After subscribing, Context Events that match the pattern in the server will be sent to your client, at the endpoint that was registered with it. It is the task of your client to read these callback messages appropriately, depending on whether it uses an HTTP or an Android GCM endpoint.
 
-===Receiving the events - HTTP===
+====Receiving the events - HTTP====
 The messages to be received by your client HTTP endpoint would have the format of an HTTP POST with the Authorization header that identifies your server (see Configuration):
 *'''method'''=SENDC
 *'''param'''=''Serialized ContextEvent''
@@ -168,10 +182,10 @@ The messages to be received by your client HTTP endpoint would have the format o
 *'''<nowiki>http://www.w3.org/1999/02/22-rdf-syntax-ns#object</nowiki>'''=''Object value (if native type) or URI (if ontology resource)''
 The client must answer with an HTTP OK (200). Notice that, for convenience, the values of subject, predicate and object of the event are included in the callback as extra parameters, for cases where your client does not want to tangle with the serialized event on its own. If you have registered more than one Context Subscriber, you can use the parameter '''to''' for identifying to which one the Event is being addressed. The value of this field is the URI of the Context Event Pattern used in the subscriber registration.
 
-===Receiving the events - Android GCM===
+====Receiving the events - Android GCM====
 You must properly code your client Android app to [http://developer.android.com/google/gcm/client.html receive Broadcast Intents from GCM], from your server GCM Key (see Configuration). Your client app will then receive Broadcast Intents with several String extras. Their keys and values are exactly the same as the parameters you would get with the HTTP POST above. E.g: Extra key: "method", Extra value: "SENDC". Your client app does not need to send any confirmation after this, GCM takes care of everything.
 
-==Issuing Service Requests==
+===Issuing Service Requests===
 To send a ServiceRequest it must be serialized in Turtle format. The same single default ServiceCaller is reused in all calls to this method for your client.
 *'''method'''=CALLS
 *'''param'''=''Serialized ServiceRequest''
@@ -192,13 +206,13 @@ The next line is the keyword "TURTLE"
 
 Finally, the whole serialized ServiceResponse in Turtle is sent.
 
-==Providing Service Profiles==
+===Providing Service Profiles===
 A ServiceProfile serialized in Turtle format has to be passed to tell the server you want to provide a service. Unlike the native  middleware, only one single ServiceProfile can be passed to this method, not an array of them. Every call to this method creates a new ServiceCallee in the server, so try to keep your services to a minimum.
 *'''method'''=PROVIDES
 *'''param'''=''Serialized ServiceProfile''
 Be aware that the URI of the serialized ServiceProfile must be unique, that is, you cannot register a second callee with a ServiceProfile that has the same URI. Whenever a matching Service Call happens in the server, it will be sent as a callback message to your client remote node endpoint. The format and behaviour of your client then depends on whether it is using an HTTP or an Android GCM endpoint.
 
-===Receiving the call and sending the response - HTTP===
+====Receiving the call and sending the response - HTTP====
 If your client has an HTTP endpoint registered, the message it will receive will follow the format of an HTTP POST request with the Authorization header that identifies your server (see Configuration). Your client has to be ready to receive these messages in its registered endpoint:
 *'''method'''=CALLS
 *'''param'''=''Serialized ServiceCall''
@@ -222,7 +236,7 @@ The next line after the Outputs (if there were any) is the key "status" equals t
 
 After this, your client ''may'' put the TURTLE keyword. This means that up next would be the serialization of the ServiceResponse. If your client is able to build and append this serialized ServiceResponse, you actually do not ''need'' to build all the Outputs described above. If your client cannot build serialized ServiceResponses, then it should use the Output lines. There is a choice: You can have Output lines ''and'' TURTLE serialization (in which case TURTLE takes precedence), but at least ''one'' of those. In all cases the status line is mandatory.
 
-===Receiving the call and sending the response - Android GCM===
+====Receiving the call and sending the response - Android GCM====
 You must properly code your client Android app to [http://developer.android.com/google/gcm/client.html receive Broadcast Intents from GCM], from your server GCM Key (see Configuration). Your client app will then receive Broadcast Intents with several String extras. Their keys and values are ''almost'' the same as the parameters you would get with the HTTP POST above:
 *'''method'''=CALLS
 *'''param'''=''Serialized ServiceCall''
@@ -246,7 +260,7 @@ Notice that it is a very simple request, the "meat" is in the '''param'''. It mu
 
 This is the same as in HTTP but notice it includes a line for identifying the ServiceCall. There your client must put the URI of the ServiceCall that originates this response, which you would have received in the original Broadcast Intent from GCM.
 
-=Reference=
+==Reference==
 This is a quick reference for the format of all possible messages between client and server.
 *Messages going from client to server are in green sections. This is what ''your client'' has to ''send'', both to ''call'' the Remote API, and when answering to ''callbacks''.
 *Messages going from server to client are in blue sections. This is what ''your client'' has to ''handle'', both when getting ''responses'' from the server, or when receiving ''callbacks''.
@@ -265,7 +279,7 @@ This is a quick reference for the format of all possible messages between client
 | '''Call Service Request'''
 | '''Provide Service Profile'''
 |-
-|align="center" bgcolor="#DDEEDD" colspan="7"| '''Requests''' from your ''Client'' to the ''Server''
+|align="center" bgcolor="#DDEEDD" colspan="7"| REQUESTS FROM YOUR CLIENT TO THE SERVER
 |-
 |align="left" bgcolor="#EEEEEE"| '''Message format'''
 |colspan="6"| POST request
@@ -317,11 +331,7 @@ Serialized ServiceResponse
 {| border="1" style="cellspacing=0; bordercolor=gray; align=center; text-align: center; valign=top; border-collapse:collapse" 
 |align="left" bgcolor="#EEEEEE"| '''Callback'''
 | '''Receive Context Event'''
-
-''(After Subscribing Context Event Pattern)''
 |colspan="2"| '''Receive Service Request'''
-
-''(After Providing Service Profile)''
 |-
 |align="center" bgcolor="#DDDDEE" colspan="4"| CALLBACKS FROM THE SERVER TO YOUR CLIENT
 |-
@@ -378,11 +388,7 @@ Serialized ServiceResponse ''[Optional]''
 {| border="1" style="cellspacing=0; bordercolor=gray; align=center; text-align: center; valign=top; border-collapse:collapse" 
 |align="left" bgcolor="#EEEEEE"| '''Callback'''
 | '''Receive Context Event'''
-
-''(After Subscribing Context Event Pattern)''
 |colspan="2"| '''Receive Service Request'''
-
-''(After Providing Service Profile)''
 |-
 |align="center" bgcolor="#DDDDEE" colspan="4"| CALLBACKS FROM THE SERVER TO YOUR CLIENT
 |-
@@ -439,7 +445,7 @@ Serialized ServiceResponse ''[Optional]''
 |-
 |}
 
-=Examples=
+==Examples==
 The following are example of HTTP requests that, if you have the GET compatibility option enabled, you can paste directly into a browser to call the Remote API in your server. The examples are set for a server running in ''<nowiki>http://localhost:8181/universaal</nowiki>'' and the client listens for callbacks in ''<nowiki>http://localhost:8282/universaal</nowiki>''. Remember to change them to your values. The examples are first shown in a formatted way for readability, then, if you are going to paste these into a browser, a copy of each example is provided fully URL-encoded. These examples emulate the interactions of the Lighting example.
 
 '''Register'''
@@ -553,5 +559,5 @@ The following are example of HTTP requests that, if you have the GET compatibili
 
 ''Notice how the URL also contains the "param" like in REGISTER. Remember that UNREGISTER currently still needs this, even if it is a placeholder.''
 
-=Notes=
+==Notes==
 <references />
