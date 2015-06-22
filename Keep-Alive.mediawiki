@@ -59,41 +59,49 @@ In addition to this parameter, the receiver also accepts a configuration file fo
 ! align="left" bgcolor="#DDDDDD" | Default
 |-
 | colspan="3" | org.universAAL.ri.keepalive.mail.auth
+|-
 |Whether authentication is required at the mail server.
 |Boolean
 |true
 |-
 | colspan="3" | org.universAAL.ri.keepalive.mail.ttls
+|-
 |Whether a TTLS connection is required at the mail server.
 |Boolean
 |true
 |-
 | colspan="3" | org.universAAL.ri.keepalive.mail.host
+|-
 |URL of the mail server
 |String
 |None
 |-
 | colspan="3" | org.universAAL.ri.keepalive.mail.port
+|-
 |Port of the mail server
 |Integer
 |None
 |-
 | colspan="3" | org.universAAL.ri.keepalive.mail.user
+|-
 |User part of the authentication credentials
 |String
 |None
 |-
 | colspan="3" | org.universAAL.ri.keepalive.mail.pass
+|-
 |Password of the authentication credentials
 |String
 |None
 |-
 | colspan="3" | org.universAAL.ri.keepalive.mail.from
+|-
 |Email address that will be sending the email
 |String
 |None
 |-
 | colspan="3" | org.universAAL.ri.keepalive.mail.to
+|-
 |Email address where the message will be sent
 |String
 |None
