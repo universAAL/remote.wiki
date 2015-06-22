@@ -1,1 +1,34 @@
-#REDIRECT [[Remote Interoperability Expert Group]]
+This is the main wiki page of the universAAL Remote Interoperability. It deals with the interconnection of AAL Spaces and the "world" outside their network, and also to other AAL Spaces.
+
+{| class="uaal_project_id_card" border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
+! align="left" bgcolor="#DDDDDD" colspan="2" | Links of Interest
+|-
+| class="uaal_project_id_card_highlight" bgcolor="#EEEEEE" | GForge Project
+| http://forge.universaal.org/gf/project/rinterop
+|-
+| class="uaal_project_id_card_highlight" bgcolor="#EEEEEE" | Issue Tracker
+| http://forge.universaal.org/gf/project/rinterop/tracker/
+|-
+| class="uaal_project_id_card_highlight" bgcolor="#EEEEEE" | Forums
+| http://forge.universaal.org/gf/project/rinterop/forum/
+|-
+| class="uaal_project_id_card_highlight" bgcolor="#EEEEEE" | Continuous Integration
+| http://depot.universaal.org/hudson/job/RI/
+|-
+| class="uaal_project_id_card_highlight" bgcolor="#EEEEEE" | Javadoc
+| http://depot.universaal.org/hudson/job/RI/site/ri.pom/apidocs/index.html
+|-
+| class="uaal_project_id_card_highlight" bgcolor="#EEEEEE" | Maven Release Repository
+| http://depot.universaal.org/maven-repo/releases/org/universAAL/remote/
+|-
+| class="uaal_project_id_card_highlight" bgcolor="#EEEEEE" | Maven Snapshot Repository
+| http://depot.universaal.org/maven-repo/snapshots/org/universAAL/remote/
+|}
+
+==[[Design]]==`
+
+==[[AAL Space Gateway]]==
+
+==[[Keep Alive]]==
+
+==[[Remote API]]==
