@@ -26,7 +26,7 @@ Deploy the sender in one (and only one) instance per tenant, for every tenant yo
 Both sender and receiver are configured directly on the system properties (in Karaf you can set these in the system.properties in /etc folder).
 
 === Sender ===
-{| border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
+{| style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
 ! align="left" bgcolor="#DDDDDD" | Property
 ! align="left" bgcolor="#DDDDDD" | Unit
 ! align="left" bgcolor="#DDDDDD" | Default
@@ -39,7 +39,7 @@ Both sender and receiver are configured directly on the system properties (in Ka
 |}
 
 === Receiver===
-{| border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
+{| style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
 ! align="left" bgcolor="#DDDDDD" | Property
 ! align="left" bgcolor="#DDDDDD" | Unit
 ! align="left" bgcolor="#DDDDDD" | Default
@@ -53,7 +53,7 @@ Both sender and receiver are configured directly on the system properties (in Ka
 
 In addition to this parameter, the receiver also accepts a configuration file for setting up email reports about missing nodes. The absence of this configuration file or any of its configuration parameters inside it will disable the generation of these email warnings. The file should be placed in ''{configFolder}/ri.keepalive/keepalive.mail.properties'' and contain the following properties:
 
-{| border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
+{| style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
 ! align="left" bgcolor="#DDDDDD" | Property
 ! align="left" bgcolor="#DDDDDD" | Unit
 ! align="left" bgcolor="#DDDDDD" | Default
