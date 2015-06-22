@@ -22,7 +22,7 @@ Deploy the sender in one (and only one) instance per tenant, for every tenant yo
 *'''org.universAAL.ontology/ont.sysinfo/3.2.2-SNAPSHOT''' ''Or above. Notice the minimum is 3.2.2-S, not the usual 3.2.1-S''
 *'''org.universAAL.remote/ri.keepalive.receiver/3.2.1-SNAPSHOT''' ''Or above''
 
-== Configuration of sender ==
+== Configuration ==
 Both sender and receiver are configured directly on the system properties (in Karaf you can set these in the system.properties in /etc folder).
 
 === Sender ===
