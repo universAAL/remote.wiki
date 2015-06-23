@@ -44,6 +44,13 @@ On top of this it should be assumed that in case more than one ontology exist th
 Therefore, a set of new desired possibilities about universAAL remote interoperability are enabled, such as semantic search of web services, reasoning and semantics-enabled interoperability mechanism, etc. All of them serve the purpose of allowing the integration of external heterogeneous services in a vendor-agnostic way, this allowing a large set of diverse SP to register and integrate their services in a common and semantics-aware fashion. The benefits for the user is that more information becomes available, the user may select the best SP, and systems in the same or different domains can exchange information in an interoperable way. The aforementioned approach comprises a proxy-based solution.
 -->
 
+== Division into components and managers ==
+The features described above are grouped and covered by the implementation of different managers. notice that points 5 and 6 are currently left unimplemented:
+=== Space Gateway ===
+Covering the points 1, 2, 7 and 8, the ultimate solution is being able to connect universAAL nodes regardless of their AAL Space or network. This is achieved with the [[AAL-Space-Gateway]] and, in other level, the [[Remote-API]].
+=== Import/Export ===
+Covering the points 3 and 4 means having some kind of translation to and from "legacy" web services. There are already several solutions available for converting between REST/Web Services and OSGi services, so we will not implement new solutions for that. Instead, we provide tools that may help developers make use of these solutions, namely the [[Internet-Gateway]] for converting external web services into usable Java APIs, and the [[Service Gateway]] for exposing local business logic as HTTP Servlets. For exporting local converted to a REST or web service we recommend the use of [http://cxf.apache.org/ Apache CXF], for which we provide some examples.
+
 == Security issues ==
 Another area that should be addressed in this Expert Group and also lead to a list of relevant decisions to make, concerns Security with respect to Remote Interoperability. 
 
