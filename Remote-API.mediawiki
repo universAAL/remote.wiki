@@ -1,6 +1,10 @@
 ==Description==
 The Remote API allows to access an instance of universAAL running in a server, by calling the basic functionality of the buses through a HTTP-accessible API. Only Service and Context buses are usable, there is still no practical use for connecting to the UI bus in this manner.
 ===Features===
+*General consideration of communication ways and protocols
+*Solutions for data exchange with service providers
+*Access by the user from outside and reaching the user when outside
+*Interoperability with other spaces
 ===Artifacts===
 The following Maven artifacts, bundles and libraries from the [https://github.com/universAAL/remote Remote Interoperability repository] are all related to the Remote API module.
 *[https://github.com/universAAL/remote/tree/master/ri.api.manager '''org.universAAL.remote/ri.api.manager''']: The core of the Remote API manager.
