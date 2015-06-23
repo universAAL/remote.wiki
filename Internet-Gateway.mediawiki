@@ -1,16 +1,18 @@
-= Internet Gateway developer's handbook =
+== Description ==
+Internet Gateway is not actually a "gateway" per se. It provides an API for the communication of AAL Services with external Web Services. It supports SOAP Web services that rely on the [http://www.w3.org/TR/wsdl WSDL 1.1] and [http://www.w3.org/TR/wsdl20/ WSDL 2.0] specifications.
+== Features ==
+== Artifacts ==
+The following Maven artifacts from the [https://github.com/universAAL/remote Remote Interoperability repository] is the implementation of the Internet Gateway:
+*[https://github.com/universAAL/remote/tree/master/ri.internetgateway '''org.universAAL.remote/ri.internetgateway''']
 
-Internet Gateway provides an API for the communication of AAL Services with external Web Services. It supports SOAP Web services that rely on the [http://www.w3.org/TR/wsdl WSDL 1.1] and [http://www.w3.org/TR/wsdl20/ WSDL 2.0] specifications.
+== Installation ==
+Because this is an API, you have to use it in your code, for which you will need to include the dependency to the Internet Gateway (the one described above).
 
-For using the Internet Gateway, the following dependency should be added into a project's pom.xml file (replace the version number with the latest version number):
-
-<pre>
-<dependency>
-    <groupId>org.universAAL.remote</groupId>
-    <artifactId>ri.internetgateway</artifactId>
-    <version>1.2.1-SNAPSHOT</version>
-</dependency>
-</pre>
+When running universAAL, you will need to include that bundle and also its dependencies, which means installing the following (all versions are the minimum required):
+*...An implementation of javax.servlet... (This is included in the Karaf feature ''http'')
+*org.apache.axis2/org.apache.axis2.osgi/1.5.2 (optional)
+*xerces/xercesImpl/2.10.0 (optional)
+*org.apache.axis/axis/1.4
 
 == Parsing the web service ==
 
@@ -225,10 +227,7 @@ It returns the object org.universAAL.ri.wsdlToolkit.invocation.InvocationResult 
 
 
 
-== Examples ==
-
-== A simple example ==
-
+== Example ==
 Let us consider the web service that is described by the URL:
 
 http://160.40.63.90:8084/axis2/services/TaxiRequest?wsdl 
@@ -290,7 +289,6 @@ NativeObject taxiResponseTimeObj=(NativeObject)returnObject.getHasNativeObjects(
 System.out.println(taxiResponseTimeObj.getHasValue());
 </pre>
 
-== An AAL Service example ==
-
-The home safety service has been implemented also with the use of Internet Gateway. Its source code can be found at:
-http://forge.universaal.org/svn/new_services/trunk/safety_home
+=== Sample code ===
+A home safety example application has been implemented also with the use of Internet Gateway. The source code that makes use of the Internet Gateway can be found at:
+https://github.com/universAAL/applications/tree/master/safety_home/safety_home.service.server
