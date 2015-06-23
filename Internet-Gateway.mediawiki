@@ -1,6 +1,8 @@
 == Description ==
 Internet Gateway is not actually a "gateway" per se. It provides an API for the communication of AAL Services with external Web Services. It supports SOAP Web services that rely on the [http://www.w3.org/TR/wsdl WSDL 1.1] and [http://www.w3.org/TR/wsdl20/ WSDL 2.0] specifications.
 == Features ==
+*Remote usage of online services of SP
+*Access provision to SP
 == Artifacts ==
 The following Maven artifacts from the [https://github.com/universAAL/remote Remote Interoperability repository] is the implementation of the Internet Gateway:
 *[https://github.com/universAAL/remote/tree/master/ri.internetgateway '''org.universAAL.remote/ri.internetgateway''']
