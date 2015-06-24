@@ -1,5 +1,5 @@
 ==Description==
-This artefact provides a web interface mainly intended to offer AAL space configuration possibility from outside world. It acts as an HTTP Gateway for handling HTTP request
+The OSGi Compendium collection includes an HTTP Service that allows bundles to register their own servlets. To lift uAAL applications from this "effort", the Service Gateway provides an easy way to implement and register HTTP Servlets, so that uAAL applications can easily be accessed from the outside of their local network.
 ===Features===
 * Asks for HTTP Basic Authentication
 * Extracts BASE64 encoded user:pass values and asks for security.authorizer if the given data are correct. Upon receiving the response from authorizator it gives green or red light to proceed with the session.
@@ -7,5 +7,26 @@ This artefact provides a web interface mainly intended to offer AAL space config
 * Offers a mean for defining data directory where all the resources (to be served) reside
 * Tracks all the offered services
 ===Artifacts===
+The following Maven artifact from the Remote Interoperability repository implements the Service Gateway module.
+*[https://github.com/universAAL/remote/tree/master/ri.servicegateway org.universAAL.remote/ri.servicegateway]
+
 ==Installation==
+Because it is basically an API, you need to include the Service Gateway in your app dependenices if you want to use it. When running in an OSGi container, you will need the following bundles:
+*...OSGi Compendium... (Included in most uAAL Karaf features)
+*...An implementation for OSGi HTTP Service... (OPS4J Pax Web is usually included by default in the uAAL Karaf distros. Otherwise install feature ''http'' or all the needed bundles independently)
+*...Middleware bundles...
+*org.universAAL.ontology/ont.profile/x.y.z
+*org.universAAL.ontology/ont.security/x.y.z
+*org.universAAL.security/security.authenticator.userPassword.client/x.y.z (Not a bundle, use ''wrap:'')
+*org.universAAL.remote/ri.servicegateway/x.y.z
+However the easiest way is to simply install the Service Gateway karaf feature (''uAAL-RI.Service.Gateway'') from the Remote Interoperability Karaf features.
+
 ==Configuration==
+The Service Gateway does not require any configuration of its own, but the HTTP Service implementation may require some set up. For instance, for Pax Web, its configuration parameters can be found on https://ops4j1.jira.com/wiki/display/paxweb/Basic+Configuration .
+
+==How to use the Service Gateway==
+To register your own servlet using the Service Gateway, you must first include it as a dependency. Then you have to implement a class that acts like a servlet, but it has to extend the abstract class <code>org.universAAL.ri.servicegateway.GatewayPort</coed> from the Internet Gateway. Then it has to implement the following methods in order to set up your servlet:
+*<code>doGet(HttpServletRequest, HttpServletResponse)</code> or <code>doPost(HttpServletRequest, HttpServletResponse)</code>: Which is of course where you perform your servlet stuff (as you would do with javax.servlet).
+*<code>dataDir()</code>: This must return the path to a system folder where you store any resource you will use in your servlet.
+*<code>url()</code>: This must return the "context" of the URL, where your servlet will be accessible (e.g. returning "uaal" would place the servlet in ''http://localhost:8080/uaal'').
+Once your implementation is ready, you can register it and make it active by first creating an instance that passes the uAAL ModuleContext, and then calling <code>.register()</code>. You can unregister whenever you want by calling <code>.unregister()</code> to that same instance.
