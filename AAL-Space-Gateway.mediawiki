@@ -112,57 +112,7 @@ In ASG component used several configuration properties (usually located in rundi
 * export-security-constraint-allow - regex expressions of serviceClassURIs which can be exported from space
 * import-security-constraint-deny - regex expressions of serviceClassURIs which cannot be imported into space
 * export-security-constraint-deny - regex expressions of serviceClassURIs which cannot be exported from space
-<!--
-===Test cases===
-The ASG was tested with two running instances: a sample is available at support SVN: support\trunk\samples\smp.ri.gateway.communicator with one instance on a PC and another instance on OSGi-over-Android.
---><!--
-== Mobile ASG ==
-===Black box description===
-User's near-body mobile AAL space needs also such an ASG functionality that must be activated on a mobile device worn or carried, as soon as the user leaves the home environment.
-Thus, a Mobile ASG would be based on a smartphone or a Tablet PC.
-The Mobile ASG component will provide the necessary functionality for mobile devices to exchange data with other AAL spaces such as home, office or car environments, providing this way an unobtrusive and transparent way of AAL service delivery across different AAL spaces for the end-users.
-Inhabitants of an AAL space, leaving their (local, stable) space will have the opportunity to carry useful data (e.g., personal measurements) and have access to services by using their mobile devices. 
 
-===Bundles===
-''The mobile ASG is supposed to run on native Android, therefore no OSGi bundles will be provided. The Mobile ASG is used in Android as a library that is identical to the Gateway Communicator (except for the bundle Activator and the initialization method)''
- 
-===Requirements===
-* '''RC5_TR2''': ''A mechanism for integration of different hardware communication protocols''
-
-===Features===
-''see features of [[AAL Space Gateway#Feautures 3|ASG-ASG communication]].''
-
-===Design decisions & Specification===
-Following the ASG-ASG communication previously described, the Mobile ASG will invoke the AAL Space Management with some diversifications that imply specific design considerations due to the constraints introduced by mobile terminals and networks. In particular, the major constraints considered that have to be confronted are:
-* Non-persistent Internet connectivity,
-*limited computational power, and
-*limited power resource vs. energy consumption.
-In particular, non-persistent Internet connection, due to inconsistencies while moving (e.g. on the road, from place to place), depends on the network provider coverage as well as on the connection speed. This shortcoming may confine significantly the frequency of communication along with the amount of transferred data through/from the Mobile AAL Space. In this regard, when Internet connection is not available or sporadically lost, some important AAL Space services could be initiated/triggered via SMS messages (push SMS model).
-
-Additionally, the limited computational power that a Mobile AAL Space typically shall offer (in comparison with more advanced AAL space infrastructures, e.g. at home or at the office) is another issue that mobile device users may face. This shortcoming implies that the design of the Mobile ASG shall be based on lightweight computational models, offering also the means to access a variety of external AAL services that will enrich the functionalities (in terms of computational capabilites) provided through the Mobile AAL Space.
-
-Energy consumption of the Mobile ASG has to be also eliminated due to power constraints that typically mobile devices have. To tackle this constraint, the Mobile ASG shall employ lightweight protocols for data communication, as well as the means for optimizing connectivity issues, in order to reduce the communication cost that is responsible for major energy consumption.
-
-===Implementation===
-====Development plan====
-{|  border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
-! align="left" bgcolor="#DDDDDD" | Plan
-! align="left" bgcolor="#DDDDDD" | Description
-! align="left" bgcolor="#DDDDDD" | Status
-|-
-|  after native Android is available
-| Porting ASG-ASG communicator to native Android
-|  done
-|-
-|}
-
-===Test cases===
-==== Mobile ASG – Home ASG Case: BAN - Home ====
-A heart failure patient is constantly being monitored through a wearable system comprising of several biosensors measuring for example his blood pressure, heart rate, ECG, etc. The wearable system formulates a Body Area Nertwork (BAN). The BAN constitutes a Mobile AAL Space that offers unobtrusive monitoring services to the patient during his outdoor and indoor activities. In his home environment, the patient has access to additional AAL services (beyond those offered by the BAN AAL Space) through his Home AAL Space. Some services offered by the Home AAL Space, e.g. related to disease management and patient motivation, require having access to the data recorded through the BAN AAL Space. Thus, when the user returns to his home environment after his outdoor activities, the data collected through the Mobile AAL Space shall become available to the relevant services of the Home AAL Space for the required processing.
-
-==== Mobile ASG – Mobile ASG Case: Car - BAN ====
-The heart failure patient mentioned above leaves his home environment wearing his BAN. In his current outdoor activity, he uses his car. The car constitutes another Mobile AAL Space that encapsulates several sensors and services targeting safety aspects, e.g. nearest car or obstacle aproximation sensors, GPS, cameras for stress or hypovigilance detection, etc. At the current time being and for this particular user, reliable stress detection is very important, due to his disease. In this regard, the Car AAL Space has to communicate with the BAN AAL Space to request data, such as the heart rate of the patient, which (combined with the analysis performed on the images captured by the cameras of the Car AAL Space) may reinforce the accuracy in stress detection through information fusion.
--->
 == ASG-ASG with Multi-tenant feature ==
 
 ===Black box description===
@@ -243,18 +193,6 @@ Where:
 
 # At the moment only the following configuration are supported < connection-mode = SERVER , routing-mode = ROUTER > and < connection-mode = CLIENT, routing-mode = FORWARD >
 # GW simulating the house environment must be configured as < connection-mode = CLIENT, routing-mode = FORWARD >, while the GW simulating the cloud environment must be configured as  < connection-mode = SERVER , routing-mode = ROUTER >
-<!--
-===Test cases===
-We tested the ASG-MT with the following nodes running on the same machine:
-* 1 Coordinator of AALSpace 1 running ASG server side
-* 2 Coordinator of AALSpace 2 (id 9999) and AALSpace 3 (id 1010) running ASG client side
-We verified that the ASG server sided is managing multiple connections by using the following karaf shell command:
- universaal:tenant
-with the output:
- --------Tenants connected to this instance----------
- Tenant ID: 9999 - Tenant Description:myHome2
- Tenant ID: 1010 - Tenant Description:myHome3
--->
 
 === Roadmap ===
 
@@ -263,14 +201,3 @@ The follwing point are the missing features that will improve the quality of the
 * GW must be execute on the node of AAL Space with the Coordinator role, the middleware should support the execution of the GW on a different node
 * Tenant Manager must be running on the same node where the GW is running and it cannot be accessed by other node: we should implement the Tenant Manager by means of the "control bus"
 * "Control bus" should be exported by the GW, but it requires that the creation of the "control bus"
-<!--
-== Chapters ==
-
-*[[Remote Interoperability Expert Group|Introduction to the Remote Interoperability Expert Group]]
-*[[Design Decisions|General Design Decisions from Consolidation Process]]
-*[[AAL Space Gateway|The AAL Space Gateway in universAAL]] 
-*[[Remote Administration|Support for Remote Administration of AAL Spaces]] 
-*[[Tools|Tools]]
-*[[Remote API|Remote API]]
-*[[Keep Alive|Remote Keep Alive]]
--->
