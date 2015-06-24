@@ -30,3 +30,11 @@ To register your own servlet using the Service Gateway, you must first include i
 *<code>dataDir()</code>: This must return the path to a system folder where you store any resource you will use in your servlet.
 *<code>url()</code>: This must return the "context" of the URL, where your servlet will be accessible (e.g. returning "uaal" would place the servlet in ''http://localhost:8080/uaal'').
 Once your implementation is ready, you can register it and make it active by first creating an instance that passes the uAAL ModuleContext, and then calling <code>.register()</code>. You can unregister whenever you want by calling <code>.unregister()</code> to that same instance.
+===Security===
+The Service Gateway can set up HTTP Basic authentication by default. When you receive a call to <code>doPost</code> or <code>doGet</code> the first thing you should do is a call to its own inherited <code>handleAuthorization(HttpServletRequest, HttpServletResponse)</code> method. It will check the authentication and return <code>true</code> if it succeeded. The authorized users are managed by the [https://github.com/universAAL/security/wiki/User-Authentication-and-Session-Management#UserPassword_Client_Library Security Authenticator User-Password Client].
+If you are interested, you can obtain the values of the credentials with:
+
+ String authHeader = req.getHeader("Authorization");
+ String[] userPass = getUserAndPass(authHeader);
+
+Where the userPass is a 2 item array with the user login and password, decoded from the HTTP Basic "Authorization" header (it is not encrypted, HTTP Basic simply encodes them together in Base64).
