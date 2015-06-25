@@ -28,7 +28,7 @@ The ASG with multi-tenant feature provides the following features:
 
 ===Artifacts===
 The following Maven artifact from the Remote Interoperability repository implements the AAL Space Gateway.
-*[https://github.com/universAAL/remote/tree/master/ri.gateway.multitenant '''org.universAAL.remote/ri.gateway.multitenant''']
+*[https://github.com/universAAL/remote/tree/master/ri.gateway.multitenant org.universAAL.remote/'''ri.gateway.multitenant''']
 
 == Installation ==
 The AAL Space Gateway does not require any additional installations other than the universAAL middleware and itself.
@@ -64,3 +64,31 @@ At the moment only the following combination of modes are supported <code>connec
 == Tenant-aware applications ==
 The multi-tenancy support is a feature of the middleware, however, it cannot come into play unless in conjunction with the AAL Space Gateway (or the R-API, but that's another story). It has been remarked that the AAL Space Gateway deployed in a server side can deliver communication to an arbitrary set of tenants. But it is actually the applications running in the server side AAL Space the ones that decide which tenant they want to communicate with.
 
+The API that enables this is provided by the middleware. Each tenant is identified with a "Scope" (i.e. Scope = Tenant ID). When sending messages (events or requests), applications can set the scopes they want to communicate to. By default, if no scope is set, it will be forwarded to all tenants. Setting one or more scopes will forward to those tenants. And setting a specific tenant (ScopedResource.ONLY_LOCAL_SCOPE) will keep the message within the server AAL Space only. Take into account that applications running in the client side also have access to this API, but the scopes will be overwritten by the ASG, so they are useless there. The following code example is for ContextEvent but is applicable to ServiceRequest as well:
+
+ ContextEvent event=new ContextEvent(...);
+ // This sets the event to be only local, not sent to tenants
+ event.addScope(ScopedResource.ONLY_LOCAL_SCOPE);
+ // Remove all scopes set so far (this would send to all tenants)
+ event.clearScopes();
+ // Add one or more explicit destination scopes
+ event.addScope(destinationScope1);
+ event.addScope(destinationScope2);
+
+The other half of the feature is receiving events or calls from tenant applications to a server application. In this case you can find out which tenant sent this message. Again, the following code is for a ContextEvent received in a Context subscriber, but is also available in a ServiceCall received by a Service callee.
+
+ // Check if it contains scopes
+ boolean scoped=event.isScoped();
+ // Get the list of all the scopes of an event
+ List<String> scopes = event.getScopes();
+ // Check if it would be delivered to a tenant (not the same as containing that scope)
+ boolean willsend=event.isSerializableTo(destinationScope1)
+
+Note that the presence of a scope in an event/request doesn't necessarily mean it will be transferred there. To find out, use the method <code>isSerializableTo()</code>, whose javadoc states:
+
+''Check whether if this ScopedResource may be sent to a destination scope 
+*Deny if the origin is the destination candidate (this will cause message loops)
+*Deny if the destinations do contain ScopedResource.ONLY_LOCAL_SCOPE (tenant-aware application has decided this message is only local)
+*Allow if the destinations are empty (non-tenant-aware application has generated the message / no tenant restrictions)
+*Deny if the destinations are not empty and do not contain the candidate destination
+*Allow if the destinations are not empty and contain the candidate destination.''
