@@ -1,41 +1,11 @@
-== ASG-ASG communication ==
-
-===Black box description===
-This software artifact will provide the needed level of connectivity and exchange of functionality and data between two AAL spaces. The '''A'''AL '''S'''pace '''G'''ateway ('''ASG''') will allow the remote invocation of a bundle that belongs to a different AAL Space.
-
-With the remote invocation, an AAL Space can have access to functionality and data that run and belong to another AAL Space. This component will implement all protocols and communication links in order to allow this functionality. Communication is encrypted.
-
-
-===Design decisions & Specification===
-The communication between two AAL Spaces should be performed transparently to the AAL users. For this reason, there is need for introducing an AAL Space Gateway on top of the middleware that should handle requests from and to AAL Spaces.
-
-The AAL Space Gateway (henceforth ASG) will play the role of a proxy that will be installed on top of the middleware and provide connectivity between AAL Spaces. For example let the following figure:
-
-where two AAL Spaces (Space A and Space B) are connected through the ASG. Each Space contains its ASG, n nodes that belong to the local space (noted as Node 1 to Node n) and an ASG node that represents the access to the other AAL Space. This ASG node is a bundle that belongs to a different AAL Space, and a call to it will cause the ASG to search and invoke the AAL Space that contains it.
-
-When a service request is performed within a space, a message is broadcasted to the service bus for obtaining the node that represents the service. If the obtained node belongs to another AAL Space (nodes with the four vertical lines), then the middleware forwards the request to the ASG. ASG in conjunction with the UPnP Gateway is responsible for searching the AAL Space where the remote service belongs to (amongst the registered spaces). When the request reaches the AAL Space and its ASG that the bundle belongs, then it is forwarded to the appropriate bus of the middleware as in the figure:
-
-The ASG is also responsible for forwarding the incoming from the external world requests to the appropriate buses of the middleware, and then the bundle execution is performed locally.
-
-The ASG should be integrated into the [http://forge.universaal.org/wiki/middleware:Design Decisions_from_Consolidation#AAL_Spaces AAL Space Management], as in the following figure:
-
-= ASG-ASG with Multi-tenant feature =
-
 ==Description==
-This software artifact provides the needed level of connectivity and exchange of functionality and data between multiple AAL spaces. The ASG gateway with the multi-tenant feature extends the features provided by the ASG, in particular the ASG with the multi-tenant feature comes in two flavors:
-* the client side is a node deployed in a location (e.g. house, apartment), it is a node joining an AALSpace and its role is to receive messages (context, service) from the ASG server side and to forward them to the local context and service bus. Moreover, the ASG client side forwards messages (context, service) from nodes in the same space to the ASG server side. 
-* the server side manages multiple ASG client side, the server side receives messages from the ASG client side or it can send messages to a specific ASG client side.
-A node can be provisioned with the ASG with the multi-tenant feature. The node can be configured in order to act as:
-* server (ASG server side)
-* client (ASG client side)
+This software artifact provides the needed level of connectivity and exchange of functionality and data between multiple AAL spaces. The The AAL Space Gateway (henceforth ASG) functionality is extended with the multi-tenant feature supporting two modes of operation:
+*'''Client (Tenant) side''': The client ASG deployed in a "tenant" (e.g. house, apartment) represents the local AALSpace, and its role is to receive messages (context, service) from the ASG server side and to forward them to the local context and service bus. Moreover, the ASG client side forwards messages (context, service) from nodes in the local space to the ASG server side. 
+*'''Server side''': The server side ASG manages multiple ASG clients (Tenants). The server side receives messages from the ASG client side, and it can send messages to a specific ASG client side, a set of them, all or none.
 Figure below reports an example of a possible configuration of the ASG with the multi-tenant feature
 
 [[https://raw.githubusercontent.com/wiki/universAAL/remote/MultiTenant.jpg|600px|Multi Tenant]]
 
-In the figure we have:
-* 3 AAL spaces composed by 2 nodes each
-* 2 ASG client side, the clients know in advance the ip address and the port of the ASG server side.
-* a ASG server side
 <!--
 Moreover, the universAAL Middleware has been extended with a new manager named Tenant Manager (registered as SharedObject). The role of the Tenant Manager is to provide simple API in order to:
 * register new tenants (or ASG Client side)
@@ -57,18 +27,16 @@ The ASG with multi-tenant feature provides the following features:
 * Tenant Manager for inspecting programmatically multiple ASG client sides
 
 ===Artifacts===
-{|  border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
-! align="left" bgcolor="#DDDDDD" colspan="2" | Artifact: ''Multi tenant gateway''
-|-
-|  Maven artefact
-| org.universAAL.remote.multitenant / ri.gateway.multitenant
-|-
-|  SVN Address
-| [http://forge.universaal.org/svn/rinterop/branches/multi-tenant-gw/ri.gateway.communicator ''&lt;svn&gt;''/rinterop/branch/multi-tenant-gw/ri.gateway.communicator]
-|-
-|}
+The following Maven artifact from the Remote Interoperability repository implements the AAL Space Gateway.
+*[https://github.com/universAAL/remote/tree/master/ri.gateway.multitenant '''org.universAAL.remote/ri.gateway.multitenant''']
 
-=== Configuration ===
+== Installation ==
+The AAL Space Gateway does not require any additional installations other than the universAAL middleware and itself.
+*...Middleware bundles...
+*org.universAAL.remote/ri.gateway.multitenant/x.y.z
+Another way to include the ASG is to use the AAL Space Gatewy Karaf feature (''uAAL-RI.Service.Gateway'') from the Remote Interoperability features.
+
+== Configuration ==
 The component can load several gateway instances, one for each properties files found inside the folder ''{config folder}\ri.gateway.multitenant'' (config folder is usually ''/etc'' in Karaf). The properties file must look as follows:
 
  remote-gateway-socket={IP or HOSTNAME}
@@ -92,3 +60,7 @@ Where:
 *''routing-mode'': Specifies if the ASG is acting as '''router''' or '''forward'''
 
 At the moment only the following combination of modes are supported <code>connection-mode=SERVER routing-mode=ROUTER</code> and <code>connection-mode=CLIENT routing-mode=FORWARD</code>. The ASG in the house environment must be configured with <code>connection-mode=CLIENT routing-mode=FORWARD</code>, while the ASG in the cloud environment must be configured as  <code>connection-mode=SERVER routing-mode=ROUTER</code>
+
+== Tenant-aware applications ==
+The multi-tenancy support is a feature of the middleware, however, it cannot come into play unless in conjunction with the AAL Space Gateway (or the R-API, but that's another story). It has been remarked that the AAL Space Gateway deployed in a server side can deliver communication to an arbitrary set of tenants. But it is actually the applications running in the server side AAL Space the ones that decide which tenant they want to communicate with.
+
