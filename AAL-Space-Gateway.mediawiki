@@ -34,7 +34,7 @@ The following Maven artifact from the Remote Interoperability repository impleme
 The AAL Space Gateway does not require any additional installations other than the universAAL middleware and itself.
 *...Middleware bundles...
 *org.universAAL.remote/ri.gateway.multitenant/x.y.z
-Another way to include the ASG is to use the AAL Space Gatewy Karaf feature (''uAAL-RI.Service.Gateway'') from the Remote Interoperability features.
+Another way to include the ASG is to use the AAL Space Gatewy Karaf feature (''uAAL-RI.Gateway.Multitenant'') from the Remote Interoperability features.
 
 == Configuration ==
 The component can load several gateway instances, one for each properties files found inside the folder ''{config folder}\ri.gateway.multitenant'' (config folder is usually ''/etc'' in Karaf). The properties file must look as follows:
@@ -48,6 +48,7 @@ The component can load several gateway instances, one for each properties files 
  connection-mode={SERVER|CLIENT}
  hash-key={encryption-key}
  routing-mode={ROUTER or FORWARD}
+ security-definition-file={path to security config file}
 
 Where:
 *''remote-gateway-socket'': Specifies the IP or the hostname to use for binding the TCP server Socket in case that it is running in server mode, otherwise the IP or hostname where the Server is waiting for connection
@@ -58,8 +59,43 @@ Where:
 *''export-security-constraint-deny'': Regex expressions of serviceClassURIs which cannot be exported from space
 *''connection-mode'': Specifies if the ASG can be either a '''client''' or '''server''' 
 *''routing-mode'': Specifies if the ASG is acting as '''router''' or '''forward'''
+*''security-definition-file'': The absolute path (e.g. <code>file:///C:/Users/.../ri.gateway.multitenant/AcceptALL.ttl</code>) to a Turtle (ttl) file defining the security permissions. See Security section below.
 
 At the moment only the following combination of modes are supported <code>connection-mode=SERVER routing-mode=ROUTER</code> and <code>connection-mode=CLIENT routing-mode=FORWARD</code>. The ASG in the house environment must be configured with <code>connection-mode=CLIENT routing-mode=FORWARD</code>, while the ASG in the cloud environment must be configured as  <code>connection-mode=SERVER routing-mode=ROUTER</code>
+
+== Security restrictions ==
+As you can see in the Configuration section above, there are 2 types of options you can set to define restrictions over what can or can not be forwarded through the Gateway:
+
+'''Import/export-security-constraint-deny/allow''': This set of 4 configuration properties allow to define which ''Services'' in the Service Bus can be exported or imported through the Gateway. Each can take the value of a regular expression against which all Service profiles will be matched. If these are built on a Service class that matches the expression, the security rule will apply.
+
+For instance, if you define in ''import-security-constraint-deny'' an expression that will match ''http://ontology.universaal.org/PhThing.owl#DeviceService'', that means that all external service profiles that build upon any Service that extends DeviceService will not be visible within the AAL Space of this Gateway.
+
+'''security-definition-file''': This allows for more granularity in the security restrictions. It must point to an absolute path of a security configuration file. This file must be in Turtle format (''.ttl'' extension). Its content is a RDF representation of the security restrictions. You can see it better with the following example:
+
+ @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+ @prefix : <http://ontology.universAAL.org/Gateway.owl#> .
+ _:BN000000  :exportPolicy "Whitelist"^^xsd:string ;
+   :exportMatches [
+ a <http://ontology.universAAL.org/Context.owl#ContextEventPattern>
+ ] ;
+   :importPolicy "Whitelist"^^xsd:string ;
+   :importMatches [
+ a <http://ontology.universAAL.org/Context.owl#ContextEventPattern>
+ ] ;
+   :inboundPolicy "Whitelist"^^xsd:string ;
+   :inboundMatches [
+ a <http://ontology.universAAL.org/Context.owl#ContextEvent>
+ ] ;
+   :outboundPolicy "Whitelist"^^xsd:string ;
+   :outboundMatches [
+ a <http://ontology.universAAL.org/Context.owl#ContextEvent>
+ ] .
+
+It is basically a Blank Node with 4 (Policy) + 4 (Matches) properties:
+*''exportPolicy'', ''importPolicy'', ''inboundPolicy'' and ''outboundPolicy'': Must have a String value of either "Whitelist" or "Blacklist". They define whether to allow or deny, respectively, the elements described "Matches" properties. The "export" and "import" policies are for receiver elements (Context Patterns and Service Profiles) and the "inbound" and "outbound" policies are for sender elements (Context Events and Service Requests).
+*''exportMatches'', ''importMatches'', ''inboundMatches'' and ''outboundMatches'': Must contain an ontological description against which each interaction through the gateway will be matched. That is, if an element that has to be "imported/exported" or sent "inbound/outbound" matches the description in the respective property, it will be treated as described in the "Policy" property (blocked if "Blacklist", allowed if "Whitelist").
+
+The example shown above would always allow to export local Context Subscribers and import external Context Subscribers, and allow incoming and outgoing ContextEvents. You can find other examples that allow or deny everything in https://github.com/universAAL/remote/tree/master/ri.gateway.multitenant/src/test/resources , but take into account that there is currently a bug in version 3.3.0 that does not allow these last 2 examples.
 
 == Tenant-aware applications ==
 The multi-tenancy support is a feature of the middleware, however, it cannot come into play unless in conjunction with the AAL Space Gateway (or the R-API, but that's another story). It has been remarked that the AAL Space Gateway deployed in a server side can deliver communication to an arbitrary set of tenants. But it is actually the applications running in the server side AAL Space the ones that decide which tenant they want to communicate with.
