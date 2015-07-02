@@ -63,7 +63,7 @@ Where:
 
 At the moment only the following combination of modes are supported <code>connection-mode=SERVER routing-mode=ROUTER</code> and <code>connection-mode=CLIENT routing-mode=FORWARD</code>. The ASG in the house environment must be configured with <code>connection-mode=CLIENT routing-mode=FORWARD</code>, while the ASG in the cloud environment must be configured as  <code>connection-mode=SERVER routing-mode=ROUTER</code>
 
-== Security restrictions ==
+=== Security restrictions ===
 As you can see in the Configuration section above, there are 2 types of options you can set to define restrictions over what can or can not be forwarded through the Gateway:
 
 '''Import/export-security-constraint-deny/allow''': This set of 4 configuration properties allow to define which ''Services'' in the Service Bus can be exported or imported through the Gateway. Each can take the value of a regular expression against which all Service profiles will be matched. If these are built on a Service class that matches the expression, the security rule will apply.
@@ -95,7 +95,7 @@ It is basically a Blank Node with 4 (Policy) + 4 (Matches) properties:
 *''exportPolicy'', ''importPolicy'', ''inboundPolicy'' and ''outboundPolicy'': Must have a String value of either "Whitelist" or "Blacklist". They define whether to allow or deny, respectively, the elements described "Matches" properties. The "export" and "import" policies are for receiver elements (Context Patterns and Service Profiles) and the "inbound" and "outbound" policies are for sender elements (Context Events and Service Requests).
 *''exportMatches'', ''importMatches'', ''inboundMatches'' and ''outboundMatches'': Must contain an ontological description against which each interaction through the gateway will be matched. That is, if an element that has to be "imported/exported" or sent "inbound/outbound" matches the description in the respective property, it will be treated as described in the "Policy" property (blocked if "Blacklist", allowed if "Whitelist").
 
-The example shown above would always allow to export local Context Subscribers and import external Context Subscribers, and allow incoming and outgoing ContextEvents. You can find other examples that allow or deny everything in https://github.com/universAAL/remote/tree/master/ri.gateway.multitenant/src/test/resources , but take into account that there is currently a bug in version 3.3.0 that does not allow these last 2 examples.
+The example shown above would always allow to export local Context Subscribers and import external Context Subscribers, and allow incoming and outgoing ContextEvents. You can find other examples that allow or deny everything [https://github.com/universAAL/remote/tree/master/ri.gateway.multitenant/src/test/resources here] , but take into account that there is currently a bug in version 3.3.0 that does not allow these last 2 examples.
 
 == Tenant-aware applications ==
 The multi-tenancy support is a feature of the middleware, however, it cannot come into play unless in conjunction with the AAL Space Gateway (or the R-API, but that's another story). It has been remarked that the AAL Space Gateway deployed in a server side can deliver communication to an arbitrary set of tenants. But it is actually the applications running in the server side AAL Space the ones that decide which tenant they want to communicate with.
