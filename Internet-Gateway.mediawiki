@@ -15,7 +15,7 @@ This component provides an API for
 * GET and POST support for REST Web Services
 === Artifacts ===
 The following Maven artifacts from the [https://github.com/universAAL/remote Remote Interoperability repository] is the implementation of the Internet Gateway:
-*[https://github.com/universAAL/remote/tree/master/ri.internetgateway '''org.universAAL.remote/ri.internetgateway''']
+*[https://github.com/universAAL/remote/tree/master/ri.internetgateway org.universAAL.remote/'''ri.internetgateway''']
 
 == Installation ==
 Because this is an API, you have to use it in your code, for which you will need to include the dependency to the Internet Gateway (the one described above).
@@ -25,6 +25,7 @@ When running universAAL, you will need to include that bundle and also its depen
 *org.apache.axis2/org.apache.axis2.osgi/1.5.2 (optional)
 *xerces/xercesImpl/2.10.0 (optional)
 *org.apache.axis/axis/1.4
+*org.universAAL.remote/ri.internetgateway/x.y.z
 
 == Parsing the web service ==
 
