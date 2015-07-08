@@ -54,7 +54,7 @@ Covering the points 3 and 4 means having some kind of translation to and from "l
 == Multi-tenancy and "Cloud" deployment ==
 Recent deployments required universAAL to be installed at centralized servers where universAAL nodes connect to through the Internet, and access applications installed in the server side as if they were in their own network. This is achieved as well by the [[AAL-Space-Gateway]], but introducing the concept of Tenant. Each of the "remote" nodes connecting to the universAAL "server" has to be considered member of the AAL Space deployed in the server, but not of any of the other remote AAL Spaces. At the same time, applications in the server AAL Space must have control over which of all the other remote AAL Spaces they access. This is solved by the introduction of the concept of "Tenant ID", also known (in the code) as "Scope".
 
-[[https://raw.githubusercontent.com/wiki/universAAL/remote/Multitenancy.png]]
+[[https://raw.githubusercontent.com/wiki/universAAL/remote/Multitenancy.png|600px|Multitenancy]]
 
 Each remote AAL Space connects, through their own AAL Space Gateway, to the server AAL Space own Gateway. The remote spaces identify with their own, different Tenant ID (or Scope) while the server space has a neutral, "local" ID. Applications in a remote space can only interact with applications in their own space and applications in the server. Applications in the server that are "tenant-aware" (they can specify the Scope they want) can interact with applications in the server, and with applications in either one, some, all or none of the remote spaces.
 
