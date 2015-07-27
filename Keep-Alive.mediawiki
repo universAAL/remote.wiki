@@ -50,10 +50,12 @@ Both sender and receiver are configured directly on the system properties (in Ka
 |-
 | colspan="3" |  org.universAAL.ri.keepalive.receiver.period
 |-
-|Period, in hours, with which the signal event reception is evaluated for all senders (e.g '''2''' means it checks for missing senders every 2 hours). It is recommended that the value is higher than that of the sender configuration.
+|Period, in hours*, with which the signal event reception is evaluated for all senders (e.g '''2''' means it checks for missing senders every 2 hours). It is recommended that the value is higher than that of the sender configuration.
 |Integer
 |2
 |}
+
+''<nowiki>*</nowiki> Because of a bug in release version 3.3.0 this period is not a multiplier of 1 hour, but of 36 seconds. This is fixed from 3.3.1-SNAPSHOT onwards.''
 
 In addition to this parameter, the receiver also accepts a configuration file for setting up email reports about missing nodes. The absence of this configuration file or any of its configuration parameters inside it will disable the generation of these email warnings. The file should be placed in ''{configFolder}/ri.keepalive/keepalive.mail.properties'' and contain the following properties:
 
