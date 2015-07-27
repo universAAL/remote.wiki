@@ -59,7 +59,9 @@ Where:
 *''export-security-constraint-deny'': Regex expressions of serviceClassURIs which cannot be exported from space
 *''connection-mode'': Specifies if the ASG can be either a '''client''' or '''server''' 
 *''routing-mode'': Specifies if the ASG is acting as '''router''' or '''forward'''
-*''security-definition-file'': The absolute path (e.g. <code>file:///C:/Users/.../ri.gateway.multitenant/AcceptALL.ttl</code>) to a Turtle (ttl) file defining the security permissions. See Security section below.
+*''security-definition-file'': The absolute path (e.g. <code>file:///C:/Users/.../ri.gateway.multitenant/AcceptALL.ttl</code>) to a Turtle (ttl) file* defining the security permissions. See Security section below.
+
+''<nowiki>*</nowiki> After version 3.3.1-SNAPSHOT this property is optional. Not setting it will disable the security definition permissions, allowing any communication authorized by the other methods.
 
 At the moment only the following combination of modes are supported <code>connection-mode=SERVER routing-mode=ROUTER</code> and <code>connection-mode=CLIENT routing-mode=FORWARD</code>. The ASG in the house environment must be configured with <code>connection-mode=CLIENT routing-mode=FORWARD</code>, while the ASG in the cloud environment must be configured as  <code>connection-mode=SERVER routing-mode=ROUTER</code>
 
