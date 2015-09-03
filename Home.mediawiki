@@ -42,3 +42,6 @@ Allows uAAL applications to publish HTTP Servlets in a very straight-forward way
 
 ==[[Keep Alive]]==
 This basic keep-alive mechanism is intended for multi-tenant scenarios were a centralized node that manages an arbitrary number of tenants has to be aware of some of the tenants being no longer active. 
+
+==[[Remote Deployment]]==
+Using Apache ACE it's possible to deploy and update bundles installed in remote uAAL instances, all managed from a central server.
