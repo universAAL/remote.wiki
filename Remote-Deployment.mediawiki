@@ -1,5 +1,5 @@
 ==Description==
-Thanks to Karaf, it is possible to automate to some degree the installation and update of bundles (at least during startup). But to enable manual deployment and update of bundles in several remote uAAL instances, we included Apache ACE (Instead of trying to develop a new uAAL Manager from scratch).
+Thanks to Karaf, it is possible to automate to some degree the installation and update of bundles (at least during startup). But to enable manual deployment and update of bundles in several remote uAAL instances, we included [http://ace.apache.org/index.html Apache ACE] (Instead of trying to develop a new uAAL Manager from scratch).
 
 ===Features===
 *N_SCALA_1: A remote maintenance tool should be available to perform the update of several thousands of installation almost automatically.
@@ -22,9 +22,7 @@ Notice that unlike uAAL Managers, the Middleware is not required. Versions can b
 Another way to include ACE in a Target is to use the ACE Karaf feature (''uAAL-RI.Ace.Target'') from the Remote Interoperability features.
 
 ===Server===
-TBC
-
-The ACE Server is also composed of bundles, but due to its complexity, and to avoid intermingling with uAAL, it is not provided as a Karaf feature. Instead, the Server can be run as a standalone executable, available for download from ''here''. Once downloaded, execute ''ace.bat'' and access the URL as configured (see below). We recommend running ACE server only when you want to make use of it, but it can be kept running in the server if you wish and can afford the resources.
+The ACE Server is also composed of bundles, but due to its complexity, and to avoid intermingling with uAAL, it is not provided as a Karaf feature. Instead, the Server can be run as a standalone executable, available for download from ''here''. Once downloaded, execute ''ace.bat'' and access the URL as configured (see below). We recommend running ACE server only when you want to make use of it, but it can be kept running in the server if you wish and can afford the resources. It can also be run alongside a uAAL instance, provided that the configured ports do not collide.
 
 ==Configuration==
 
@@ -50,29 +48,25 @@ The ACE target bundle reads from the system properties, which can be set as usua
 |}
 
 ===Server===
-TBC
-
-The ACE Server has many modules and consequently many configuration options. Unfortunately there is no documentation explaining all of them, but the standalone server that we made available ''here'' is already configured for common operation. You may want to change these properties however:
-
-TBC
+The ACE Server has many modules and consequently many configuration options. Unfortunately there is no documentation explaining all of them, but the standalone server that we made available ''here'' is already configured for common operation. You will want to change the port on which the server is deployed, by editing the arguments in ''ace.bat''. By default it is set to 58080.
 
 ===Security===
-By default, there is no security applied to the connection of targets to servers. To make sure that targets access a legitimate server, and that ony legitimate targets connect to it, it is possible to enable [http://ace.apache.org/docs/using-basic-auth.html HTTP Basic Authentication] and [http://ace.apache.org/docs/using-client-certificates.html Certificate-based SSL Authentication].
+By default, there is no security applied to the connection of targets to servers. To make sure that targets access a legitimate server, and that only legitimate targets connect to it, it is possible to enable [http://ace.apache.org/docs/using-basic-auth.html HTTP Basic Authentication] and [http://ace.apache.org/docs/using-client-certificates.html Certificate-based SSL Authentication].
 
-Also, once you access the ACE server interface for the first time with the default user (''d'') and password (''f'') we recommend you [http://ace.apache.org/docs/user-management-guide.html change the users] that can access the interface.
+Also, once you access the ACE server interface for the first time, you will have to access with one of the default '''user'''/'''password''' pairs: '''d'''/'''f''' and '''uaal'''/'''uaal'''. We recommend you [http://ace.apache.org/docs/user-management-guide.html change the users] that can access the interface after you log in for the first time.
 
 ==How to use ACE==
-Everything there is to know about Apache ACE is available at its [http://ace.apache.org/index.html homepage] and [http://ace.apache.org/docs/index.html documentation]. In a nutshell, once you have several targets configured and running, connected to one server, you connect to that server interface URL (e.g. http://localhost:8080/ace) and:
+Everything there is to know about Apache ACE is available at its [http://ace.apache.org/index.html homepage], [https://ace.apache.org/docs/user-guide.html user guide] and [http://ace.apache.org/docs/index.html documentation]. In a nutshell, once you have several targets configured and running, connected to one server, you connect to that server interface URL (e.g. http://localhost:58080/ace) and:
 #Authenticate as a user
 #Click "Retrieve" to get current status of server and connected targets (you can do this any time)
-#Add Bundles to deploy, in the left column
+#Add Bundles to deploy, in the left column (or in the ''store'' folder of the executable)
 #Create Features (do not mistake for Karaf features!) in the second column
 #Create Distributions in the third column
 #Assign Bundles (or Bundles versions if you want to be more specific) to Features, by drag and drop.
 #Assign Features to Distributions, by drag and drop
-#Deploy Distributions to Targets in the last column. The bundles assigned to the feature, assigned to the distribution will be deployed there. If there are updates to any step, it will be reflected in the target.
+#Deploy Distributions to Targets in the last column. The bundles assigned to the feature, assigned to the distribution, will be deployed there. If there are updates to any step, it will be reflected in the target.
 
 ===Relation to Multitenancy===
 There is no relationship between Remote Deployment and Multitenancy. You may think that Targets are like Tenants, but actually you can manage several uAAL instances that are ACE Targets without being tenants nor having a uAAL Multitenant Server. Because you can run the ACE server without having uAAL.
 
-However, when you ''do have a Multitenancy scenario'', and you want to manage each of your tenants as a ACE Target, we recommend that you use the Tenant ID (a.k.a Scope) as the ACE Target ID.
+However, when you '''do have''' a Multitenancy scenario, and you want to manage each of your tenants as a ACE Target, we recommend that you use the Tenant ID (a.k.a Scope) as the ACE Target ID.
