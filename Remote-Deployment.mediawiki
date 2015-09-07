@@ -53,7 +53,7 @@ The ACE Server has many modules and consequently many configuration options. Unf
 ===Security===
 By default, there is no security applied to the connection of targets to servers. To make sure that targets access a legitimate server, and that only legitimate targets connect to it, it is possible to enable [http://ace.apache.org/docs/using-basic-auth.html HTTP Basic Authentication] and [http://ace.apache.org/docs/using-client-certificates.html Certificate-based SSL Authentication].
 
-Also, once you access the ACE server interface for the first time, you will have to access with one of the default '''user'''/'''password''' pairs: '''d'''/'''f''' and '''uaal'''/'''uaal'''. We recommend you [http://ace.apache.org/docs/user-management-guide.html change the users] that can access the interface after you log in for the first time.
+Also, once you access the ACE server interface for the first time, you will have to access with one of the default '''user'''/'''password''' pairs: '''d'''/'''f''' or '''uaal'''/'''uaal'''. We recommend you [http://ace.apache.org/docs/user-management-guide.html change the users] that can access the interface after you log in for the first time.
 
 ==How to use ACE==
 Everything there is to know about Apache ACE is available at its [http://ace.apache.org/index.html homepage], [https://ace.apache.org/docs/user-guide.html user guide] and [http://ace.apache.org/docs/index.html documentation]. In a nutshell, once you have several targets configured and running, connected to one server, you connect to that server interface URL (e.g. http://localhost:58080/ace) and:
