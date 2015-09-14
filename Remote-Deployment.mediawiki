@@ -22,7 +22,7 @@ Notice that unlike uAAL Managers, the Middleware is not required. Versions can b
 Another way to include ACE in a Target is to use the ACE Karaf feature (''uAAL-RI.Ace.Target'') from the Remote Interoperability features.
 
 ===Server===
-The ACE Server is also composed of bundles, but due to its complexity, and to avoid intermingling with uAAL, it is not provided as a Karaf feature. Instead, the Server can be run as a standalone executable, available for download from [[https://github.com/universAAL/tools/tree/master/ace_server the Tools repository]]. Once downloaded, execute ''ace.bat'' or ''ace.sh'' and access the URL as configured (see below). We recommend running ACE server only when you want to make use of it, but it can be kept running in the server if you wish and can afford the resources. It can also be run alongside a uAAL instance, provided that the configured ports do not collide.
+The ACE Server is also composed of bundles, but due to its complexity, and to avoid intermingling with uAAL, it is not provided as a Karaf feature. Instead, the Server can be run as a standalone executable, available for download from [https://github.com/universAAL/tools/tree/master/ace_server the Tools repository]. Once downloaded, execute ''ace.bat'' or ''ace.sh'' and access the URL as configured (see below). We recommend running ACE server only when you want to make use of it, but it can be kept running in the server if you wish and can afford the resources. It can also be run alongside a uAAL instance, provided that the configured ports do not collide.
 
 ==Configuration==
 
@@ -48,7 +48,7 @@ The ACE target bundle reads from the system properties, which can be set as usua
 |}
 
 ===Server===
-The ACE Server has many modules and consequently many configuration options. Unfortunately there is no documentation explaining all of them, but the standalone server that we made available [[https://github.com/universAAL/tools/tree/master/ace_server here]] is already configured for common operation. You will want to change the port on which the server is deployed, by editing the arguments in ''ace.bat'' or ''ace.sh''. By default it is set to 58080.
+The ACE Server has many modules and consequently many configuration options. Unfortunately there is no documentation explaining all of them, but the standalone server that we made available [https://github.com/universAAL/tools/tree/master/ace_server here] is already configured for common operation. You will want to change the port on which the server is deployed, by editing the arguments in ''ace.bat'' or ''ace.sh''. By default it is set to 58080.
 
 ===Security===
 By default, there is no security applied to the connection of targets to servers. To make sure that targets access a legitimate server, and that only legitimate targets connect to it, it is possible to enable [http://ace.apache.org/docs/using-basic-auth.html HTTP Basic Authentication] and [http://ace.apache.org/docs/using-client-certificates.html Certificate-based SSL Authentication].
