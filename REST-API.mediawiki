@@ -130,7 +130,7 @@ The REST API works by handling the basic uAAL-based resources: Spaces representi
 | rowspan="2" | {url}/uaal/spaces
 | GET
 | 
-| Space (list)
+| Space (json/xml list)
 |-
 | POST
 | Space
@@ -143,7 +143,7 @@ The REST API works by handling the basic uAAL-based resources: Spaces representi
 {url}/uaal/spaces/{myspace}/service
 |-
 | PUT
-| Space
+| Space (json/xml)
 | 
 |-
 | DELETE
@@ -159,23 +159,23 @@ The REST API works by handling the basic uAAL-based resources: Spaces representi
 | rowspan="2" | {url}/uaal/spaces/{myspace}/context/publishers
 | GET
 | 
-| Publisher (list)
+| Publisher (json/xml list)
 |-
 | POST
-| Publisher
+| Publisher (json/xml)
 | 
 |-
 | rowspan="4" | {url}/uaal/spaces/{myspace}/context/publishers/{mypub}
 | GET
 | 
-| Publisher
+| Publisher (json/xml)
 |-
 | POST
-| ContextEvent
+| ContextEvent (text/plain Turtle)
 | 
 |-
 | PUT
-| Publisher
+| Publisher (json/xml)
 | 
 |-
 | DELETE
@@ -185,19 +185,19 @@ The REST API works by handling the basic uAAL-based resources: Spaces representi
 | rowspan="2" | {url}/uaal/spaces/{myspace}/context/subscribers
 | GET
 | 
-| Subscriber (list)
+| Subscriber (json/xml list)
 |-
 | POST
-| Subscriber
+| Subscriber (json/xml)
 | 
 |-
 | rowspan="3" | {url}/uaal/spaces/{myspace}/context/subscribers/{mysub}
 | GET
 | 
-| Subscriber
+| Subscriber (json/xml)
 |-
 | PUT
-| Subscriber
+| Subscriber (json/xml)
 | 
 |-
 | DELETE
@@ -213,23 +213,23 @@ The REST API works by handling the basic uAAL-based resources: Spaces representi
 | rowspan="2" | {url}/uaal/spaces/{myspace}/service/callers
 | GET
 | 
-| Caller (list)
+| Caller (json/xml list)
 |-
 | POST
-| Caller
+| Caller (json/xml)
 | 
 |-
 | rowspan="4" | {url}/uaal/spaces/{myspace}/service/callers/{mycer}
 | GET
 | 
-| Caller
+| Caller (json/xml)
 |-
 | POST
-| ServiceRequest
-| ServiceResponse
+| ServiceRequest (text/plain Turtle)
+| ServiceResponse (text/plain Turtle)
 |-
 | PUT
-| Caller
+| Caller (json/xml)
 | 
 |-
 | DELETE
@@ -239,7 +239,7 @@ The REST API works by handling the basic uAAL-based resources: Spaces representi
 | rowspan="2" | {url}/uaal/spaces/{myspace}/service/callees
 | GET
 | 
-| Callee (list)
+| Callee (json/xml list)
 |-
 | POST
 | Callee
@@ -248,14 +248,14 @@ The REST API works by handling the basic uAAL-based resources: Spaces representi
 | rowspan="4" | {url}/uaal/spaces/{myspace}/service/callees/{mycee}
 | GET
 | 
-| Callee
+| Callee (json/xml)
 |-
 | POST
-| ServiceResponse
+| ServiceResponse (text/plain Turtle)
 | 
 |-
 | PUT
-| Callee
+| Callee (json/xml)
 | 
 |-
 | DELETE
@@ -263,11 +263,26 @@ The REST API works by handling the basic uAAL-based resources: Spaces representi
 | 
 |}
 
+===Callbacks===
+For server-to-client communication you can register callbacks where appropriate: Context Subscribers and Service Callees, where your client will receive Context Events and Service Calls, respectively. For this you must register a callback endpoint. You can pass a generic callback endpoint to your whole space when you post it, or individual '''optional''' callback endpoints for each Subscriber or Callee. In the latter case these more specific endpoints override the one of the space.
+
+Whenever a Context Event or Service Call has to be sent to Subscriber or Callee, it will be sent through that endpoint. There are two types of endpoints.
+*If the value you passed is a URL, then the Context Event or Service Call will be sent there as the text/plain-encoded, Turtle-formatted, body of a HTTP POST request.
+*Otherwise it will be considered a Google Cloud Messaging key, and it will be sent as a GCM message there, with the appropriate fields:
+**method: SENDC or CALLS
+**to: ID of the Subscriber or Callee
+**param: RDF Turtle serialization of the Event or Call
+
+Remember that when a Service Call arrives at your Callee endpoint, you need to return a response. Do this by sending the Turtle-serialized ServiceResponse to the POST method of your Callee URL. This ServiceResponse must have a property '''http://ontology.universAAL.org/uAAL.owl#originCall''' witht he value of the URI of the Service Call that you got.
+
 ===Format of Body elements===
-POST and PUT methods need a properly formatted resource as input in the HTTP request body. Some of the REST API methods also return values in their body. These are some examples for each of the resources, in XML (application/xml) and JSON (application/json). All the "link" elements can be removed because they will be ignored anyway.
+POST and PUT methods need a properly formatted resource as input in the HTTP request body. Some other REST API methods also return values in their body. These are some examples for each of the resources, in JSON (application/json) and XML (application/xml). All the "link" elements can be removed because they will be ignored anyway.
+
+In some other methods the inputs or outputs are directly uAAL elements: ContextEvent, ServiceRequest and ServiceResponse. In these cases, use 'text/plain;charset=UTF-8' as content type, and the value is the RDF Turtle serialization of those elements. 
 
 '''Space'''
-<code><nowiki>
+
+ <code><nowiki>
  {
    "space": {
      "@id": "23",
@@ -288,9 +303,9 @@ POST and PUT methods need a properly formatted resource as input in the HTTP req
      ]
    }
  }
-</nowiki></code>
+ </nowiki></code>
 
-<nowiki>
+ <nowiki>
  <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
  <space id="23">
      <link href="/uaal/spaces/23" rel="self"/>
@@ -298,17 +313,118 @@ POST and PUT methods need a properly formatted resource as input in the HTTP req
      <link href="/uaal/spaces/23/service" rel="service"/>
      <callback>callbackURLorGCMkey</callback>
  </space>
-</nowiki>
+ </nowiki>
 
+'''Publisher'''
 
-==Reference==
+ <nowiki>
+ {
+  "publisher": {
+    "@id": "6",
+    "link": {
+      "@href": "/uaal/spaces/23/context/publishers/6",
+      "@rel": "self"
+    },
+    "providerinfo": "Java-encoded Serialization of ContextProvider. Check CALLEE for example of right serial format."
+  } 
+ }
+ </nowiki>
 
+ <nowiki>
+ <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+ <publisher id="6">
+    <link href="/uaal/spaces/23/context/publishers/6" rel="self"/>
+    <providerinfo>XML-encoded Serialization of ContextProvider. Check CALLEE for example of right serial format</providerinfo>
+ </publisher>
+ </nowiki>
 
+'''Subscriber'''
 
-===Receiving Callbacks from the Remote API - Android===
+ <nowiki>
+ {
+  "subscriber": {
+    "@id": "6",
+    "link": {
+      "@href": "/uaal/spaces/23/context/subscribers/6",
+      "@rel": "self"
+    },
+    "callback": "callbackURLorGCMkey",
+    "pattern": "Java-encoded Serialization of ContextEventPattern. Check CALLEE for example of right serial format."
+  }
+ }
+ </nowiki>
 
-==Examples==
+ <nowiki>
+ <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+ <subscriber id="6">
+    <link href="/uaal/spaces/23/context/subscribers/6" rel="self"/>
+    <callback>callbackURLorGCMkey</callback>
+    <pattern>XML-encoded Serialization of ContextEventPattern. Check CALLEE for example of right serial format.</pattern>
+ </subscriber>
+ </nowiki>
 
+'''Caller'''
+
+ <nowiki>
+ {
+  "callee": {
+    "@id": "6",
+    "link": {
+      "@href": "/uaal/spaces/23/service/callees/6",
+      "@rel": "self"
+    },
+    "callback": "callbackURLorGCMkey",
+    "profile": "\n@prefix owl: <http://www.w3.org/2002/07/owl#> .\n@prefix ns: <http://www.daml.org/services/owl-s/1.1/Profile.owl#> .\n@prefix ns1: <http://www.daml.org/services/owl-s/1.1/Service.owl#> .\n@prefix ns2: <http://ontology.universAAL.org/ProfilingServer.owl#> .\n@prefix ns3: <http://ontology.universAAL.org/Profile.owl#> .\n@prefix : <http://www.daml.org/services/owl-s/1.1/Process.owl#> .\n_:BN000000 ns1:presentedBy ns2:servA ;\n  a ns:Profile ;\n  ns:has_process ns2:servAProcess ;\n  ns:hasResult [\n    :withOutput (\n      [\n        a :OutputBinding ;\n        :toParam ns2:argAo ;\n        :valueForm \"\"\"\n          @prefix : <http://ontology.universAAL.org/Service.owl#> .\n          _:BN000000 a :PropertyPath ;\n            :thePath (\n              <http://ontology.universAAL.org/Profile.owl#controls>\n            ) .\n          \"\"\"^^<http://www.w3.org/1999/02/22-rdf-syntax-ns#XMLLiteral>\n      ]\n    ) ;\n    a :Result\n  ] ;\n  ns:hasOutput (\n    ns2:argAo\n  ) .\nns2:argAo a :Output ;\n  :parameterType \"http://ontology.universAAL.org/Profile.owl#User\"^^<http://www.w3.org/2001/XMLSchema#anyURI> .\nns2:servA a ns3:ProfilingService ;\n  <http://ontology.universAAL.org/uAAL.owl#instanceLevelRestrictions> (\n    [\n      a owl:Restriction ;\n      owl:allValuesFrom ns3:User ;\n      owl:onProperty ns3:controls\n    ]\n  ) ;\n  ns1:presents _:BN000000 .\nns3:User a owl:Class .\n"
+  }
+ }
+ </nowiki>
+
+ <nowiki>
+ <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+ <callee id="6">
+    <link href="/uaal/spaces/23/service/callees/6" rel="self"/>
+    <callback>callbackURLorGCMkey</callback>
+    <profile>@prefix owl: &lt;http://www.w3.org/2002/07/owl#&gt; .
+ @prefix ns: &lt;http://www.daml.org/services/owl-s/1.1/Profile.owl#&gt; .
+ @prefix ns1: &lt;http://www.daml.org/services/owl-s/1.1/Service.owl#&gt; .
+ @prefix ns2: &lt;http://ontology.universAAL.org/ProfilingServer.owl#&gt; .
+ @prefix ns3: &lt;http://ontology.universAAL.org/Profile.owl#&gt; .
+ @prefix : &lt;http://www.daml.org/services/owl-s/1.1/Process.owl#&gt; .
+ _:BN000000 ns1:presentedBy ns2:servA ;
+  a ns:Profile ;
+  ns:has_process ns2:servAProcess ;
+  ns:hasResult [
+    :withOutput (
+      [
+        a :OutputBinding ;
+        :toParam ns2:argAo ;
+        :valueForm &quot;&quot;&quot;
+          @prefix : &lt;http://ontology.universAAL.org/Service.owl#&gt; .
+          _:BN000000 a :PropertyPath ;
+            :thePath (
+              &lt;http://ontology.universAAL.org/Profile.owl#controls&gt;
+            ) .
+          &quot;&quot;&quot;^^&lt;http://www.w3.org/1999/02/22-rdf-syntax-ns#XMLLiteral&gt;
+      ]
+    ) ;
+    a :Result
+  ] ;
+  ns:hasOutput (
+    ns2:argAo
+  ) .
+ ns2:argAo a :Output ;
+  :parameterType &quot;http://ontology.universAAL.org/Profile.owl#User&quot;^^&lt;http://www.w3.org/2001/XMLSchema#anyURI&gt; .
+ ns2:servA a ns3:ProfilingService ;
+  &lt;http://ontology.universAAL.org/uAAL.owl#instanceLevelRestrictions&gt; (
+    [
+      a owl:Restriction ;
+      owl:allValuesFrom ns3:User ;
+      owl:onProperty ns3:controls
+    ]
+  ) ;
+  ns1:presents _:BN000000 .
+ ns3:User a owl:Class .</profile>
+ </nowiki>
 
 ==Notes==
 <references />
