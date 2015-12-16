@@ -1,0 +1,156 @@
+==Description==
+The REST API allows to access an instance of universAAL running in a server, by calling the basic functionality of the buses through a fully RESTful API. Only Service and Context buses are usable, there is still no practical use for connecting to the UI bus in this manner.
+
+===Features===
+*General consideration of communication ways and protocols
+*Solutions for data exchange with service providers
+*Access by the user from outside and reaching the user when outside
+*Interoperability with other spaces
+
+===Artifacts===
+The following Maven artifacts, bundles and libraries from the [https://github.com/universAAL/remote Remote Interoperability repository] are all related to the Remote API module.
+*[https://github.com/universAAL/remote/tree/master/ri.rest.manager '''org.universAAL.remote/ri.rest.manager''']: The core of the REST API manager.
+
+==Installation==
+For running the REST API Manager you will need Apache CXF JAXRS implementation. Most recent version can be installed in Karaf with these steps:
+
+#Run Karaf version 3.0.1 to 3.0.3: The latest version of CXF requires osgi packages version > 1.6.0, so Karaf 2.X does not work. Also, binaries of Karaf 3.X versions outside that range are corrupted in Karaf download page.
+#In Karaf, install the CXF feature repo (check if there are newer versions than 3.0.2): '''feature:repo-add http://repo1.maven.org/maven2/org/apache/cxf/karaf/apache-cxf/3.0.2/apache-cxf-3.0.2-features.xml'''
+#Install the feature cxf-jaxrs: '''feature:install cxf-jaxrs'''
+#Install the bundle cxf-rt-transports-http-jetty-3.0.2. It may not be reachable in Maven central repo, so you either need to install locally or deploy the jar.
+#Restart Karaf: The JAXRS feature is susceptible to race conditions and may miss some classes when installing it the first time with these instructions. Restarting Karaf before installing the rest manager ensures that everything is in place.
+#Install the REST manager: Either deploy or install. Step 5 should prevent "Cannot find any registered HttpDestinationFactory from the Bus" start errors. Of course, you need to have universAAL running first. As usual, you need:
+*...Middleware bundles...
+*...An implementation for OSGi HTTP Service... (OPS4J Pax Web is usually included by default in the uAAL Karaf distros. Otherwise install feature ''http'' or all the needed bundles independently)
+*org.apache.derby/derby/10.10.1.1 ([http://db.apache.org/derby/ Apache Derby DB] - see "Persistence" below)
+*com.google.android.gcm/gcm-server/1.0.3 ([https://code.google.com/p/gcm/ Google Cloud Messaging for Android]. Not available in public repositories, it was deployed in [http://depot.universaal.org/nexus/#view-repositories;thirdparty~browsestorage uAAL Nexus]. Add it to your list of repositories)
+*org.universAAL.remote/ri.rest.manager/x.y.z
+
+==Configuration==
+
+The following system properties can be set to configure the REST API Manager. They can be set for instance in Karaf in the system.properties file in /etc. Default values are usually enough, but setting the Server GCM Key to your server's own is important if GCM Push messages are going to be used.
+
+{| border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
+! align="left" bgcolor="#DDDDDD" | Property
+! align="left" bgcolor="#DDDDDD" | Unit
+! align="left" bgcolor="#DDDDDD" | Default
+|-
+| colspan="3" |  org.universAAL.ri.rest.manager.serv.user
+|-
+|User part of the Authorization header used by the Server when sending callbacks to clients.
+|String
+|RemoteAPI
+|-
+| colspan="3" |  org.universAAL.ri.rest.manager.serv.pass
+|-
+|Password part of the Authorization header used by the Server when sending callbacks to clients.
+|String
+|RemoteAPI
+|-
+| colspan="3" |  org.universAAL.ri.rest.manager.gcm.key
+|-
+|Google Cloud Messaging Project Number. Every server that deploys the Remote API Manager will require its number. Details on how to obtain it can be found in http://developer.android.com/google/gcm/gs.html
+|String
+|Test GCM key of UPV
+|-
+| colspan="3" |  org.universAAL.ri.rest.manager.gcm.dry
+|-
+|If true activates the "dry" mode of GCM. In "dry" test mode, the REST API Manager can send push messages to the GCM server, but these are not actually forwarded to the clients.
+|Boolean
+|false
+|-
+| colspan="3" |  org.universAAL.ri.rest.manager.db.class
+|-
+|Fully qualified name (e.g. org.universAAL.ri.api.manager.server.persistence.PersistenceDerby) of the class that implements the database persistence interface. The REST API Manager includes a Derby implementation by default but you can use Bundle Fragments to include other implementations.
+|Class name
+|PersistenceDerby
+|-
+| colspan="3" |  org.universAAL.ri.rest.manager.db.path
+|-
+|Part of the database URL that represents where the database itself will be placed. The type of value may vary depending on the implementation. For the default Derby database, it is the path from the root Derby folder where the DB will be placed. '''Important''': When running in Linux, add a dot at the beginning, for instance: ./RAPIPersistence
+|Database URL
+|/RESTPersistence
+|-
+| colspan="3" |  org.universAAL.ri.rest.manager.db.cryptokey
+|-
+|Boot password used for encrypting the whole database. Encryption depends on the implementation of the database. When using Derby (by default), encryption cannot be turned off. If you do not provide your own Key here, the default one will be used. This must always have the same value: once the DB is created, it is encrypted with this password, it cannot be re/de-crypted unless the key is changed manually in the DB, or the DB is removed. Should be at least 16 characters.
+|String
+|''Ask developer''
+|-
+| colspan="3" |  org.universAAL.ri.rest.manager.db.user
+|-
+|User ID for accessing the DB. The default Derby DB has to be set up with its own properties in order to enable User authentication. Once authentication and users are set up, use this property to define the user accessing the DB. If not set, no user will be used.
+|String
+|None
+|-
+| colspan="3" |  org.universAAL.ri.rest.manager.db.pass
+|-
+|Password of the user for accessing the DB.
+|String
+|None
+|-
+| colspan="3" |  org.universAAL.ri.rest.manager.db.remove
+|-
+|For maintenance purposes, minimum age, in milliseconds, at which the data will be removed in the DB (data older than this will be removed). Negative values disable this feature.
+|Milliseconds (Long-parseable)
+| -1l
+|}
+
+The JAXRS implementation will take care of most HTTP handling, but the HTTP service can be configured according to your needs. Configuration options depend on the implementor of the OSGi Http Service. For Pax Web<ref>Pax Web uses Jetty server. One of the configuration options of Jetty is the Connector class to use. Theoretically, using a SelectChannelConnector suits better uAAL because it is better for lots of clients with scarce connections (also saves memory but dereases response time). However, there is a bug that prevents its usage if using Java JDK versions earlier than 1.7u06. In that case use BlockingChannelConnector</ref>, these can be found on https://ops4j1.jira.com/wiki/display/paxweb/Basic+Configuration .
+
+===Persistence===
+To avoid losing any registered resources if the server goes off for whatever reason, the posted resources are backed up in a database. By default the current implementation uses Apache Derby (see dependencies), and it will be stored in the folder RESTPersistence inside the configured Apache Derby data folder. Removing the database will create a new empty one and require remote nodes to post again. A maintenance feature is included that will remove entries in the database older than a configured period of time (see Configuration).
+
+Additional database implementations can be used by implementing Bundle Fragments that implement the org.universAAL.ri.rest.manager.server.persistence.Persistence interface (check source code).
+
+===Security===
+The REST API uses Basic HTTP Authentication. The "user" part of the Authorization header uniquely identifies your client. The "password" part is a password defined by your own client. This is saved the first time ever your client performs a request, after that it must always be the same. This is used to avoid other clients sending requests on your behalf. Take into account that Basic Authentication does not provide enough security by itself. Therefore it is recommended that an HTTPS connection is provided by the server (for Pax Web check out https://ops4j1.jira.com/wiki/display/paxweb/SSL+Configuration). 
+
+The authentication information is persisted in the Derby Database of the REST API. Thus the DB must also be properly protected. In order to reset a password, a DB administrator can change the value, or remove it to let the client send a new one. Passwords are stored in a separate table and will not be removed by the auto-removal maintenance feature.
+
+When your client receives callbacks from the server, these will carry an Authorization header with the user and password described in Configuration.
+
+===Multi-tenancy===
+The REST API provides support for multi-tenancy in the server. The posted Space (see the API below) is used as the multi-tenancy "scope" in the server. Applications in the server that are multi-tenant-aware can address one, many, all or none of the tenants connected through REST API (just like when they are connected through the multi-tenancy Gateway or R-API). Currently the REST API imposes no restriction on the value of the "user" - and so for the "scope". It can be any arbitrary String so it is up to the clients to provide a value with the format of a "scope".
+
+==Calling the Remote API from your client==
+
+
+===Registering into the server===
+
+
+===Sending Context Events===
+
+
+===Subscribing for Context Events===
+
+
+====Receiving the events - HTTP====
+
+
+====Receiving the events - Android GCM====
+
+
+===Issuing Service Requests===
+
+
+===Providing Service Profiles===
+
+
+====Receiving the call and sending the response - HTTP====
+
+
+====Receiving the call and sending the response - Android GCM====
+
+
+==Reference==
+
+
+
+===Receiving Callbacks from the Remote API - Android===
+
+==Examples==
+
+
+==Notes==
+<references />
