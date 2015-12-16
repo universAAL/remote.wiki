@@ -115,10 +115,10 @@ The REST API provides support for multi-tenancy in the server. The posted Space 
 
 ==REST API==
 {| border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
-! URL
-! METHOD
-! INPUT
-! OUTPUT
+! align="left" bgcolor="#DDDDDD" | URL
+! align="left" bgcolor="#DDDDDD" | METHOD
+! align="left" bgcolor="#DDDDDD" | INPUT
+! align="left" bgcolor="#DDDDDD" | OUTPUT
 |-
 | rowspan="1" | {url}/uaal
 | GET
