@@ -8,6 +8,8 @@
 
 [[Remote API]]
 
+[[REST API]]
+
 ----
 
 [[Internet Gateway]]
