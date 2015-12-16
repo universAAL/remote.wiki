@@ -133,7 +133,7 @@ The REST API works by handling the basic uAAL-based resources: Spaces representi
 | Space (json/xml list)
 |-
 | POST
-| Space
+| Space (json/xml)
 | 
 |-
 | rowspan="3" | {url}/uaal/spaces/{myspace}
@@ -242,7 +242,7 @@ The REST API works by handling the basic uAAL-based resources: Spaces representi
 | Callee (json/xml list)
 |-
 | POST
-| Callee
+| Callee (json/xml)
 | 
 |-
 | rowspan="4" | {url}/uaal/spaces/{myspace}/service/callees/{mycee}
@@ -275,7 +275,7 @@ Whenever a Context Event or Service Call has to be sent to Subscriber or Callee,
 
 Remember that when a Service Call arrives at your Callee endpoint, you need to return a response. Do this by sending the Turtle-serialized ServiceResponse to the POST method of your Callee URL. This ServiceResponse must have a property '''http://ontology.universAAL.org/uAAL.owl#originCall''' witht he value of the URI of the Service Call that you got.
 
-===Format of Body elements===
+===Format of body content===
 POST and PUT methods need a properly formatted resource as input in the HTTP request body. Some other REST API methods also return values in their body. These are some examples for each of the resources, in JSON (application/json) and XML (application/xml). All the "link" elements can be removed because they will be ignored anyway.
 
 In some other methods the inputs or outputs are directly uAAL elements: ContextEvent, ServiceRequest and ServiceResponse. In these cases, use 'text/plain;charset=UTF-8' as content type, and the value is the RDF Turtle serialization of those elements. 
