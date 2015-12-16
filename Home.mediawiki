@@ -34,6 +34,9 @@ A Gateway Manager that connects nodes in different networks so they belong to th
 ==[[Remote API]]==
 The Remote API allows to access an instance of universAAL running in a server, by calling the basic functionality of the buses through a HTTP-accessible API.
 
+==[[REST API]]==
+The REST API allows to access an instance of universAAL running in a server, by calling the basic functionality of the buses through a fully RESTful API.
+
 ==[[Internet Gateway]]==
 A proxy for interacting with remote web services. It provides an API for the communication of uAAL applications with external Web Services.
 
