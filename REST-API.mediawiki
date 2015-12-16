@@ -162,33 +162,106 @@ The REST API provides support for multi-tenancy in the server. The posted Space 
 | POST
 | Publisher
 | 
+|-
+| rowspan="4" | {url}/uaal/spaces/{myspace}/context/publishers/{mypub}
+| GET
+| 
+| Publisher
+|-
+| POST
+| ContextEvent
+| 
+|-
+| PUT
+| Publisher
+| 
+|-
+| DELETE
+| 
+| 
+|-
+| rowspan="2" | {url}/uaal/spaces/{myspace}/context/subscribers
+| GET
+| 
+| Subscriber (list)
+|-
+| POST
+| Subscriber
+| 
+|-
+| rowspan="3" | {url}/uaal/spaces/{myspace}/context/subscribers/{mysub}
+| GET
+| 
+| Subscriber
+|-
+| PUT
+| Subscriber
+| 
+|-
+| DELETE
+| 
+| 
+|-
+| rowspan="1" | {url}/uaal/spaces/{myspace}/service
+| GET
+| 
+| {url}/uaal/spaces/{myspace}/service/callers
+{url}/uaal/spaces/{myspace}/service/callees
+|-
+| rowspan="2" | {url}/uaal/spaces/{myspace}/service/callers
+| GET
+| 
+| Caller (list)
+|-
+| POST
+| Caller
+| 
+|-
+| rowspan="4" | {url}/uaal/spaces/{myspace}/service/callers/{mycer}
+| GET
+| 
+| Caller
+|-
+| POST
+| ServiceRequest
+| ServiceResponse
+|-
+| PUT
+| Caller
+| 
+|-
+| DELETE
+| 
+| 
+|-
+| rowspan="2" | {url}/uaal/spaces/{myspace}/service/callees
+| GET
+| 
+| Callee (list)
+|-
+| POST
+| Callee
+| 
+|-
+| rowspan="4" | {url}/uaal/spaces/{myspace}/service/callees/{mycee}
+| GET
+| 
+| Callee
+|-
+| POST
+| ServiceResponse
+| 
+|-
+| PUT
+| Callee
+| 
+|-
+| DELETE
+| 
+| 
 |}
 
-===Registering into the server===
 
-
-===Sending Context Events===
-
-
-===Subscribing for Context Events===
-
-
-====Receiving the events - HTTP====
-
-
-====Receiving the events - Android GCM====
-
-
-===Issuing Service Requests===
-
-
-===Providing Service Profiles===
-
-
-====Receiving the call and sending the response - HTTP====
-
-
-====Receiving the call and sending the response - Android GCM====
 
 
 ==Reference==
