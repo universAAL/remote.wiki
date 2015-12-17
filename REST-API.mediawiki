@@ -282,7 +282,7 @@ In some other methods the inputs or outputs are directly uAAL elements: ContextE
 
 '''Space'''
 
- <code><nowiki>
+ <nowiki>
  {
    "space": {
      "@id": "23",
@@ -303,7 +303,7 @@ In some other methods the inputs or outputs are directly uAAL elements: ContextE
      ]
    }
  }
- </nowiki></code>
+ </nowiki>
 
  <nowiki>
  <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
