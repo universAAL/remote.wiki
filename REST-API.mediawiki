@@ -367,6 +367,27 @@ In some other methods the inputs or outputs are directly uAAL elements: ContextE
 
  <nowiki>
  {
+  "caller": {
+    "@id": "6",
+    "link": {
+      "@href": "/uaal/spaces/23/service/callers/6",
+      "@rel": "self"
+    }
+  }
+ }
+ </nowiki>
+
+ <nowiki>
+ <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+ <caller id="6">
+    <link href="/uaal/spaces/23/service/callers/6" rel="self"/>
+ </caller>
+ </nowiki>
+
+'''Callee'''
+
+ <nowiki>
+ {
   "callee": {
     "@id": "6",
     "link": {
@@ -424,6 +445,7 @@ In some other methods the inputs or outputs are directly uAAL elements: ContextE
   ) ;
   ns1:presents _:BN000000 .
  ns3:User a owl:Class .</profile>
+ </callee>
  </nowiki>
 
 ==Notes==
