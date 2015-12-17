@@ -1,6 +1,8 @@
 ==Description==
 The REST API allows to access an instance of universAAL running in a server, by calling the basic functionality of the buses through a fully RESTful API. Only Service and Context buses are usable, there is still no practical use for connecting to the UI bus in this manner.
 
+[[REST-API#REST_API | Jump straight to the API]]
+
 ===Features===
 *General consideration of communication ways and protocols
 *Solutions for data exchange with service providers
