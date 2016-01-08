@@ -37,24 +37,22 @@ The AAL Space Gateway does not require any additional installations other than t
 Another way to include the ASG is to use the AAL Space Gateway Karaf feature (''uAAL-RI.Gateway.Multitenant'') from the Remote Interoperability features.
 
 == Configuration ==
-The component can load several gateway instances, one for each `.properties` file found inside the folder ''{config folder}\ri.gateway.multitenant'' (config folder is usually ''/etc'' in Karaf). The properties file must look as follows:
+The component can load several gateway instances, one for each <code>.properties</code> file found inside the folder ''{config folder}\ri.gateway.multitenant'' (config folder is usually ''/etc'' in Karaf). The properties file must look as follows:
 
+ connection-mode={SERVER|CLIENT}
  remote-gateway-host={IP or HOSTNAME}
  socket-port={TCP port number}
- connection-mode={SERVER|CLIENT}
  security-definition-file={absolute file path}
  hash-key={encryption-key}
 
 Where:
-*''remote-gateway-host'': Specifies the IP or the hostname to use for binding the TCP server Socket in case that it is running in server mode, otherwise the IP or hostname where the Server is waiting for connection
+*''connection-mode'': Specifies if the ASG instance can be either a '''client''' or '''server'''. Specifying if the instance is to connect to a server, or be the server respectively. 
+*''remote-gateway-host'': in case the instance is running in SERVER mode, this property specifies the IP or the hostname to use for binding the TCP server socket (if left blank server will bind to all interfaces by default). If the instance is running in CLIENT mode, this property will be used to address the server (provided a SERVER ASG instance is reachable through this address, and port; you may need to configure the network firewall).
 *''socket-port'': Specifies the TCP port that used for accepting connection (when running in server mode) or connecting to (when running in client mode)
-*''connection-mode'': Specifies if the ASG can be either a '''client''' or '''server''' 
 *''security-definition-file'': The absolute path (e.g. <code>file:///C:/Users/.../ri.gateway.multitenant/AcceptALL.ttl</code>) to a Turtle (ttl) file* defining the security permissions. See Security section below. Not setting this property (or if the file is not found) will block all communications.
 *''hash-key'': pre-shared key to encrypt the communication, it should be the same for client and server. In future versions there will be more options, including SSL-like tunneling.
 
 ''<nowiki>*</nowiki> After version 3.3.1-SNAPSHOT this property can be set to the keyword <code>none</code> to disable the security definition permissions, allowing any communication authorized by other methods.
-
-At the moment only the following combination of modes are supported <code>connection-mode=SERVER routing-mode=ROUTER</code> and <code>connection-mode=CLIENT routing-mode=FORWARD</code>. The ASG in the house environment must be configured with <code>connection-mode=CLIENT routing-mode=FORWARD</code>, while the ASG in the cloud environment must be configured as  <code>connection-mode=SERVER routing-mode=ROUTER</code>
 
 === Security restrictions ===
 Defining security restrictions in a turtle file allows for more granularity in the security restrictions, while being able to recycle the file for different connections. It must point to an absolute path of a security configuration file. This file must be in Turtle format (''.ttl'' extension). Its content is a RDF representation of the security restrictions. You can see it better with the following example:
