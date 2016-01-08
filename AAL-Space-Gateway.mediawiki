@@ -34,10 +34,10 @@ The following Maven artifact from the Remote Interoperability repository impleme
 The AAL Space Gateway does not require any additional installations other than the universAAL middleware and itself.
 *...Middleware bundles...
 *org.universAAL.remote/ri.gateway.multitenant/x.y.z
-Another way to include the ASG is to use the AAL Space Gatewy Karaf feature (''uAAL-RI.Gateway.Multitenant'') from the Remote Interoperability features.
+Another way to include the ASG is to use the AAL Space Gateway Karaf feature (''uAAL-RI.Gateway.Multitenant'') from the Remote Interoperability features.
 
 == Configuration ==
-The component can load several gateway instances, one for each properties files found inside the folder ''{config folder}\ri.gateway.multitenant'' (config folder is usually ''/etc'' in Karaf). The properties file must look as follows:
+The component can load several gateway instances, one for each `.properties` file found inside the folder ''{config folder}\ri.gateway.multitenant'' (config folder is usually ''/etc'' in Karaf). The properties file must look as follows:
 
  remote-gateway-host={IP or HOSTNAME}
  socket-port={TCP port number}
