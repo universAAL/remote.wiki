@@ -79,6 +79,12 @@ The following system properties can be set to configure the Remote API Manager. 
 |Boolean
 |false
 |-
+| colspan="3" |  org.universAAL.ri.api.manager.gcm.crypt
+|-
+|Path to a file containing a key for encrypting messages sent through GCM callbacks. Unset to disable.
+|String
+|none
+|-
 | colspan="3" |  org.universAAL.ri.api.manager.db.class
 |-
 |Fully qualified name (e.g. org.universAAL.ri.api.manager.server.persistence.PersistenceDerby) of the class that implements the database persistence interface. The Remote API Manager includes a Derby implementation by default but you can use Bundle Fragments to include other implementations.
@@ -133,7 +139,7 @@ The authentication information is persisted in the Derby Database of the Remote 
 
 If ''org.universAAL.ri.api.manager.hard'' is set to false, this default Basic Authentication is disabled, in which case the authentication and authorization will have to be set up through the Servlet Container (an example: setting HTTPS and client certificates in Pax Web with org.ops4j.pax.web.ssl.clientauthneeded). This is Container-dependent and out of scope of the Remote API, and might require rebuilding the Remote API Manager as a .war. For this to work the Sevlet at org.universAAL.ri.api.manager.server.RemoteServlet needs that the Java Principal after Authentication is properly set by the Container.
 
-When your client receives HTTP POST callbacks from the server, these will carry an Authorization header with the user and password described in Configuration.
+When your client receives HTTP POST callbacks from the server, these will carry an Authorization header with the user and password described in Configuration. Also, for Andorid clients that get callbacks through GCM, thse can be encrypted using the configuration option ''org.universAAL.ri.api.manager.gcm.crypt'' (see Configuration section):
 
 ===Multi-tenancy===
 The Remote API provides support for multi-tenancy in the server. The "user" part of the authentication is used as the multi-tenancy "scope" in the server. Applications in the server that are multi-tenant-aware can address one, many, all or none of the tenants connected through Remote API (just like when they are connected through the multi-tenancy Gateway). Currently the Remote API imposes no restriction on the value of the "user" - and so for the "scope". It can be any arbitrary String so it is up to the clients to provide a value with the format of a "scope".
