@@ -53,6 +53,7 @@ Where:
 *''hash-key'': pre-shared key to encrypt the communication, it should be the same for client and server. In future versions there will be more options, including SSL-like tunneling.
 
 ''<nowiki>*</nowiki> If you want to test a GW server and a client in the same machine, you should set the server host as "localhost" and the client as the loopback address "127.0.0.1" or else it may not work.
+
 ''<nowiki>**</nowiki> After version 3.3.1-SNAPSHOT this property can be set to the keyword <code>none</code> to disable the security definition permissions, allowing any communication authorized by other methods.
 
 === Security restrictions ===
