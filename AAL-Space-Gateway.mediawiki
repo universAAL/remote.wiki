@@ -47,12 +47,13 @@ The component can load several gateway instances, one for each <code>.properties
 
 Where:
 *''connection-mode'': Specifies if the ASG instance can be either a '''client''' or '''server'''. Specifying if the instance is to connect to a server, or be the server respectively. 
-*''remote-gateway-host'': in case the instance is running in SERVER mode, this property specifies the IP or the hostname to use for binding the TCP server socket (if left blank server will bind to all interfaces by default). If the instance is running in CLIENT mode, this property will be used to address the server (provided a SERVER ASG instance is reachable through this address, and port; you may need to configure the network firewall).
+*''remote-gateway-host'': in case the instance is running in SERVER mode, this property specifies the IP or the hostname* to use for binding the TCP server socket (if left blank server will bind to all interfaces by default). If the instance is running in CLIENT mode, this property will be used to address the server (provided a SERVER ASG instance is reachable through this address, and port; you may need to configure the network firewall).
 *''socket-port'': Specifies the TCP port that used for accepting connection (when running in server mode) or connecting to (when running in client mode)
-*''security-definition-file'': The absolute path (e.g. <code>file:///C:/Users/.../ri.gateway.multitenant/AcceptALL.ttl</code>) to a Turtle (ttl) file* defining the security permissions. See Security section below. Not setting this property (or if the file is not found) will block all communications.
+*''security-definition-file'': The absolute path (e.g. <code>file:///C:/Users/.../ri.gateway.multitenant/AcceptALL.ttl</code>) to a Turtle (ttl) file** defining the security permissions. See Security section below. Not setting this property (or if the file is not found) will block all communications.
 *''hash-key'': pre-shared key to encrypt the communication, it should be the same for client and server. In future versions there will be more options, including SSL-like tunneling.
 
-''<nowiki>*</nowiki> After version 3.3.1-SNAPSHOT this property can be set to the keyword <code>none</code> to disable the security definition permissions, allowing any communication authorized by other methods.
+''<nowiki>*</nowiki> If you want to test a GW server and a client in the same machine, you should set the server host as "localhost" and the client as the loopback address "127.0.0.1" or else it may not work.
+''<nowiki>**</nowiki> After version 3.3.1-SNAPSHOT this property can be set to the keyword <code>none</code> to disable the security definition permissions, allowing any communication authorized by other methods.
 
 === Security restrictions ===
 Defining security restrictions in a turtle file allows for more granularity in the security restrictions, while being able to recycle the file for different connections. It must point to an absolute path of a security configuration file. This file must be in Turtle format (''.ttl'' extension). Its content is a RDF representation of the security restrictions. You can see it better with the following example:
