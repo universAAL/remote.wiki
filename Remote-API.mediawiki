@@ -16,7 +16,7 @@ It can be run in any universAAL instance running in OSGi which can expose an HTT
 *...Middleware bundles...
 *...An implementation for OSGi HTTP Service... (OPS4J Pax Web is usually included by default in the uAAL Karaf distros. Otherwise install feature ''http'' or all the needed bundles independently)
 *org.apache.derby/derby/10.10.1.1 ([http://db.apache.org/derby/ Apache Derby DB] - see "Persistence" below)
-*com.google.android.gcm/gcm-server/1.0.2 ([https://code.google.com/p/gcm/ Google Cloud Messaging for Android]. Not available in public repositories, it was deployed in [http://depot.universaal.org/nexus/#view-repositories;thirdparty~browsestorage uAAL Nexus]. Add it to your list of repositories)
+*com.google.android.gcm/gcm-server/1.0.3 ([https://code.google.com/p/gcm/ Google Cloud Messaging for Android]. Not available in public repositories, it was deployed in [http://depot.universaal.org/nexus/#view-repositories;thirdparty~browsestorage uAAL Nexus]. Add it to your list of repositories)
 *org.universAAL.support/uAAL.utils/x.y.z ([https://github.com/universAAL/utilities/tree/master/uAAL.utils Utility library])
 *org.universAAL.remote/ri.api.manager/x.y.z
 
