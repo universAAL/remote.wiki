@@ -14,19 +14,21 @@ The following Maven artifacts, bundles and libraries from the [https://github.co
 *[https://github.com/universAAL/remote/tree/master/ri.rest.manager '''org.universAAL.remote/ri.rest.manager''']: The core of the REST API manager.
 
 ==Installation==
-For running the REST API Manager you will need Apache CXF JAXRS implementation. Most recent version can be installed in Karaf with these steps:
+For running the REST API Manager you will need Apache CXF JAXRS implementation. Follow these steps for installation:
 
-#Run Karaf version 3.0.1 to 3.0.3: The latest version of CXF requires osgi packages version > 1.6.0, so Karaf 2.X does not work. Also, binaries of Karaf 3.X versions outside that range are corrupted in Karaf download page.
-#In Karaf, install the CXF feature repo (check if there are newer versions than 3.0.2): '''feature:repo-add http://repo1.maven.org/maven2/org/apache/cxf/karaf/apache-cxf/3.0.2/apache-cxf-3.0.2-features.xml'''
+#Run Karaf version 3.0.X: The latest versions of CXF require osgi packages version > 1.6.0, so Karaf 2.X does not work. 
+#In Karaf, install the CXF feature repo (this example is with 3.0.2, but check for newer 3.0.X versions): '''feature:repo-add http://repo1.maven.org/maven2/org/apache/cxf/karaf/apache-cxf/3.0.2/apache-cxf-3.0.2-features.xml'''
 #Install the feature cxf-jaxrs: '''feature:install cxf-jaxrs'''
-#Install the bundle cxf-rt-transports-http-jetty-3.0.2. It may not be reachable in Maven central repo, so you either need to install locally or deploy the jar.
-#Restart Karaf: The JAXRS feature is susceptible to race conditions and may miss some classes when installing it the first time with these instructions. Restarting Karaf before installing the rest manager ensures that everything is in place.
+#Install and start the Jetty Transports bundle: '''install mvn:org.apache.cxf/cxf-rt-transports-http-jetty/3.0.2'''
+#Restart Karaf: The JAXRS feature is susceptible to race conditions and may miss some classes when installing it the first time with these instructions. Restarting Karaf before installing the REST manager ensures that everything is in place.
 #Install the REST manager: Either deploy or install. Step 5 should prevent "Cannot find any registered HttpDestinationFactory from the Bus" start errors. Of course, you need to have universAAL running first. As usual, you need:
 *...Middleware bundles...
 *...An implementation for OSGi HTTP Service... (OPS4J Pax Web is usually included by default in the uAAL Karaf distros. Otherwise install feature ''http'' or all the needed bundles independently)
 *org.apache.derby/derby/10.10.1.1 ([http://db.apache.org/derby/ Apache Derby DB] - see "Persistence" below)
 *com.google.android.gcm/gcm-server/1.0.3 ([https://code.google.com/p/gcm/ Google Cloud Messaging for Android]. Not available in public repositories, it was deployed in [http://depot.universaal.org/nexus/#view-repositories;thirdparty~browsestorage uAAL Nexus]. Add it to your list of repositories)
 *org.universAAL.remote/ri.rest.manager/x.y.z
+
+There is still no REST API Karaf feature, but you can install the R-API feature (uAAL-RI.RAPI) from the Remote Interoperability Karaf features, which has the same dependencies, then remove the ''ri.api.manager'' bundle and install the REST one.
 
 ==Configuration==
 
