@@ -16,7 +16,11 @@ The following Maven artifacts, bundles and libraries from the [https://github.co
 ==Installation==
 For running the REST API Manager you will need Apache CXF JAXRS implementation. Follow these steps for installation:
 
-#Run Karaf version 3.0.X: The latest versions of CXF require osgi packages version > 1.6.0, so Karaf 2.X does not work. 
+#Run Karaf version 3.0.X<ref>We currently only have Karaf distos for 2.X. To prepare a 3.0.X distro for uAAL, just download it from Apache Karaf and perform these changes:
+#In the file ''org.apache.karaf.features.cfg'' in ''etc'' folder, add ''mvn:org.universAAL/uAAL.karaf.feature/3.4.1-SNAPSHOT/xml/features'' (or other version you want) to the ''featuresRepositories'' property
+#In the file ''org.ops4j.pax.url.mvn.cfg'' in ''etc'' folder, add the uAAL repos to the ''org.ops4j.pax.url.mvn.repositories'' property (check our distros for example)
+#In the file ''system.properties'' copy the properties under ''#uAAL confifuration'' from one of our distros
+</ref>: The latest versions of CXF require osgi packages version > 1.6.0, so Karaf 2.X does not work. 
 #In Karaf, install the CXF feature repo (this example is with 3.0.2, but check for newer 3.0.X versions): '''feature:repo-add http://repo1.maven.org/maven2/org/apache/cxf/karaf/apache-cxf/3.0.2/apache-cxf-3.0.2-features.xml'''
 #Install the feature cxf-jaxrs: '''feature:install cxf-jaxrs'''
 #Install and start the Jetty Transports bundle: '''install mvn:org.apache.cxf/cxf-rt-transports-http-jetty/3.0.2'''
