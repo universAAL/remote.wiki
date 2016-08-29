@@ -122,7 +122,7 @@ When your client receives callbacks from the server, these will carry an Authori
 The REST API provides support for multi-tenancy in the server. The posted Space (see the API below) is used as the multi-tenancy "scope" in the server. Applications in the server that are multi-tenant-aware can address one, many, all or none of the tenants connected through REST API (just like when they are connected through the multi-tenancy Gateway or R-API). Currently the REST API imposes no restriction on the value of the "scope". It can be any arbitrary String so it is up to the clients to provide a value with the format of a "scope".
 
 ==REST API==
-The REST API works by handling the basic uAAL-based resources: Spaces representing tenants can hold Context Subscribers, Context Publishers, Service Callees and Service Callers. Subscribers and Callees can receive Context Events and Service Calls respectively, and send them to the client through a callback. Publishers and Callers can be used to post Context Events and Service Requests to the server.
+The REST API works by handling the basic uAAL-based resources: Spaces representing tenants can hold Context Subscribers, Context Publishers, Service Callees and Service Callers. Subscribers and Callees can receive Context Events and Service Calls respectively, and send them to the client through a callback. Publishers and Callers can be used to post Context Events and Service Requests to the server. ''(The {url} currently defaults to the host address, port 9000)''
 
 {| border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
 ! align="left" bgcolor="#DDDDDD" | URL
