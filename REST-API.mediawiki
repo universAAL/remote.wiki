@@ -14,7 +14,7 @@ The following Maven artifacts, bundles and libraries from the [https://github.co
 *[https://github.com/universAAL/remote/tree/master/ri.rest.manager '''org.universAAL.remote/ri.rest.manager''']: The core of the REST API manager.
 
 ==Installation==
-For running the REST API Manager you will need Apache CXF JAXRS implementation. You can just install the feature '''uAAL-RI.RESTAPI''' from the Remote Interoperability Karaf features, which includes everything, or you can follow these steps (if you have problems with the feature):
+For running the REST API Manager you will need Apache CXF JAXRS implementation. You can just install the feature ''uAAL-RI.RESTAPI'' from the Remote Interoperability Karaf features, which includes everything, or you can follow these steps (if you have problems with the feature):
 
 #Run Karaf version 3.0.X<ref>We currently only have Karaf distos for 2.X. To prepare a 3.0.X distro for uAAL, just download it from Apache Karaf and perform these changes:
 #In the file ''org.apache.karaf.features.cfg'' in ''etc'' folder, add ''mvn:org.universAAL/uAAL.karaf.feature/3.4.1-SNAPSHOT/xml/features'' (or other version you want) to the ''featuresRepositories'' property
