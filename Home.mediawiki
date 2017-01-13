@@ -3,6 +3,7 @@ This is the main wiki page of the universAAL Remote Interoperability. It deals w
 {| class="uaal_project_id_card" border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
 ! align="left" bgcolor="#DDDDDD" colspan="2" | Links of Interest
 |-
+<!--
 | class="uaal_project_id_card_highlight" bgcolor="#EEEEEE" | GForge Project
 | http://forge.universaal.org/gf/project/rinterop
 |-
@@ -12,6 +13,7 @@ This is the main wiki page of the universAAL Remote Interoperability. It deals w
 | class="uaal_project_id_card_highlight" bgcolor="#EEEEEE" | Forums
 | http://forge.universaal.org/gf/project/rinterop/forum/
 |-
+-->
 | class="uaal_project_id_card_highlight" bgcolor="#EEEEEE" | Continuous Integration
 | http://depot.universaal.org/hudson/job/RI/
 |-
