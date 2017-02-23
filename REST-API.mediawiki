@@ -279,7 +279,7 @@ Whenever a Context Event or Service Call has to be sent to Subscriber or Callee,
 **to: ID of the Subscriber or Callee
 **param: RDF Turtle serialization of the Event or Call
 
-Remember that when a Service Call arrives at your Callee endpoint, you need to return a response. Do this by sending the Turtle-serialized ServiceResponse to the POST method of your Callee URL. This ServiceResponse must have a property '''http://ontology.universAAL.org/uAAL.owl#originCall''' witht he value of the URI of the Service Call that you got.
+Remember that when a Service Call arrives at your Callee endpoint, you need to return a response. The HTTP request you got there will contain a query parameter "o" with an identifier for the Service Call (''something like http://mycallback?o=unique-call-identifier''). First, make sure you reply HTTP OK before sending a response, since the REST API will not expect it until it confirms you got the request. Then, send the Turtle-serialized ServiceResponse to the POST method of your Callee URL, appending a query parameter "o" with the identifier you got before (''something like http://myuaal/uaal/spaces/1/service/callees/2?o=unique-call-identifier''). <!--This ServiceResponse must have a property '''http://ontology.universAAL.org/uAAL.owl#originCall''' witht he value of the URI of the Service Call that you got.-->
 
 ===Format of body content===
 POST and PUT methods need a properly formatted resource as input in the HTTP request body. Some other REST API methods also return values in their body. These are some examples for each of the resources, in JSON (application/json) and XML (application/xml). All the "link" elements can be removed because they will be ignored anyway.
