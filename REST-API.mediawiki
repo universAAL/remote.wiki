@@ -16,7 +16,7 @@ The following Maven artifacts, bundles and libraries from the [https://github.co
 ==Installation==
 For running the REST API Manager you will need to run '''Karaf version 3.X or greater''', and '''Apache CXF JAXRS'''. If you use [Karaf 3.X universAAL distro](https://github.com/universAAL/distro.karaf) you can just install the feature ''uAAL-RI.RESTAPI'' from the Remote Interoperability Karaf features, which includes everything. If you want to use Karaf 4.X or are having trouble with the feature, you can follow these steps (changing CXF version numbers 3.0.2 for the latest one):
 
-#Run Karaf version 3.0.X<ref>We currently only have Karaf distos for 2.X. To prepare a 3.0.X distro for uAAL, just download it from Apache Karaf and perform these changes:
+#Run Karaf version 3.0.X<ref>You can use our 3.0.X distros from distro.karaf repo. But if you want to prepare one yourself, just download it from Apache Karaf and perform these changes:
 #In the file ''org.apache.karaf.features.cfg'' in ''etc'' folder, add ''mvn:org.universAAL/uAAL.karaf.feature/3.4.1-SNAPSHOT/xml/features'' (or other version you want) to the ''featuresRepositories'' property
 #In the file ''org.ops4j.pax.url.mvn.cfg'' in ''etc'' folder, add the uAAL repos to the ''org.ops4j.pax.url.mvn.repositories'' property (check our distros for example)
 #In the file ''system.properties'' copy the properties under ''#uAAL configuration'' from one of our distros
