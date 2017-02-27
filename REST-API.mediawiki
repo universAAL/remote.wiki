@@ -53,6 +53,12 @@ The following system properties can be set to configure the REST API Manager. Th
 |String
 |RemoteAPI
 |-
+| colspan="3" |  org.universAAL.ri.rest.manager.debug.log
+|-
+|If true enables the logging of additional messages that could contain sensitive information about clients. Use it only for testing.
+|Boolean
+|false
+|-
 | colspan="3" |  org.universAAL.ri.rest.manager.gcm.key
 |-
 |Google Cloud Messaging Project Number. Every server that deploys the Remote API Manager will require its number. Details on how to obtain it can be found in http://developer.android.com/google/gcm/gs.html
