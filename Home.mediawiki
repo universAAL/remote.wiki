@@ -30,7 +30,7 @@ This is the main wiki page of the universAAL Remote Interoperability. It deals w
 ==[[Design]]==
 All the design decisions that led to the current implementation of how Remote Interoperability is achieved in universAAL, and to the definition of the different Gateways and Managers that handle or help deal with remote connections.
 
-==[[AAL Space Gateway]]==
+==[[uSpace Gateway]]==
 A Gateway Manager that connects nodes in different networks so they belong to the same uSpace, or connects different independent uSpaces to a centralized uSpace in a server. This enables the deployment of cloud-based solutions by introducing multi-tenancy support.
 
 ==[[Remote API]]==

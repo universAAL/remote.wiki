@@ -2,7 +2,7 @@
 <span style="font-size: medium"> | 
 [[Remote Interoperability Expert Group|1]] 
 [[Design Decisions|2]] 
-[[AAL Space Gateway|3]] 
+[[uSpace Gateway|3]] 
 [[Remote Administration|4]] 
 ['''5''']
 [[Remote API|6]]
@@ -128,7 +128,7 @@ More details can be found in the [http://www.oasis-project.eu/docs/OFFICIAL_DELI
 
 *[[Remote Interoperability Expert Group|Introduction to the Remote Interoperability Expert Group]]
 *[[Design Decisions|General Design Decisions from Consolidation Process]]
-*[[AAL Space Gateway|The uSpace Gateway in universAAL]] 
+*[[uSpace Gateway|The uSpace Gateway in universAAL]] 
 *[[Remote Administration|Support for Remote Administration of uSpaces]] 
 *[[Tools|Tools]]
 *[[Remote API|Remote API]]

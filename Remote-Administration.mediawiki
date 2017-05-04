@@ -1,8 +1,8 @@
-<!--<span style="font-size: small">[[AAL Space Gateway|<< prev]] </span> 
+<!--<span style="font-size: small">[[uSpace Gateway|<< prev]] </span> 
 <span style="font-size: medium"> | 
 [[Remote Interoperability Expert Group|1]] 
 [[Design Decisions|2]] 
-[[AAL Space Gateway|3]] 
+[[uSpace Gateway|3]] 
 ['''4''']
 [[Tools|5]]
 [[Remote API|6]]
@@ -319,7 +319,7 @@ This module can be used by uCC to connect to uStore.
 
 *[[Remote Interoperability Expert Group|Introduction to the Remote Interoperability Expert Group]]
 *[[Design Decisions|General Design Decisions from Consolidation Process]]
-*[[AAL Space Gateway|The uSpace Gateway in universAAL]] 
+*[[uSpace Gateway|The uSpace Gateway in universAAL]] 
 *[[Remote Administration|Support for Remote Administration of uSpaces]] 
 *[[Tools|Tools]]
 *[[Remote API|Remote API]]
