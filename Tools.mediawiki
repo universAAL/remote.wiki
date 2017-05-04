@@ -128,8 +128,8 @@ More details can be found in the [http://www.oasis-project.eu/docs/OFFICIAL_DELI
 
 *[[Remote Interoperability Expert Group|Introduction to the Remote Interoperability Expert Group]]
 *[[Design Decisions|General Design Decisions from Consolidation Process]]
-*[[AAL Space Gateway|The AAL Space Gateway in universAAL]] 
-*[[Remote Administration|Support for Remote Administration of AAL Spaces]] 
+*[[AAL Space Gateway|The uSpace Gateway in universAAL]] 
+*[[Remote Administration|Support for Remote Administration of uSpaces]] 
 *[[Tools|Tools]]
 *[[Remote API|Remote API]]
 *[[Keep Alive|Remote Keep Alive]]

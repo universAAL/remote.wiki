@@ -1,4 +1,4 @@
-This is the main wiki page of the universAAL Remote Interoperability. It deals with the interconnection of AAL Spaces and the "world" outside their network, and also to other AAL Spaces.
+This is the main wiki page of the universAAL Remote Interoperability. It deals with the interconnection of uSpaces and the "world" outside their network, and also to other uSpaces.
 
 {| class="uaal_project_id_card" border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
 ! align="left" bgcolor="#DDDDDD" colspan="2" | Links of Interest
@@ -31,7 +31,7 @@ This is the main wiki page of the universAAL Remote Interoperability. It deals w
 All the design decisions that led to the current implementation of how Remote Interoperability is achieved in universAAL, and to the definition of the different Gateways and Managers that handle or help deal with remote connections.
 
 ==[[AAL Space Gateway]]==
-A Gateway Manager that connects nodes in different networks so they belong to the same AAL Space, or connects different independent AAL Spaces to a centralized AAL Space in a server. This enables the deployment of cloud-based solutions by introducing multi-tenancy support.
+A Gateway Manager that connects nodes in different networks so they belong to the same uSpace, or connects different independent uSpaces to a centralized uSpace in a server. This enables the deployment of cloud-based solutions by introducing multi-tenancy support.
 
 ==[[Remote API]]==
 The Remote API allows to access an instance of universAAL running in a server, by calling the basic functionality of the buses through a HTTP-accessible API.

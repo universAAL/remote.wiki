@@ -1,12 +1,12 @@
 == Description ==
-When the inhabitants of an AAL space decide to use functionality provided by an external entity (web service) from within their AAL space in a seamless way (or the provider is interested that the functionality is provided to the AAL space in a seamless way) then the provider agent must be "proxied" locally. This subcomponent defines the related protocols, provides the necessary interfaces, and plays the proxy role for all such external service agents.
+When the inhabitants of an uSpace decide to use functionality provided by an external entity (web service) from within their uSpace in a seamless way (or the provider is interested that the functionality is provided to the uSpace in a seamless way) then the provider agent must be "proxied" locally. This subcomponent defines the related protocols, provides the necessary interfaces, and plays the proxy role for all such external service agents.
 
 Internet Gateway is not actually a "gateway" per se. It is a proxy for interacting with remote web services. It provides an API for the communication of AAL Services with external Web Services. It supports SOAP Web services that rely on the [http://www.w3.org/TR/wsdl WSDL 1.1] and [http://www.w3.org/TR/wsdl20/ WSDL 2.0] specifications.
 Internet gateway is a proxy for interacting with remote web services. It handles all requests from and to SOAP and REST Web services with a generic API.
 
 [[https://raw.githubusercontent.com/wiki/universAAL/remote/internetGateway.jpg]]
 
-It uses the [http://axis.apache.org/axis2/java/core/index.html Axis2] framework for the communication between the AAL Space and the remote web service.
+It uses the [http://axis.apache.org/axis2/java/core/index.html Axis2] framework for the communication between the uSpace and the remote web service.
 
 === Features ===
 This component provides an API for

@@ -1,40 +1,40 @@
 ==Description==
-This software artifact provides the needed level of connectivity and exchange of functionality and data between multiple AAL spaces. The The AAL Space Gateway (henceforth ASG) functionality is extended with the multi-tenant feature supporting two modes of operation:
-*'''Client (Tenant) side''': The client ASG deployed in a "tenant" (e.g. house, apartment) represents the local AALSpace, and its role is to receive messages (context, service) from the ASG server side and to forward them to the local context and service bus. Moreover, the ASG client side forwards messages (context, service) from nodes in the local space to the ASG server side. 
-*'''Server side''': The server side ASG manages multiple ASG clients (Tenants). The server side receives messages from the ASG client side, and it can send messages to a specific ASG client side, a set of them, all or none.
-Figure below reports an example of a possible configuration of the ASG with the multi-tenant feature
+This software artifact provides the needed level of connectivity and exchange of functionality and data between multiple uSpaces. The The uSpace Gateway (henceforth uSG) functionality is extended with the multi-tenant feature supporting two modes of operation:
+*'''Client (Tenant) side''': The client uSG deployed in a "tenant" (e.g. house, apartment) represents the local uSpace, and its role is to receive messages (context, service) from the uSG server side and to forward them to the local context and service bus. Moreover, the uSG client side forwards messages (context, service) from nodes in the local space to the uSG server side. 
+*'''Server side''': The server side uSG manages multiple uSG clients (Tenants). The server side receives messages from the uSG client side, and it can send messages to a specific uSG client side, a set of them, all or none.
+Figure below reports an example of a possible configuration of the uSG with the multi-tenant feature
 
 [[https://raw.githubusercontent.com/wiki/universAAL/remote/MultiTenant.jpg|600px|Multi Tenant]]
 
 <!--
 Moreover, the universAAL Middleware has been extended with a new manager named Tenant Manager (registered as SharedObject). The role of the Tenant Manager is to provide simple API in order to:
-* register new tenants (or ASG Client side)
+* register new tenants (or uSG Client side)
 * remove an existing tenant
 * list all the existing tenants
 * notify the TenantListeners about relevant events about the tenants
 -->
 ===Features===
-The ASG with multi-tenant feature provides the following features:
-* ServiceCallers from one AAL Space are able to invoke ServiceCallees from another AAL Space;
-* ContextSubscribers from one AAL Space are able to receive ContextEvents from another AAL Space;
-* Solution the least intrusive as possible, it means that almost no changes are made to existing code of application which want to use members of another AAL Space;
-* It is possible to specify security constraints regarding which ServiceCallees/ContextPublisher are accessible from remote AAL Spaces;
-* Process of exporting and importing BusMembers from AAL Spaces is done automatically by the ASG wihtout any other developer activity.
-* the ASG server side manages the connections with multiple ASG clients deployed in different locations (also names tenants)
-* the ASG server assigns a session ID to every connected ASG client, the clients can resume an existing session or create a new session
-* the ASG server routes messages towards the specific ASG client 
-* the ASG clients forwards the messages coming from all the nodes in the same AAL Space towards the ASG server. Currently only the context and service bus messages and sent/received to/from the ASG server/ASG client
-* Tenant Manager for inspecting programmatically multiple ASG client sides
+The uSG with multi-tenant feature provides the following features:
+* ServiceCallers from one uSpace are able to invoke ServiceCallees from another uSpace;
+* ContextSubscribers from one uSpace are able to receive ContextEvents from another uSpace;
+* Solution the least intrusive as possible, it means that almost no changes are made to existing code of application which want to use members of another uSpace;
+* It is possible to specify security constraints regarding which ServiceCallees/ContextPublisher are accessible from remote uSpaces;
+* Process of exporting and importing BusMembers from uSpaces is done automatically by the uSG wihtout any other developer activity.
+* the uSG server side manages the connections with multiple uSG clients deployed in different locations (also names tenants)
+* the uSG server assigns a session ID to every connected uSG client, the clients can resume an existing session or create a new session
+* the uSG server routes messages towards the specific uSG client 
+* the uSG clients forwards the messages coming from all the nodes in the same uSpace towards the uSG server. Currently only the context and service bus messages and sent/received to/from the uSG server/uSG client
+* Tenant Manager for inspecting programmatically multiple uSG client sides
 
 ===Artifacts===
-The following Maven artifact from the Remote Interoperability repository implements the AAL Space Gateway.
+The following Maven artifact from the Remote Interoperability repository implements the uSpace Gateway.
 *[https://github.com/universAAL/remote/tree/master/ri.gateway.multitenant org.universAAL.remote/'''ri.gateway.multitenant''']
 
 == Installation ==
-The AAL Space Gateway does not require any additional installations other than the universAAL middleware and itself.
+The uSpace Gateway does not require any additional installations other than the universAAL middleware and itself.
 *...Middleware bundles...
 *org.universAAL.remote/ri.gateway.multitenant/x.y.z
-Another way to include the ASG is to use the AAL Space Gateway Karaf feature (''uAAL-RI.Gateway.Multitenant'') from the Remote Interoperability features.
+Another way to include the uSG is to use the uSpace Gateway Karaf feature (''uAAL-RI.Gateway.Multitenant'') from the Remote Interoperability features.
 
 == Configuration ==
 The component can load several gateway instances, one for each <code>.properties</code> file found inside the folder ''{config folder}\ri.gateway.multitenant'' (config folder is usually ''/etc'' in Karaf). The properties file must look as follows:
@@ -46,8 +46,8 @@ The component can load several gateway instances, one for each <code>.properties
  hash-key={encryption-key}
 
 Where:
-*''connection-mode'': Specifies if the ASG instance can be either a '''client''' or '''server'''. Specifying if the instance is to connect to a server, or be the server respectively. 
-*''remote-gateway-host'': in case the instance is running in SERVER mode, this property specifies the IP or the hostname* to use for binding the TCP server socket (if left blank server will bind to all interfaces by default). If the instance is running in CLIENT mode, this property will be used to address the server (provided a SERVER ASG instance is reachable through this address, and port; you may need to configure the network firewall).
+*''connection-mode'': Specifies if the uSG instance can be either a '''client''' or '''server'''. Specifying if the instance is to connect to a server, or be the server respectively. 
+*''remote-gateway-host'': in case the instance is running in SERVER mode, this property specifies the IP or the hostname* to use for binding the TCP server socket (if left blank server will bind to all interfaces by default). If the instance is running in CLIENT mode, this property will be used to address the server (provided a SERVER uSG instance is reachable through this address, and port; you may need to configure the network firewall).
 *''socket-port'': Specifies the TCP port that used for accepting connection (when running in server mode) or connecting to (when running in client mode)
 *''security-definition-file'': The absolute path (e.g. <code>file:///C:/Users/.../ri.gateway.multitenant/AcceptALL.ttl</code>) to a Turtle (ttl) file** defining the security permissions. See Security section below. Not setting this property (or if the file is not found) will block all communications.
 *''hash-key'': pre-shared key to encrypt the communication, it should be the same for client and server. In future versions there will be more options, including SSL-like tunneling.
@@ -85,9 +85,9 @@ It is basically a Blank Node with 4 (Policy) + 4 (Matches) properties:
 The example shown above would always allow to export local Context Subscribers and import external Context Subscribers, and allow incoming and outgoing ContextEvents. You can find other examples that allow or deny everything [https://github.com/universAAL/remote/tree/master/ri.gateway.multitenant/src/test/resources here] (but take into account that there is currently a bug in version 3.3.0 that does not allow these last 2 examples).
 
 == Tenant-aware applications ==
-The multi-tenancy support is a feature of the middleware, however, it cannot come into play unless in conjunction with the AAL Space Gateway (or the R-API, but that's another story). It has been remarked that the AAL Space Gateway deployed in a server side can deliver communication to an arbitrary set of tenants. But it is actually the applications running in the server side AAL Space the ones that decide which tenant they want to communicate with.
+The multi-tenancy support is a feature of the middleware, however, it cannot come into play unless in conjunction with the uSpace Gateway (or the R-API, but that's another story). It has been remarked that the uSpace Gateway deployed in a server side can deliver communication to an arbitrary set of tenants. But it is actually the applications running in the server side uSpace the ones that decide which tenant they want to communicate with.
 
-The API that enables this is provided by the middleware. Each tenant is identified with a "Scope" (i.e. Scope = Tenant ID). When sending messages (events or requests), applications can set the scopes they want to communicate to. By default, if no scope is set, it will be forwarded to all tenants. Setting one or more scopes will forward to those tenants. And setting a specific tenant (ScopedResource.ONLY_LOCAL_SCOPE) will keep the message within the server AAL Space only. Take into account that applications running in the client side also have access to this API, but the scopes will be overwritten by the ASG, so they are useless there. The following code example is for ContextEvent but is applicable to ServiceRequest as well:
+The API that enables this is provided by the middleware. Each tenant is identified with a "Scope" (i.e. Scope = Tenant ID). When sending messages (events or requests), applications can set the scopes they want to communicate to. By default, if no scope is set, it will be forwarded to all tenants. Setting one or more scopes will forward to those tenants. And setting a specific tenant (ScopedResource.ONLY_LOCAL_SCOPE) will keep the message within the server uSpace only. Take into account that applications running in the client side also have access to this API, but the scopes will be overwritten by the uSG, so they are useless there. The following code example is for ContextEvent but is applicable to ServiceRequest as well:
 
  ContextEvent event=new ContextEvent(...);
  // This sets the event to be only local, not sent to tenants

@@ -4,7 +4,7 @@
 
 ----
 
-[[AAL Space Gateway]]
+[[uSpace Gateway]]
 
 [[Remote API]]
 
