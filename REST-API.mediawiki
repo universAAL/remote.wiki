@@ -122,7 +122,18 @@ To avoid losing any registered resources if the server goes off for whatever rea
 Additional database implementations can be used by implementing Bundle Fragments that implement the org.universAAL.ri.rest.manager.server.persistence.Persistence interface (check source code).
 
 ===Security===
-The REST API uses Basic HTTP Authentication. The "user" part of the Authorization header uniquely identifies your client. The "password" part is a password defined by your own client. This is saved the first time ever your client performs a request, after that it must always be the same. This is used to avoid other clients sending requests on your behalf. Take into account that Basic Authentication does not provide enough security by itself. Therefore it is recommended that an HTTPS connection is provided by the server (for Pax Web check out https://ops4j1.jira.com/wiki/display/paxweb/SSL+Configuration). 
+The REST API uses Basic HTTP Authentication. The "user" part of the Authorization header uniquely identifies your client. The "password" part is a password defined by your own client. This is saved the first time ever your client performs a request, after that it must always be the same. This is used to avoid other clients sending requests on your behalf. Take into account that Basic Authentication does not provide enough security by itself. Therefore it is recommended that an HTTPS connection is provided by the server. The REST API Feature uses the Jetty server included by default. To configure SSL certificates you can [http://www.eclipse.org/jetty/documentation/current/configuring-ssl.html check this out] but for actually enabling SSL you need to set [https://ops4j1.jira.com/wiki/spaces/paxweb/pages/12059277/SSL+Configuration this configuration].
+
+In short, you need to set these properties in configuration file ''org.ops4j.pax.web.cfg'' in ''etc/'' folder:
+ org.osgi.service.http.enabled=false
+ org.osgi.service.http.secure.enabled=true
+ org.ops4j.pax.web.ssl.keystore={path to your keystore}
+ org.ops4j.pax.web.ssl.password={password to your keystore}
+ org.ops4j.pax.web.ssl.keypassword={key password to your keystore}
+ org.osgi.service.http.port.secure={port for ssl}
+
+And then set the ''org.universAAL.ri.rest.manager.serv.host'' property in ''system.properties'' in ''/etc'' folder to be a relative path (e.g. /example) instead of an absolute one (e.g. <nowiki>http://yourserver.com:9000/example</nowiki>). The API will then be deployed according to your settings (e.g. <nowiki>https://yourserver.com:{port for ssl}/cxf/example</nowiki>). Notice the '''/cxf''' node in the path. This is because of using relative host name, which is necessary to accept the SSL configuration<ref>You can change '''/cxf''' to any other string you prefer: Create or edit a file in ''/etc'' called org.apache.cxf.osgi.cfg with the content org.apache.cxf.servlet.context=/somethingelse . You may need to set in ''system.properties'' this: ''cxf.config.file.url=file:///{path to the org.apache.cxf.osgi.cfg}''
+ or this: ''cxf.config.file=./etc/org.apache.cxf.osgi.cfg''</ref>.
 
 The authentication information is persisted in the Derby Database of the REST API. Thus the DB must also be properly protected. In order to reset a password, a DB administrator can change the value, or remove it to let the client send a new one. Passwords are stored in a separate table and will not be removed by the auto-removal maintenance feature.
 
