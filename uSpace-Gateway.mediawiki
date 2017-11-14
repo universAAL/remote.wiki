@@ -1,5 +1,5 @@
 ==Description==
-This software artifact provides the needed level of connectivity and exchange of functionality and data between multiple uSpaces. The The uSpace Gateway (henceforth uSG) functionality is extended with the multi-tenant feature supporting two modes of operation:
+Also known as the Multi-Tenant Gateway (MTGW), this software artifact provides the needed level of connectivity and exchange of functionality and data between multiple uSpaces. The The uSpace Gateway (henceforth uSG) functionality is extended with the multi-tenant feature supporting two modes of operation:
 *'''Client (Tenant) side''': The client uSG deployed in a "tenant" (e.g. house, apartment) represents the local uSpace, and its role is to receive messages (context, service) from the uSG server side and to forward them to the local context and service bus. Moreover, the uSG client side forwards messages (context, service) from nodes in the local space to the uSG server side. 
 *'''Server side''': The server side uSG manages multiple uSG clients (Tenants). The server side receives messages from the uSG client side, and it can send messages to a specific uSG client side, a set of them, all or none.
 Figure below reports an example of a possible configuration of the uSG with the multi-tenant feature
@@ -18,13 +18,16 @@ The uSG with multi-tenant feature provides the following features:
 * ServiceCallers from one uSpace are able to invoke ServiceCallees from another uSpace;
 * ContextSubscribers from one uSpace are able to receive ContextEvents from another uSpace;
 * Solution the least intrusive as possible, it means that almost no changes are made to existing code of application which want to use members of another uSpace;
-* It is possible to specify security constraints regarding which ServiceCallees/ContextPublisher are accessible from remote uSpaces;
+* It is possible to specify security constraints regarding which ServiceCallees/ContextPublisher are accessible from remote uSpaces, as well as the specific message interchanged.
 * Process of exporting and importing BusMembers from uSpaces is done automatically by the uSG wihtout any other developer activity.
 * the uSG server side manages the connections with multiple uSG clients deployed in different locations (also names tenants)
 * the uSG server assigns a session ID to every connected uSG client, the clients can resume an existing session or create a new session
 * the uSG server routes messages towards the specific uSG client 
 * the uSG clients forwards the messages coming from all the nodes in the same uSpace towards the uSG server. Currently only the context and service bus messages and sent/received to/from the uSG server/uSG client
 * Tenant Manager for inspecting programmatically multiple uSG client sides
+* Each instance is capable of running multiple servers and clients, allowing for cloud to cloud connections, as well as different configuration (i.e., security constrains) connections.
+* Capability to cache messages before connecting, and after first connection, for connection robustness in unreliable networks.
+* Configurable security channels, including custom cypering as well as SSL encryption.
 
 ===Artifacts===
 The following Maven artifact from the Remote Interoperability repository implements the uSpace Gateway.
@@ -43,14 +46,25 @@ The component can load several gateway instances, one for each <code>.properties
  remote-gateway-host={IP or HOSTNAME}
  socket-port={TCP port number}
  security-definition-file={absolute file path}
- hash-key={encryption-key}
+ cipher.class={Class name of cipher protocol to use}
+ timeout={Time expressed in miliseconds, default 5000}
+ pre-connection-cache={true,false, default:false}
+ cache-max-size={number of messages to be cached, negative means infinite, default: -1}
+ server-threads={number of server threads dealing with connections; default:1}
+ export-attempts={number of export attempts, negative means infinite, default:3}
 
 Where:
 *''connection-mode'': Specifies if the uSG instance can be either a '''client''' or '''server'''. Specifying if the instance is to connect to a server, or be the server respectively. 
 *''remote-gateway-host'': in case the instance is running in SERVER mode, this property specifies the IP or the hostname* to use for binding the TCP server socket (if left blank server will bind to all interfaces by default). If the instance is running in CLIENT mode, this property will be used to address the server (provided a SERVER uSG instance is reachable through this address, and port; you may need to configure the network firewall).
 *''socket-port'': Specifies the TCP port that used for accepting connection (when running in server mode) or connecting to (when running in client mode)
 *''security-definition-file'': The absolute path (e.g. <code>file:///C:/Users/.../ri.gateway.multitenant/AcceptALL.ttl</code>) to a Turtle (ttl) file** defining the security permissions. See Security section below. Not setting this property (or if the file is not found) will block all communications.
-*''hash-key'': pre-shared key to encrypt the communication, it should be the same for client and server. In future versions there will be more options, including SSL-like tunneling.
+*''cipher.class'': This is used to select the cyphering protocols, each will have further configuration; see below for configuration of each of the available ciphers. We recommend using SSL. 
+There is also the possiblity to provide your own channel encryption by creating a bundle fragment with a class implementing the <code>org.universAAL.ri.gateway.communication.cipher.SocketCipher</code> interface, and providing that class name as the configuration value.
+*''timeout'': Time after which without connection, a timeout will be issued, specially useful for determining how long service calls should be buffered in unreliable networks.
+*''pre-connection-cache'': This switch will enable cache before connection to peer, meaning proxies will be created before the actual connection, and they will start caching messages, when the connection is stablished all cached messages will be bursted to the peer. This may be problematic with servers and it should be configured with care in conjunction with cache-max-size to optimize memory usage and network resources.
+*''cache-max-size'': Configure the message queue length, handle with care as this might be very memory consuming, specially in scenarios where connection is delayed for long period of time and or when there is a high throughput of messages (context events and or service requests).
+*''server-threads'': Set the number of server threads attending connections, this could improve performance in multi thread systems.
+*''export-attempts'': Number of attempts to try to export proxies to the remote peer, after this number of uncessful attempts exporting will be aborted. This might be useful for configuring unreliable networks with low profile hardware.
 
 ''<nowiki>*</nowiki> If you want to test a GW server and a client in the same machine, you should set the server host as "localhost" and the client as the loopback address "127.0.0.1" or else it may not work.
 
@@ -83,6 +97,31 @@ It is basically a Blank Node with 4 (Policy) + 4 (Matches) properties:
 *''exportMatches'', ''importMatches'', ''inboundMatches'' and ''outboundMatches'': Must contain an ontological description against which each interaction through the gateway will be matched. That is, if an element that has to be "imported/exported" or sent "inbound/outbound" matches the description in the respective property, it will be treated as described in the "Policy" property (blocked if "Blacklist", allowed if "Whitelist").
 
 The example shown above would always allow to export local Context Subscribers and import external Context Subscribers, and allow incoming and outgoing ContextEvents. You can find other examples that allow or deny everything [https://github.com/universAAL/remote/tree/master/ri.gateway.multitenant/src/test/resources here] (but take into account that there is currently a bug in version 3.3.0 that does not allow these last 2 examples).
+
+===org.universAAL.ri.gateway.communication.cipher.LegacyBlowfishCipher===
+A SocketCipher whihc is compatible with previous versions of the gateway.
+*''hash-key'': pre-shared key to encrypt the communication, it should be the same for client and server. 
+
+===org.universAAL.ri.gateway.communication.cipher.SSLCipher===
+A SocketCipher which implements SSL encryption.
+see standard Java SSLSocket usage and configuration for details.
+
+*''javax.net.ssl.keyStore'':
+*''javax.net.ssl.keyStorePassword'':
+*''javax.net.ssl.trustStore'':
+*''javax.net.ssl.trustStorePassword''
+
+===org.universAAL.ri.gateway.communication.cipher.StreamCipher===
+A SocketCipher that uses a generic implementation of CipherOutputStream and CipherInputStream.
+
+*''cipher.algorithm'':
+*''cipher.key'':
+*''cipher.key.algorithm'':
+
+===org.universAAL.ri.gateway.communication.cipher.ClearTextCipher===
+This SocketCipher will NOT cipher your communications, thus it should only be used in controlled environments or for seting purposes.
+
+It has no further configuration.
 
 == Tenant-aware applications ==
 The multi-tenancy support is a feature of the middleware, however, it cannot come into play unless in conjunction with the uSpace Gateway (or the R-API, but that's another story). It has been remarked that the uSpace Gateway deployed in a server side can deliver communication to an arbitrary set of tenants. But it is actually the applications running in the server side uSpace the ones that decide which tenant they want to communicate with.
