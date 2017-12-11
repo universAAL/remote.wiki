@@ -87,7 +87,7 @@ The following system properties can be set to configure the REST API Manager. Th
 |-
 |Part of the database URL that represents where the database itself will be placed. The type of value may vary depending on the implementation. For the default Derby database, it is the path from the root Derby folder where the DB will be placed. '''Important''': When running in Linux, add a dot at the beginning, for instance: ./RAPIPersistence
 |Database URL
-|{Karaf Data}/RESTPersistence
+|{Karaf Data}/ri.rest.manager/RESTPersistence
 |-
 | colspan="3" |  org.universAAL.ri.rest.manager.db.cryptokey
 |-
