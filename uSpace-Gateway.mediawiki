@@ -40,9 +40,7 @@ The uSpace Gateway does not require any additional installations other than the 
 Another way to include the uSG is to use the uSpace Gateway Karaf feature (''uAAL-RI.Gateway.Multitenant'') from the Remote Interoperability features.
 
 == Configuration ==
-The component can load several gateway instances, one for each <code>.properties</code> file found inside the folder ''{config folder}\ri.gateway.multitenant'' (config folder is usually ''/etc'' in Karaf). The properties file must look as follows:
-
- connection-mode={SERVER|CLIENT}
+The component can load several gateway instances, one for each <code>.properties</code> file found inside the folder ''{config folder}\ri.gateway.multitenant'' (config folder is usually ''/etc'' in Karaf). The properties file must look as follows:onnection-mode={SERVER|CLIENT}
  remote-gateway-host={IP or HOSTNAME}
  socket-port={TCP port number}
  security-definition-file={absolute file path}
@@ -66,7 +64,11 @@ There is also the possiblity to provide your own channel encryption by creating 
 *''server-threads'': Set the number of server threads attending connections, this could improve performance in multi thread systems.
 *''export-attempts'': Number of attempts to try to export proxies to the remote peer, after this number of uncessful attempts exporting will be aborted. This might be useful for configuring unreliable networks with low profile hardware.
 
-''<nowiki>*</nowiki> If you want to test a GW server and a client in the same machine, you should set the server host as "localhost" and the client as the loopback address "127.0.0.1" or else it may not work. In addition, you should uncomment in the system.properties file both "#net.slp.interfaces=127.0.0.1" and "#jgroups.bind_addr=127.0.0.1" in order to disable universAAL peer discovery mechanism.
+''<nowiki>*</nowiki> If you want to test a GW server and a client in the same machine, you should set the server host as "localhost" and the client as the loopback address "127.0.0.1" or else it may not work. In addition, you should set the following configuration parameters in /etc/system.properties in order to disable universAAL peer discovery mechanism (overwrite any other existing values for these conf params):
+
+ net.slp.port=5555             # any value, but different port numbers for server and client
+ net.slp.interfaces=127.0.0.1  # only this value
+ jgroups.bind_addr=127.0.0.1   # only this value
 
 ''<nowiki>**</nowiki> After version 3.3.1-SNAPSHOT this property can be set to the keyword <code>none</code> to disable the security definition permissions, allowing any communication authorized by other methods.
 
