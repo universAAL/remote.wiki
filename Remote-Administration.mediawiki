@@ -1,22 +1,6 @@
-<!--<span style="font-size: small">[[uSpace Gateway|<< prev]] </span> 
-<span style="font-size: medium"> | 
-[[Remote Interoperability Expert Group|1]] 
-[[Design Decisions|2]] 
-[[uSpace Gateway|3]] 
-['''4''']
-[[Tools|5]]
-[[Remote API|6]]
-[[Keep Alive|7]] | </span> 
-<span style="font-size: small"> [[Tools|next >>]] </span>
- 
 
-
-<font size="6">Support for Remote Administration of uSpaces</font>
-
-
--->
 ==Black box description==
-As reported by the Middleware EG [http://forge.universaal.org/wiki/middleware:Discovery_and_Peering#The_uSpaces] the uSpace can be considered as a logical and autonomous ensamble of AAL aware nodes sharing some services in a seamless way. Along  the AAL node life-cycle some management activities can be necessary in order to:
+As reported by the Middleware EG [https://github.com/universAAL/middleware/wiki/Design-Decisions-from-Consolidation#uSpaces] the uSpace can be considered as a logical and autonomous ensamble of AAL aware nodes sharing some services in a seamless way. Along  the node life-cycle some management activities can be necessary in order to:
 *install
 *update
 *remove
@@ -24,24 +8,13 @@ As reported by the Middleware EG [http://forge.universaal.org/wiki/middleware:Di
 *start & stop
 the software deployed within the node it-self. Such activities can be performed explicitly by the uSpace deployers as soon as specific tasks become necessary or automatically by the uSpace it-self as soon as a specific event occurs. The management task can affect two different "logical" levels from the uSpace:
 *Node-level: the set of activities that involve the "regular" nodes joining the uSpace. With the term "regular node" we mean AAL aware nodes without any coordination role. Nodes that look for services or provide existing ones.
-*Space-level: the set of activities that involve the nodes with coordination roles inside the uSpace such as coordinator, gateway and AAL registry.     
+*Space-level: the set of activities that involve the nodes with coordination roles inside the uSpace such as coordinator, gateway and registry.     
 In order to enable such administrative tasks, the middleware will be enriched with a '''provisioning system''' that will be part of the core middleware functionalities. The management activities can affect different layers of the uSpace: node-level vs space-level and internal vs external tasks.
-
-==Requirements==
-* '''RC6_R1''' ''Easy Integration of new Applications'': The Reference Architecture shall define a way for new AAL applications to be easy integrated into the system.
-* '''RC6_R2''' ''Provision and Collection of User Profile Information and uSpace Profile Information'': The Reference Architecture shall define what information about the user of an AAL System and the uSpace is needed. Also it has to define how and where to save the profiles, how the privacy will be preserved without bothering users with questions. This information is used for the integration of the different applications and to adjust it to the special needs of the end-user.
-* '''RC6_R3''' ''Maintenance of the AAL System'': If the AAL System is running for a long time, maintenance is needed. A service provider or user of the system should be able to maintain the system easily.
-* '''RC6_TR1''' ''Installation of AAL Services into the uSpace'': The system shall provide services and tools to support the installation of new software, hardware and service into the uSpace and to install precompiled software-modules
-* '''RC6_TR2''' ''Configuration of the AAL Services'' The system shall provide services and tools to support the configuration of new soft-ware, hardware and service. The configuration mechanisms should be easy to manage also for relatives with little or no technical knowledge, this would enhance acceptance of the platform
-* '''RC6_TR3''' ''Personalization of the AAL Service'': The system shall provide services and tools to support the personalisation of new software, hardware and service
-* '''RC6_TR10''' ''Easy control of uSpaces'': It shall be possible to manage uSpaces remotely. The system shall provide a way to create and destroy an uSpace as well as a way to merge existing uSpaces
-* '''RC7_R2''' ''Easy deployment into container'': The Reference Architecture shall define protocol and infrastructure for easy deployment of services into the container.
-* '''RC10_TR10''' ''Service Configuration'': Service deployers, service providers, administrators shall have the possibility to access, configure and administer relevant parts or properties of deployed services
 
 ==Design decisions==
 === Node-level and Space-level management tasks  ===
 ''Administration services related to the configuration of individual nodes in an uSpace.''
-At this level it is required to automatically perform the provisioning of specific software or ad-hoc configurations to a set of AAL nodes. E.g. installation of new middleware releases, configuration of the middleware, installation of 3-th party applications. The provisioning of software or of configurations should take care also of the target node by customizing the provisioning it-self e.g. by selecting specific software artefacts or by applying specific configurations. This feature is very important for the dynamic nature of uSpaces, where heterogeneous nodes become part of the uSpace. 
+At this level it is required to automatically perform the provisioning of specific software or ad-hoc configurations to a set of nodes. E.g. installation of new middleware releases, configuration of the middleware, installation of 3-th party applications. The provisioning of software or of configurations should take care also of the target node by customizing the provisioning it-self e.g. by selecting specific software artefacts or by applying specific configurations. This feature is very important for the dynamic nature of uSpaces, where heterogeneous nodes become part of the uSpace. 
 
 ''Administration services related to the configuration of an uSpace as a whole.''
 At this level it is required to manage the uSpace by performing specific operations on the nodes with specific roles. uSpace deployers could be interested in:
@@ -51,7 +24,7 @@ At this level it is required to manage the uSpace by performing specific operati
 *monitor some relevant uSpace parameters
 
 === Internal and External management tasks ===
-The space owner can plan a kind of management activity inside the space, by updating a subset of AAL nodes with specific software artefacts. This kind of management can be seen as an internal task issued from inside the space. The possibility to manage the uSpace could be offered as a feature to the outside, by enabling a deployer to remotely manage the Space.  In this case some scenarios can be implemented:
+The space owner can plan a kind of management activity inside the space, by updating a subset of nodes with specific software artefacts. This kind of management can be seen as an internal task issued from inside the space. The possibility to manage the uSpace could be offered as a feature to the outside, by enabling a deployer to remotely manage the Space.  In this case some scenarios can be implemented:
 #The remote management activity is an out-of-band channel between uSpace deployer and the uSpace. In other word the communication channels between the deployers and the space does not rely on the universAAL bus channel but rely on standard protocol. In this case the middleware could not be extended with management API.
 
 ===Administration Scenarios ===
@@ -77,25 +50,22 @@ Moreover the typical ACL topology is based on the following nodes:
 
 The uSpace design is further extended with the provisioning system roles. The next Figure draws an extended view for the uSpace, the 3 different circles cluster the different roles inside the uSpace.
 
-[[https://raw.githubusercontent.com/wiki/universAAL/remote/AAL_Space_roles.png|700px]]
+[[AAL_Space_roles.png|700px]]
 
 In particular:
-*Provisioning system roles: the set of AAL nodes that provide the provisioning system capabilities to the uSpace, to this category belongs  AAL nodes acting as Provisioning Server for the management of the metadata associated to the artefacts and acting as OBR (OSGi Bundle Repository) for the management of software artefacts.
-*Coordination roles: the set of AAL nodes that create and manage the uSpace (see Middleware EG)
-*Client roles: the set of AAL nodes that access the available services within the uSpace or that provide services to other clients.
-One specific AAL node can play multiple roles at the same time. The next Figure reports one possible AAL node configuration.
- 
-[[https://raw.githubusercontent.com/wiki/universAAL/remote/AAL_Node_roles.png|250px]]
+*Provisioning system roles: the set of nodes that provide the provisioning system capabilities to the uSpace, to this category belongs  nodes acting as Provisioning Server for the management of the metadata associated to the artefacts and acting as OBR (OSGi Bundle Repository) for the management of software artefacts.
+*Coordination roles: the set of nodes that create and manage the uSpace (see Middleware EG)
+*Client roles: the set of nodes that access the available services within the uSpace or that provide services to other clients.
+One specific node can play multiple roles at the same time. The next Figure reports one possible node configuration.
 
-The uSpace deployers decide to start the update procedure for one of the software artefact. This task afflicts the provisioning server that will further propagate the update request to all of the AAL nodes inside the space (or at least to all the AAL node that require the specific update). During this activity the provisioning server can customize the software artefact with respect to the target node. Next Figure sketches an update example, the provisioning server adapt the content to the target nodes:
+[[AAL_Node_roles.png|250px]]
+
+The uSpace deployers decide to start the update procedure for one of the software artefact. This task afflicts the provisioning server that will further propagate the update request to all of the nodes inside the space (or at least to all the node that require the specific update). During this activity the provisioning server can customize the software artefact with respect to the target node. Next Figure sketches an update example, the provisioning server adapt the content to the target nodes:
 *mobile device : core-mobile v2.0 (e.g. core version mobile-oriented with small memory footprint and mobile capabilities)
 *home entertainment device: core  v2.0 (e.g. core version with some limitations)
 *work station device: core-full v2.0 (e.g. the full core version)
 
-[[https://raw.githubusercontent.com/wiki/universAAL/remote/Update.png|800px]]
-
-Figure 3: Software artefact update
-
+[[Update.png|800px]]
 
 ===Administration with UI Framework===
 The UI Framework has developed a UI Handler that is accessible via a web interface (ui.handler.web.html). It converts between UI Requests/Responses and HTML and is provided by the [[uSpace Gateway#Exporting_as_HTTP_Servlets|Service Gateway]] as HTTP Servlet to the outside world. This way, every service that uses the UI Framework, is potentially available for a remote administrator.
@@ -104,14 +74,14 @@ The UI Framework has developed a UI Handler that is accessible via a web interfa
 
 In the following picture we have a grafical representation of the uSpace (in green) with some components (white boxes, that may represent different nodes); an uSpace resides inside a Local Area Network, where some additional services may be offered (in blue boxes), the most important service is the Gateway that allows communication with the exterior. In the exterior of the LAN and accessed through the gateway there may be an assortion of networks, that we will call Internet, and on the end of one of these networks there will be services (in green boxes).
 
-[[https://raw.githubusercontent.com/wiki/universAAL/remote/RI-problem.png|600px|thumb|center|The general problem]]
+[[RI-problem.png|600px|thumb|center|The general problem]]
 
 Generally certain components want to communicate with remote features, but sometimes these remote features need to access the components. In the example above we have a Remote Access Feature (RAF) that will need to consume certain service from one of the components in the uSpace, this procedure will most certainly occur through the client-server paradigm, being the RAF the client (requester) and the component the server.
 
 The diagram above hides some critical, and usual problems. If the node in which component C3 (the server) has a public IP address, then the RAF will only need that IP (plus the specific protocol it will be using to exchange information with C3). But generally LAN, and most specifically Home networks cannot afford public IP addresses for each node. 
 The solution for this is usually the organisation of private networks, this means that each node inside the LAN has it's own private IP address (not directly accessible from the internet), and the only public IP address will be assigned to the Gateway.
 
-[[https://raw.githubusercontent.com/wiki/universAAL/remote/RI-manual-static.png|600px|thumb|center|Manual configuration with a static IP]]
+[[RI-manual-static.png|600px|thumb|center|Manual configuration with a static IP]]
 
 In this case the RAF may access C3 by accessing first the GW through the assigned IP address.
 To do this the GW must be configured, it's NAT tables must be able to forward the right ports to the right node in the LAN. This requires some expertise and knowledge of those components that need to expose their services (and on which nodes they are running plus the ports they use).
@@ -119,20 +89,20 @@ To do this the GW must be configured, it's NAT tables must be able to forward th
 But this isn't even the usual case, since IPs are usually assigned by  Internet Service Providers (ISPs) randomly from a  pool, and this process is repeated several times a day.
 So the RAF doen't even know the IP to access the GW on the first place.
 
-[[https://raw.githubusercontent.com/wiki/universAAL/remote/RI-manual-dynamic.png|600px|thumb|center|Manual configuration with a dynamic IP]]
+[[RI-manual-dynamic.png|600px|thumb|center|Manual configuration with a dynamic IP]]
 
 This problem can be solved by the use of any Dynamic Domain Name Service (DDNS) provider; it consists on installing a DDNS client (provided by the DDNS provider) that contacts the DDNS provider on a regular basis, so it can keep the DNS tables up to date.
 
 This way the RAF does not need the actual IP but a DNS address that will eventually be resolved to the current IP.
 
-[[https://raw.githubusercontent.com/wiki/universAAL/remote/RI-Automatic-dynamic.png|600px|thumb|center|Automatic configuration with a Dynamic IP]]
+[[RI-Automatic-dynamic.png|600px|thumb|center|Automatic configuration with a Dynamic IP]]
 
 To help the configuration of the NAT table of the router there are some protocols that enable port mapping requests from the LAN nodes. 
 To enable this universAAL must provide a special component that can forward uSpace request (ie: a specific service request) into a NAT table operation. 
 The proposed component will use UPnP IGD hence will be called UPnP IGP Router component, since it enables to route the internal service request into UPnP IGD requests.
 To be able to use this configuration the GW must be compatible with the NAT request protocol (proposed UPnP IGD, but there are others), and some times this is not possible, or just not allowed.
 
-[[https://raw.githubusercontent.com/wiki/universAAL/remote/RI-SSH-Tunnel.png|600px|thumb|center|Tunneling]]
+[[RI-SSH-Tunnel.png|600px|thumb|center|Tunneling]]
 
 In networks that are not under the user's control, where there is a strict firewall, or it may just not be applicable to use dynamic NAT configuration there is the option of tunneling.
 Tunneling as it's name implies, creates a secure tunnel between 2 remote nodes, this tunnel goes right through gateways and firewalls, and enables a node in one of the ends to represent and relay information to the other.
@@ -142,7 +112,8 @@ Yet this option as the manual configuration of the GW needs the user to have cer
 
 In this case the RAF will not contact the component through the IP it may be contacting him, but through the address (either static IP or dns) of the SSHd server.
 
-[[https://raw.githubusercontent.com/wiki/universAAL/remote/RI-Tunnel-Routing.png|600px|thumb|center|uSpace managed Tunneling]]
+[[RI-Tunnel-Routing.png|600px|thumb|center|uSpace managed Tunneling]]
+
 Another proposal is to implement another Router component that will translate the requests of Components (via Service Calls) into a tunnel specific for the request, minimizing the effort for users.
 
 {| style="margin: 1ex auto 1ex auto" border=1
@@ -248,80 +219,35 @@ In all of the cases of Routing uSpace components (UPnP IGD and SSH Tunnel Router
 
 As a third example for the implementation of this service, we propose a Servlet Router. Which is just the aggregation of http servlets into one onde (instance of Jetty), this way the configurations in configuration cases where the NAT table has to be configured, are simplified since all http servlets exposed are found in the same node the servlet router is running.
 
-[[https://raw.githubusercontent.com/wiki/universAAL/remote/RI-servlet-routing.png|600px|thumb|center|Agregating Servlets into a single node]]
+[[RI-servlet-routing.png|600px|thumb|center|Agregating Servlets into a single node]]
 
 In the example depicted, components C2 and C3 decide to export some http servlets, to do this they perform the service call, the Servlet Router that implements this service is matched, therefore it allocates the requiered virtual servlets. These virtual servlets connect the external requests to the internal servlets acting as an intermediary. This way the NAT table for the Gateway, in the case of http servlets (which will probably the most common exported case), is simplified to just one entry.
 
 ==Profile sharing with uStore ==
 ===Black box description===
-When the user decides to download a certain AAL application from uStore, then the uStore software needs access to certain administrative services in the uSpace. Therefore a system service is provided, that allows uStore to retrieve the public profile information (i.e. the profile information that was configured as being available for query by uStore), and it is exported as web service. Additionally, it provides simple methods for accessing related service information from uStore.
+When the user decides to download a certain application from uStore, then the uStore software needs access to certain administrative services in the uSpace. Therefore a system service is provided, that allows uStore to retrieve the public profile information (i.e. the profile information that was configured as being available for query by uStore), and it is exported as web service. Additionally, it provides simple methods for accessing related service information from uStore.
 
 ===Bundles===
-{|  border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
-! align="left" bgcolor="#DDDDDD" colspan="2" | Artifact: ''Profile Agent''
+{|
+! align="left" colspan="2" | Artefact: ''Profile Agent''
 |-
-|  Maven artefact
+| Maven artefact
 | org.universAAL.remote / ri.profile.agent
 |-
-|  OSGi Composite bundle
-| scan-composite:mvn:org.universAAL.remote/ri.profile.agent/x.y.0/composite
+| Pax Composite bundle
+| -
 |-
-|  SVN Address
-| [http://forge.universaal.org/svn/rinterop/trunk/ri.profile.agent''&lt;svn&gt;''/rinterop/trunk/ri.profile.agent]
+| Karaf Feature
+| -
 |-
-|  Continuous Integration
-| [http://depot.universaal.org/hudson/job/RI/org.universAAL.remote$ri.profile.agent''&lt;ci-remote&gt;''/org.universAAL.remote$ri.profile.agent]
-|-
-|  Javadoc
-| [http://depot.universaal.org/hudson/job/RI/site/ri.profile.agent/apidocs/index.html ''&lt;ci-remote&gt;''/site/ri.profile.agent/apidocs/index.html]
-|-
-|  Maven Release Repository
-| [http://depot.universaal.org/maven-repo/releases/org/universAAL/remote/ri.profile.agent''&lt;maven-release-remote&gt;''/ri.profile.agent]
-|-
-|  Maven Snapshot Repository
-| | [http://depot.universaal.org/nexus/content/repositories/snapshots/org/universAAL/remote/ri.profile.agent''&lt;maven-snapshots-remote&gt;''/ri.profile.agent]
-|-
+| Maven Site
+| -
 |}
-
-===Requirements===
-* '''RC6_R2''' ''Provision and Collection of User Profile Information and uSpace Profile Information''
 
 === Features ===
 * Provide uStore with access to the public profile information.
 * Provide the middleware with interface for obtaining the purchased and the free services, offered in uStore.
 
-===Design decisions & Specification===
+===Design decisions===
 The profile information is specified elsewhere, this component retrieves it from the Context History Entrepot (CHE) and makes it accessible as web service.
 The module also provides a client interface for the web service provided by uStore.
-<!--
-===Implementation===
-There was no initial implementation available, this module was created from scratch.
-
-====Work Division====
-Lead: ProSyst
-
-====Development plan====
-{|  border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
-! align="left" bgcolor="#DDDDDD" | Plan
-! align="left" bgcolor="#DDDDDD" | Description
-! align="left" bgcolor="#DDDDDD" | Status
-|-
-|  M30
-| Implement system service and provide it as web service
-|  done
-|-
-|}
-
-===Test cases===
-This module can be used by uCC to connect to uStore.
-
-== Chapters ==
-
-*[[Remote Interoperability Expert Group|Introduction to the Remote Interoperability Expert Group]]
-*[[Design Decisions|General Design Decisions from Consolidation Process]]
-*[[uSpace Gateway|The uSpace Gateway in universAAL]] 
-*[[Remote Administration|Support for Remote Administration of uSpaces]] 
-*[[Tools|Tools]]
-*[[Remote API|Remote API]]
-*[[Keep Alive|Remote Keep Alive]]
--->
