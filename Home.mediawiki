@@ -1,29 +1,27 @@
 This is the main wiki page of the universAAL Remote Interoperability. It deals with the interconnection of uSpaces and the "world" outside their network, and also to other uSpaces.
 
-{| class="uaal_project_id_card" border="1" style="cellspacing=0; bordercolor=gray; align=left; valign=top;"
-! align="left" bgcolor="#DDDDDD" colspan="2" | Links of Interest
+{| 
+! align="left" colspan="2" | Links of Interest 
 |-
-<!--
-| class="uaal_project_id_card_highlight" bgcolor="#EEEEEE" | GForge Project
-| http://forge.universaal.org/gf/project/rinterop
+| Pax Composite Bundle
+| -
 |-
-| class="uaal_project_id_card_highlight" bgcolor="#EEEEEE" | Issue Tracker
-| http://forge.universaal.org/gf/project/rinterop/tracker/
+| Karaf Feature
+| -
 |-
-| class="uaal_project_id_card_highlight" bgcolor="#EEEEEE" | Forums
-| http://forge.universaal.org/gf/project/rinterop/forum/
+| Javadoc
+| https://universaal.github.io/remote/ri.pom/apidocs/index.html
 |-
--->
-| class="uaal_project_id_card_highlight" bgcolor="#EEEEEE" | Continuous Integration
-| http://depot.universaal.org/hudson/job/RI/
+| Maven Site
+| https://universaal.github.io/remote/ri.pom/index.html
 |-
-| class="uaal_project_id_card_highlight" bgcolor="#EEEEEE" | Javadoc
-| http://depot.universaal.org/hudson/job/RI/site/ri.pom/apidocs/index.html
+| Repository Status
+| https://github.com/universAAL/platform/wiki/Repository-Status
 |-
-| class="uaal_project_id_card_highlight" bgcolor="#EEEEEE" | Maven Release Repository
+| Maven Release Repository
 | http://depot.universaal.org/maven-repo/releases/org/universAAL/remote/
 |-
-| class="uaal_project_id_card_highlight" bgcolor="#EEEEEE" | Maven Snapshot Repository
+| Maven Snapshot Repository
 | http://depot.universaal.org/maven-repo/snapshots/org/universAAL/remote/
 |}
 
