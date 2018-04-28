@@ -1,13 +1,47 @@
 == Description ==
 This basic keep-alive is intended for multi-tenant scenarios were a centralized node that manages an arbitrary number of tenants has to be aware of some of the tenants being no longer active. It consists of a sender bundle per tenant, which sends a "I-am-alive" signal context event. The receiver, which is deployed in the central tenant-aware node, will keep track of these events, and periodically checks that all events keep coming from the senders. When a node stops reporting them, it will log a Info message (''Missing keep-alive signal from tenant'') and can send an email to the technician in charge.
 
+===Bundles===
+{|
+! align="left" colspan="2" | Artefact: ''Keep-alive Sender''<br>The part of the module that sends the keep-alive signal.
+|-
+| Maven artefact
+| org.universAAL.remote / ri.keepalive.sender
+|-
+| Pax Composite bundle
+| scan-composite:mvn:org.universAAL.remote/ri.keepalive.sender/'''x.y'''.0/composite
+|-
+| Karaf Feature
+| uAAL-RI.KeepAlive.Sender
+|-
+| Maven Site
+| https://universaal.github.io/remote/ri.keepalive.sender/index.html
+|}
+
+{|
+! align="left" colspan="2" | Artefact: ''Keep-alive Receiver''<br>The part of the module that receives the keep-alive signal.
+|-
+| Maven artefact
+| org.universAAL.remote / ri.keepalive.receiver
+|-
+| Pax Composite bundle
+| scan-composite:mvn:org.universAAL.remote/ri.keepalive.receiver/'''x.y'''.0/composite
+|-
+| Karaf Feature
+| uAAL-RI.KeepAlive.Receiver
+|-
+| Maven Site
+| https://universaal.github.io/remote/ri.keepalive.receiver/index.html
+|}
+
 ===Features===
-===Artifacts===
+<!--
+ ===Artifacts===
 The following Maven artifacts from the [https://github.com/universAAL/remote Remote Interoperability repository] are all related to the Keep-alive module.
 
 *[https://github.com/universAAL/remote/tree/master/ri.keepalive.sender org.universAAL.remote/'''ri.keepalive.sender''']: The part of the module that sends the keep-alive signal.
 *[https://github.com/universAAL/remote/tree/master/ri.keepalive.receiver org.universAAL.remote/'''ri.keepalive.sender''']: The part of the module that receives the keep-alive signal.
-
+-->
 ==Installation==
 Deploy the sender in one (and only one) instance per tenant, for every tenant you want to keep track of. Deploy the receiver in the server-side multi-tenant-aware node that will keep track of the senders. In both cases you will need the [https://github.com/universAAL/ontology/wiki/Sysinfo System Info] ontology. The Keep-alive feature is available since version 3.3.0 - this is the minimum required for all bundles.
 
