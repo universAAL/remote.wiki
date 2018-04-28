@@ -13,6 +13,24 @@ Moreover, the universAAL Middleware has been extended with a new manager named T
 * list all the existing tenants
 * notify the TenantListeners about relevant events about the tenants
 -->
+
+===Bundles===
+{|
+! align="left" colspan="2" | Artefact: ''uSpace Gateway''
+|-
+| Maven artefact
+| org.universAAL.remote / ri.gateway.multitenant
+|-
+| Pax Composite bundle
+| scan-composite:mvn:org.universAAL.remote/ri.gateway.multitenant/'''x.y'''.0/composite
+|-
+| Karaf Feature
+| uAAL-RI.Gateway.Multitenant
+|-
+| Maven Site
+| https://universaal.github.io/org.universAAL.remote/ri.gateway.multitenant/index.html
+|}
+
 ===Features===
 The uSG with multi-tenant feature provides the following features:
 * ServiceCallers from one uSpace are able to invoke ServiceCallees from another uSpace;
@@ -28,11 +46,11 @@ The uSG with multi-tenant feature provides the following features:
 * Each instance is capable of running multiple servers and clients, allowing for cloud to cloud connections, as well as different configuration (i.e., security constrains) connections.
 * Capability to cache messages before connecting, and after first connection, for connection robustness in unreliable networks.
 * Configurable security channels, including custom cypering as well as SSL encryption.
-
+<!--
 ===Artifacts===
 The following Maven artifact from the Remote Interoperability repository implements the uSpace Gateway.
 *[https://github.com/universAAL/remote/tree/master/ri.gateway.multitenant org.universAAL.remote/'''ri.gateway.multitenant''']
-
+-->
 == Installation ==
 The uSpace Gateway does not require any additional installations other than the universAAL middleware and itself.
 *...Middleware bundles...
