@@ -28,7 +28,7 @@ Moreover, the universAAL Middleware has been extended with a new manager named T
 | uAAL-RI.Gateway.Multitenant
 |-
 | Maven Site
-| https://universaal.github.io/org.universAAL.remote/ri.gateway.multitenant/index.html
+| https://universaal.github.io/remote/ri.gateway.multitenant/index.html
 |}
 
 ===Features===
