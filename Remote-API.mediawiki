@@ -1,15 +1,50 @@
 ==Description==
 The Remote API allows to access an instance of universAAL running in a server, by calling the basic functionality of the buses through a HTTP-accessible API. Only Service and Context buses are usable, there is still no practical use for connecting to the UI bus in this manner.
+
+===Bundles===
+{|
+! align="left" colspan="2" | Artefact: ''Remote-API Manager''<br>The core of the Remote API manager.
+|-
+| Maven artefact
+| org.universAAL.remote / ri.api.manager
+|-
+| Pax Composite bundle
+| scan-composite:mvn:org.universAAL.remote/ri.api.manager/'''x.y'''.0/composite
+|-
+| Karaf Feature
+| uAAL-RI.RAPI
+|-
+| Maven Site
+| https://universaal.github.io/remote/ri.api.manager/index.html
+|}
+
+{|
+! align="left" colspan="2" | Artefact: ''Remote-API MySQL Add-on''<br>An extension that implements the persistence database of the Remote API with MySQL instead of Derby.
+|-
+| Maven artefact
+| org.universAAL.remote / ri.api.manager.mysql
+|-
+| Pax Composite bundle
+| scan-composite:mvn:org.universAAL.remote/ri.api.manager.mysql/'''x.y'''.0/composite
+|-
+| Karaf Feature
+| uAAL-RI.RAPI.MySQL
+|-
+| Maven Site
+| https://universaal.github.io/remote/ri.api.manager.mysql/index.html
+|}
+
 ===Features===
 *General consideration of communication ways and protocols
 *Solutions for data exchange with service providers
 *Access by the user from outside and reaching the user when outside
 *Interoperability with other spaces
-===Artifacts===
+<!--
+ ===Artifacts===
 The following Maven artifacts, bundles and libraries from the [https://github.com/universAAL/remote Remote Interoperability repository] are all related to the Remote API module.
 *[https://github.com/universAAL/remote/tree/master/ri.api.manager '''org.universAAL.remote/ri.api.manager''']: The core of the Remote API manager.
 *[https://github.com/universAAL/remote/tree/master/ri.api.manager.mysql '''org.universAAL.remote/ri.api.manager.mysql''']: An extension that implements the persistence database of the Remote API with MySQL instead of Derby.
-
+-->
 ==Installation==
 It can be run in any universAAL instance running in OSGi which can expose an HTTP endpoint through the HTTP OSGi service, and uses universAAL version 3.0.0 or above. To run the Remote API you need the following bundles:
 
