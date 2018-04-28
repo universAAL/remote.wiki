@@ -4,7 +4,7 @@ Also known as the Multi-Tenant Gateway (MTGW), this software artifact provides t
 *'''Server side''': The server side uSG manages multiple uSG clients (Tenants). The server side receives messages from the uSG client side, and it can send messages to a specific uSG client side, a set of them, all or none.
 Figure below reports an example of a possible configuration of the uSG with the multi-tenant feature
 
-[[https://raw.githubusercontent.com/wiki/universAAL/remote/MultiTenant.jpg|600px|Multi Tenant]]
+[[MultiTenant.jpg|600px|Multi Tenant]]
 
 <!--
 Moreover, the universAAL Middleware has been extended with a new manager named Tenant Manager (registered as SharedObject). The role of the Tenant Manager is to provide simple API in order to:
@@ -75,6 +75,7 @@ There is also the possiblity to provide your own channel encryption by creating 
 === Security restrictions ===
 Defining security restrictions in a turtle file allows for more granularity in the security restrictions, while being able to recycle the file for different connections. It must point to an absolute path of a security configuration file. This file must be in Turtle format (''.ttl'' extension). Its content is a RDF representation of the security restrictions. You can see it better with the following example:
 
+```turtle
  @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
  @prefix : <http://ontology.universAAL.org/Gateway.owl#> .
  _:BN000000  :exportPolicy "Whitelist"^^xsd:string ;
@@ -93,6 +94,7 @@ Defining security restrictions in a turtle file allows for more granularity in t
    :outboundMatches [
  a <http://ontology.universAAL.org/Context.owl#ContextEvent>
  ] .
+```
 
 It is basically a Blank Node with 4 (Policy) + 4 (Matches) properties:
 *''exportPolicy'', ''importPolicy'', ''inboundPolicy'' and ''outboundPolicy'': Must have a String value of either "Whitelist" or "Blacklist". They define whether to allow or deny, respectively, the elements described "Matches" properties. The "export" and "import" policies are for receiver elements (Context Patterns and Service Profiles) and the "inbound" and "outbound" policies are for sender elements (Context Events and Service Requests).
@@ -130,6 +132,7 @@ The multi-tenancy support is a feature of the middleware, however, it cannot com
 
 The API that enables this is provided by the middleware. Each tenant is identified with a "Scope" (i.e. Scope = Tenant ID). When sending messages (events or requests), applications can set the scopes they want to communicate to. By default, if no scope is set, it will be forwarded to all tenants. Setting one or more scopes will forward to those tenants. And setting a specific tenant (ScopedResource.ONLY_LOCAL_SCOPE) will keep the message within the server uSpace only. Take into account that applications running in the client side also have access to this API, but the scopes will be overwritten by the uSG, so they are useless there. The following code example is for ContextEvent but is applicable to ServiceRequest as well:
 
+```java
  ContextEvent event=new ContextEvent(...);
  // This sets the event to be only local, not sent to tenants
  event.addScope(ScopedResource.ONLY_LOCAL_SCOPE);
@@ -138,15 +141,19 @@ The API that enables this is provided by the middleware. Each tenant is identifi
  // Add one or more explicit destination scopes
  event.addScope(destinationScope1);
  event.addScope(destinationScope2);
+```
 
 The other half of the feature is receiving events or calls from tenant applications to a server application. In this case you can find out which tenant sent this message. Again, the following code is for a ContextEvent received in a Context subscriber, but is also available in a ServiceCall received by a Service callee.
 
+```java
  // Check if it contains scopes
  boolean scoped=event.isScoped();
  // Get the list of all the scopes of an event
  List<String> scopes = event.getScopes();
- // Check if it would be delivered to a tenant (not the same as containing that scope)
+ // Check if it would be delivered to a tenant
+ // (not the same as containing that scope)
  boolean willsend=event.isSerializableTo(destinationScope1)
+```
 
 Note that the presence of a scope in an event/request doesn't necessarily mean it will be transferred there. To find out, use the method <code>isSerializableTo()</code>, whose javadoc states:
 
