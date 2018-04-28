@@ -1,22 +1,40 @@
 == Description ==
 When the inhabitants of an uSpace decide to use functionality provided by an external entity (web service) from within their uSpace in a seamless way (or the provider is interested that the functionality is provided to the uSpace in a seamless way) then the provider agent must be "proxied" locally. This subcomponent defines the related protocols, provides the necessary interfaces, and plays the proxy role for all such external service agents.
 
-Internet Gateway is not actually a "gateway" per se. It is a proxy for interacting with remote web services. It provides an API for the communication of AAL Services with external Web Services. It supports SOAP Web services that rely on the [http://www.w3.org/TR/wsdl WSDL 1.1] and [http://www.w3.org/TR/wsdl20/ WSDL 2.0] specifications.
+Internet Gateway is not actually a "gateway" per se. It is a proxy for interacting with remote web services. It provides an API for the communication of Services with external Web Services. It supports SOAP Web services that rely on the [http://www.w3.org/TR/wsdl WSDL 1.1] and [http://www.w3.org/TR/wsdl20/ WSDL 2.0] specifications.
 Internet gateway is a proxy for interacting with remote web services. It handles all requests from and to SOAP and REST Web services with a generic API.
 
-[[https://raw.githubusercontent.com/wiki/universAAL/remote/internetGateway.jpg]]
+[[internetGateway.jpg]]
 
 It uses the [http://axis.apache.org/axis2/java/core/index.html Axis2] framework for the communication between the uSpace and the remote web service.
+
+===Bundles===
+{|
+! align="left" colspan="2" | Artefact: ''Internet Gateway''
+|-
+| Maven artefact
+| org.universAAL.remote / ri.internetgateway
+|-
+| Pax Composite bundle
+| scan-composite:mvn:org.universAAL.remote/ri.internetgateway/'''x.y'''.0/composite
+|-
+| Karaf Feature
+| -
+|-
+| Maven Site
+| https://universaal.github.io/remote/ri.internetgateway/index.html
+|}
 
 === Features ===
 This component provides an API for
 * Parsing SOAP Web Services and cast them into Java objects
 * Invocation mechanism for SOAP Web Services
 * GET and POST support for REST Web Services
-=== Artifacts ===
+<!--
+ === Artifacts ===
 The following Maven artifacts from the [https://github.com/universAAL/remote Remote Interoperability repository] is the implementation of the Internet Gateway:
 *[https://github.com/universAAL/remote/tree/master/ri.internetgateway org.universAAL.remote/'''ri.internetgateway''']
-
+-->
 == Installation ==
 Because this is an API, you have to use it in your code, for which you will need to include the dependency to the Internet Gateway (the one described above).
 
@@ -32,7 +50,7 @@ When running universAAL, you will need to include that bundle and also its depen
 SOAP Web Services are described by online WSDL files that are hosted to remote servers. A typical view of a
 WSDL file is illustrated in the following figure:
 
-[[https://raw.githubusercontent.com/wiki/universAAL/remote/WSDLExample.png|400px]]
+[[WSDLExample.png|400px]]
 
 In this example the GetForecastByZip operation is declared that
 includes the GetForecastByZipSoapIn input and GetForecastByZipSoapOut output parameter. The
@@ -247,12 +265,13 @@ http://160.40.63.90:8084/axis2/services/TaxiRequest?wsdl
 
 This Web Service rely on the WSDL2.0 protocol and provides two operations named getTaxiWithStreet and getTaxiWithCoordinates. For parsing the web service, the following command should be applied:
 
-<pre>
+```java
 ParsedWSDLDefinition definition  = WSDLParser.parseWSDLwithAxis("http://160.40.63.90:8084/axis2/services/TaxiRequest?wsdl", true, true);
-</pre>
+```
 
 After a successful parsing, the definition object will contain all the entries described above. Let us consider that we want to use the getTaxiWithCoordinates operation of the web service. For this reason we should check first if the web service was parsed (check if it is null) and then get the WSOperation object that corresponds to the getTaxiWithCoordinates operation.
-<pre>
+
+```java
 WSOperation operationObj=null;
 if (definition != null) {
 // find which operation corresponds to the one with name "getTaxiWithCoordinates"
@@ -263,14 +282,15 @@ if (definition != null) {
         }
     }
 ...
-</pre>
+```
 
-Now the object operationObj contains all the information required. For invoking the operation, we should fill in its input variables. This can be done manually, i.e. with Java code, or with help of the [http://forge.universaal.org/wiki/uaaltools:External_Service_Integrator External Service Integrator tool] that will provide a graphical interface for interacting with operation inputs. The hierarchy of inputs and outputs of this operation are presented in the following figure:
+Now the object operationObj contains all the information required. For invoking the operation, we should fill in its input variables. This can be done manually, i.e. with Java code, or with help of the [https://github.com/universAAL/tools.eclipse-plugins/wiki/External-Service-Integrator External Service Integrator tool] that will provide a graphical interface for interacting with operation inputs. The hierarchy of inputs and outputs of this operation are presented in the following figure:
 
-[[https://raw.githubusercontent.com/wiki/universAAL/remote/getTaxiWithCoordinates.png|200px]]
+[[getTaxiWithCoordinates.png|200px]]
 
 The following code is responsible for entering the input values for a successful invocation of the operation:
-<pre>
+
+```java
 //assigning value for the "latitude" parameter
 (((NativeObject)operationObj.getHasInput().getHasNativeOrComplexObjects().get(0))).setHasValue("12.2353");
 
@@ -279,17 +299,17 @@ The following code is responsible for entering the input values for a successful
 
 //assigning value for the "datetime" parameter
 (((NativeObject)operationObj.getHasInput().getHasNativeOrComplexObjects().get(2))).setHasValue("11.23");
-</pre>
+```
 
 Since the input values are filled in, we can invoke the web service by
 
-<pre>
+```java
 InvocationResult invocationResult = Axis2WebServiceInvoker.invokeWebService(operationObj, definition);
-</pre>
+```
 
 If the invocation fails, then the invocationResult object will be null, otherwise it will contain all the returned values. In the following code snippet, we present how the returned values can be retrieved:
 
-<pre>
+```java
 //this ComplexObject corresponds to the return object of type TaxiResponse
 ComplexObject returnObject=((ComplexObject) invocationResult.getResponseHasNativeOrComplexObjects().get(0));
 
@@ -300,7 +320,7 @@ System.out.println(taxiNumberObj.getHasValue());
 //retrieve the second child of the ComplexObject and print it to the console
 NativeObject taxiResponseTimeObj=(NativeObject)returnObject.getHasNativeObjects().get(1);
 System.out.println(taxiResponseTimeObj.getHasValue());
-</pre>
+```
 
 === Sample code ===
 A home safety example application has been implemented also with the use of Internet Gateway. The source code that makes use of the Internet Gateway can be found at:
