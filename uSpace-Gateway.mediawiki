@@ -47,7 +47,7 @@ The uSG with multi-tenant feature provides the following features:
 * Capability to cache messages before connecting, and after first connection, for connection robustness in unreliable networks.
 * Configurable security channels, including custom cypering as well as SSL encryption.
 <!--
-===Artifacts===
+ ===Artifacts===
 The following Maven artifact from the Remote Interoperability repository implements the uSpace Gateway.
 *[https://github.com/universAAL/remote/tree/master/ri.gateway.multitenant org.universAAL.remote/'''ri.gateway.multitenant''']
 -->
