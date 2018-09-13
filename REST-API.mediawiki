@@ -212,6 +212,8 @@ The REST API works by handling the basic uAAL-based resources: Spaces representi
 | 
 |-
 | rowspan="4" | {url}/uaal/spaces/{myspace}/context/publishers/{mypub}
+
+''ATTENTION: When POSTing events here, make sure they have no ContextProvider or they have the same one you used to create this publisher''
 | GET
 | 
 | Publisher (json/xml)
