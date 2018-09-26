@@ -219,7 +219,7 @@ The REST API works by handling the basic uAAL-based resources: Spaces representi
 | Publisher (json/xml)
 |-
 | POST
-| ContextEvent (text/plain Turtle)
+| One ContextEvent (text/plain Turtle) or Many ContextEvent (json/xml)
 | 
 |-
 | PUT
@@ -326,7 +326,7 @@ Remember that when a Service Call arrives at your Callee endpoint, you need to r
 ===Format of body content===
 POST and PUT methods need a properly formatted resource as input in the HTTP request body. Some other REST API methods also return values in their body. These are some examples for each of the resources, in JSON (application/json) and XML (application/xml). All the "link" elements can be removed because they will be ignored anyway.
 
-In some other methods the inputs or outputs are directly uAAL elements: ContextEvent, ServiceRequest and ServiceResponse. In these cases, use 'text/plain;charset=UTF-8' as content type, and the value is the RDF Turtle serialization of those elements. 
+In some other methods the inputs or outputs are directly uAAL elements: ContextEvent, ServiceRequest and ServiceResponse. In these cases, use 'text/plain;charset=UTF-8' as content type, and the value is the RDF Turtle serialization of those elements. However, you can POST several ContextEvent in a single request. To do so, you will have to bundle them into a xml or json body with an "eventbundle" root with N "event" child elements (see example below). This is only available in 3.4.2-SNAPSHOT.
 
 '''Space'''
 
@@ -384,6 +384,29 @@ In some other methods the inputs or outputs are directly uAAL elements: ContextE
     <link href="/uaal/spaces/23/context/publishers/6" rel="self"/>
     <providerinfo>XML-encoded Serialization of ContextProvider. Check CALLEE for example of right serial format</providerinfo>
  </publisher>
+```
+
+'''Multiple Events to a Publisher'''
+
+```json
+ {
+   "eventbundle": {
+     "event": [
+       "Java-encoded Serialization of ContextEvent",
+       "Java-encoded Serialization of ContextEvent",
+       "Java-encoded Serialization of ContextEvent"
+     ]
+   }
+ }
+```
+
+```xml
+ <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+ <eventbundle>
+    <event>XML-encoded Serialization of ContextEvent</providerinfo>
+    <event>XML-encoded Serialization of ContextEvent</providerinfo>
+    <event>XML-encoded Serialization of ContextEvent</providerinfo>
+ </eventbundle>
 ```
 
 '''Subscriber'''
