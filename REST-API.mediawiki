@@ -219,7 +219,7 @@ The REST API works by handling the basic uAAL-based resources: Spaces representi
 | Publisher (json/xml)
 |-
 | POST
-| One ContextEvent (text/plain Turtle) or Many ContextEvent (json/xml)
+| One ContextEvent (text/plain Turtle or application/json JSON-LD) or Many ContextEvent (json/xml)
 | 
 |-
 | PUT
@@ -273,8 +273,8 @@ The REST API works by handling the basic uAAL-based resources: Spaces representi
 | Caller (json/xml)
 |-
 | POST
-| ServiceRequest (text/plain Turtle)
-| ServiceResponse (text/plain Turtle)
+| ServiceRequest (text/plain Turtle or application/json JSON-LD)
+| ServiceResponse (text/plain Turtle or application/json JSON-LD)
 |-
 | PUT
 | Caller (json/xml)
@@ -299,7 +299,7 @@ The REST API works by handling the basic uAAL-based resources: Spaces representi
 | Callee (json/xml)
 |-
 | POST
-| ServiceResponse (text/plain Turtle)
+| ServiceResponse (text/plain Turtle or application/json JSON-LD)
 | 
 |-
 | PUT
@@ -326,11 +326,12 @@ Remember that when a Service Call arrives at your Callee endpoint, you need to r
 ===Format of body content===
 POST and PUT methods need a properly formatted resource as input in the HTTP request body. Some other REST API methods also return values in their body. These are some examples for each of the resources, in JSON (application/json) and XML (application/xml). All the "link" elements can be removed because they will be ignored anyway.
 
-In some other methods the inputs or outputs are directly uAAL elements: ContextEvent, ServiceRequest and ServiceResponse. In these cases, use 'text/plain;charset=UTF-8' as content type, and the value is the RDF Turtle serialization of those elements. However, you can POST several ContextEvent in a single request. To do so, you will have to bundle them into a xml or json body with an "eventbundle" root with N "event" child elements (see example below). This is only available in 3.4.2-SNAPSHOT.
-
-'''JsonLD: ''' In all endpoint who can receive json data in POST operations,  you can send a JsonLD document inside "profile" property of body request. The given JsonLD structure is described in [https://www.w3.org/TR/json-ld11/#json-ld-grammar JsonLD documentation], and it must be sended in [https://www.w3.org/TR/json-ld11/#example-126-compact-form-of-the-sample-document-once-sample-context-has-been-applied compacted] or [https://www.w3.org/TR/json-ld11/#example-123-expanded-form-for-the-previous-example expanded] form. Once json is received, it will be validated, expanded (if the given json is not expanded yet) and processed to universAAL internal data representation. All of considerations of json content (properties, values,etc) are the same as Turtle, so please check Calle profile data example mentioned in this document before work in JsonLD
+'''Turtle: ''''In some other methods the inputs or outputs are directly uAAL elements: ContextEvent, ServiceRequest and ServiceResponse. In these cases, use 'text/plain;charset=UTF-8' as content type, and the value is the RDF Turtle serialization of those elements. However, you can POST several ContextEvent in a single request. To do so, you will have to bundle them into a xml or json body with an "eventbundle" root with N "event" child elements (see example below). This is only available in 3.4.2-SNAPSHOT.
 
 '''ATTENTION!!!''': When you send Turtle content in the body of any of message, make sure the first statement is one that has the "root" element as subject. For instance when sending a Context Event, make sure that (after prefixes) the first statement is one of those with the event URI as the subject (this is because of [https://github.com/universAAL/middleware/issues/498 this issue])
+
+'''JsonLD: ''' Alternatively to Turtle, you can send JsonLD data instead, for example in POST operations,  you can send a JsonLD document inside "profile" property of body request. The given JsonLD structure is described in [https://www.w3.org/TR/json-ld11/#json-ld-grammar JsonLD documentation], and it must be sent in [https://www.w3.org/TR/json-ld11/#example-126-compact-form-of-the-sample-document-once-sample-context-has-been-applied compacted] or [https://www.w3.org/TR/json-ld11/#example-123-expanded-form-for-the-previous-example expanded] form. Once json is received, it will be validated, expanded (if needed) and processed as universAAL internal data representation. All of considerations of json content (properties, values,etc) are the same as Turtle, so please check Calle profile data example mentioned in this document before work in JsonLD
+
 
 '''Space'''
 
